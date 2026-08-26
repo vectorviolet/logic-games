@@ -1,0 +1,4 @@
+[submodule "src/pygamine"]
+	path = src/pygamine
+	url = https://github.com/umutcanekinci/pygamine.git
+	branch = main

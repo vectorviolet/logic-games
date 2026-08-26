@@ -1,0 +1,48 @@
+TITLE = "Water Jug Puzzle"
+VIRTUAL_W, VIRTUAL_H = 1280, 720
+FPS = 60
+
+# -- layout -----------------------------------------------------------------
+BASELINE_Y = int(VIRTUAL_H * 0.74)     # every jug's bottom sits on this line
+MAX_JUG_HEIGHT = int(VIRTUAL_H * 0.42)
+MAX_JUG_WIDTH = 190
+MIN_JUG_WIDTH = 110
+JUG_GAP = 90
+OUTLINE_WIDTH = 5
+JUG_RADIUS = 16
+FAUCET_DRAIN_SIZE = 110
+
+# how quickly a jug's on-screen water level eases toward its true amount /
+# a picked-up jug eases toward the cursor -- units are "per second" for the
+# exponential smoothing used in update()
+FILL_EASE_SPEED = 9.0
+CARRY_EASE_SPEED = 14.0
+MAX_TILT_DEG = 45
+TILT_PER_PIXEL = 0.14
+# a picked-up jug's top edge never goes above this y, so it can't cover the HUD title
+DRAG_TOP_MARGIN = 110
+
+# -- colors -------------------------------------------------------------------
+BG_TOP = (18, 27, 45)
+BG_BOTTOM = (9, 13, 24)
+
+JUG_OUTLINE = (205, 218, 232)
+JUG_OUTLINE_SOURCE = (255, 205, 90)
+JUG_OUTLINE_TARGET_OK = (110, 224, 158)
+JUG_OUTLINE_TARGET_FULL = (224, 96, 96)
+JUG_SLOT = (60, 74, 96)
+
+WATER = (58, 150, 222)
+WATER_SURFACE = (150, 214, 250)
+WATER_SOLVED = (86, 214, 150)
+DROPLET = (140, 205, 245)
+
+TEXT = (232, 238, 244)
+TEXT_MUTED = (140, 156, 176)
+TEXT_GOOD = (110, 224, 158)
+
+BUTTON_BG = (32, 45, 66)
+BUTTON_BG_HOVER = (48, 66, 92)
+BUTTON_BORDER = (80, 98, 126)
+
+OVERLAY = (8, 12, 22, 190)

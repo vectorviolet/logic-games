@@ -1,0 +1,74 @@
+# Water Jug Puzzle
+
+A small pygame-ce puzzle game built around the classic water-jug measuring
+problem. Jug 0 always starts full, every other jug starts empty, and you
+choose two independent things before you play:
+
+- **Target** — *Free Target* (get a number of liters into any one jug) or
+  *Exact Split* (match an exact amount in every jug at once).
+- **Mechanic** — *Pour Only* (water only ever moves jug-to-jug, so the total
+  is fixed for the whole level) or *Faucet & Drain* (also fill a jug from an
+  infinite tap or dump it out completely).
+
+Those two choices combine freely, so there are four ways to play.
+
+![Choose a target](docs/menu_target.png)
+![Choose a mechanic](docs/menu_mechanic.png)
+
+## Controls (every mode)
+
+- **Click and drag** a jug onto another jug to pour between them — water
+  moves until the source is empty or the target is full.
+- In *Faucet & Drain* mode you can also drag a jug onto the **faucet** to
+  fill it, or onto the **drain** to empty it (even an empty jug can be
+  picked up here, since carrying it to the faucet is the point).
+- `R` resets the level, `←`/`→` (or the Prev/Next buttons) switch levels,
+  `Esc` (or the Menu button) steps back a screen.
+
+![Free Target, Pour Only](docs/preview.png)
+![Exact Split, Pour Only](docs/exact_drag.png)
+![Faucet & Drain](docs/fill_drain_drag.png)
+
+## Language
+
+English and Türkçe are both supported -- click the language button in any
+screen's corner (or see `src/i18n.py`) to switch; it takes effect
+immediately, mid-level included.
+
+![Türkçe](docs/turkish.png)
+
+Adding another language means adding one dict to `src/i18n.py` with the same
+keys (and the same `{placeholders}` per key) as the existing ones --
+`tests/test_i18n.py` checks both automatically.
+
+## Levels
+
+Every bundled level was checked with a breadth-first search
+(`scripts/solve_levels.py`) to make sure it's actually reachable under the
+stricter *Pour Only* rule -- *Faucet & Drain* only ever adds moves, so
+anything solvable there is automatically solvable there too. Run the script
+after adding or editing a level in `src/levels.py`.
+
+## Requirements
+
+- Python >= 3.12
+- [uv](https://docs.astral.sh/uv/)
+
+## Running
+
+```bash
+git clone --recurse-submodules <this repo>
+cd water-jug-puzzle
+uv run python .
+```
+
+(`--recurse-submodules` pulls in [pygamine](https://github.com/umutcanekinci/pygamine),
+the small pygame-ce application/ECS toolkit this project is built on. If you
+already cloned without it: `git submodule update --init`.)
+
+## Tests
+
+```bash
+uv run pytest
+uv run python scripts/solve_levels.py
+```

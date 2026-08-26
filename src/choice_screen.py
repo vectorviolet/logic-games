@@ -1,0 +1,121 @@
+"""A generic card-picker screen. Game uses two instances of this back to
+back -- one to pick the target mode, one to pick the pouring mechanic --
+so the four mode combinations fall out as the cartesian product of two
+independent two-card choices instead of a hardcoded list of four.
+
+Every label is stored and looked up as an i18n key, translated fresh on
+every draw() call -- see src/i18n.py -- so the language toggle in the
+corner updates this screen immediately without rebuilding it.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Callable, Sequence
+
+import pygame
+
+import i18n
+import settings
+from background import build_gradient
+from language_toggle import LanguageToggle
+
+_CARD_W, _CARD_H, _CARD_GAP = 380, 230, 40
+
+
+@dataclass
+class _Card:
+    key: str
+    rect: pygame.Rect
+    name_key: str
+    desc_key: str
+
+
+class ChoiceScreen:
+    def __init__(self, title_key: str, subtitle_key: str,
+                 options: Sequence[tuple[str, str, str]],
+                 on_select: Callable[[str], None],
+                 on_back: Callable[[], None] | None = None) -> None:
+        self.title_key = title_key
+        self.subtitle_key = subtitle_key
+        self.on_select = on_select
+        self.on_back = on_back
+
+        self.font_title = pygame.font.SysFont("Segoe UI", 56, bold=True)
+        self.font_sub = pygame.font.SysFont("Segoe UI", 22)
+        self.font_name = pygame.font.SysFont("Segoe UI", 26, bold=True)
+        self.font_small = pygame.font.SysFont("Segoe UI", 17)
+        self._cards = self._build_cards(options)
+        self._language_toggle = LanguageToggle(pygame.Rect(settings.VIRTUAL_W - 28 - 90, 24, 90, 40))
+
+    @staticmethod
+    def _build_cards(options: Sequence[tuple[str, str, str]]) -> list[_Card]:
+        total_w = _CARD_W * len(options) + _CARD_GAP * (len(options) - 1)
+        x = (settings.VIRTUAL_W - total_w) // 2
+        y = settings.VIRTUAL_H // 2 - _CARD_H // 2
+        cards = []
+        for key, name_key, desc_key in options:
+            cards.append(_Card(key, pygame.Rect(x, y, _CARD_W, _CARD_H), name_key, desc_key))
+            x += _CARD_W + _CARD_GAP
+        return cards
+
+    # -- input ------------------------------------------------------------------
+
+    def handle_event(self, event: pygame.event.Event, mouse_pos: tuple[float, float]) -> None:
+        if self._language_toggle.handle_event(event, mouse_pos):
+            return
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            for card in self._cards:
+                if card.rect.collidepoint(mouse_pos):
+                    self.on_select(card.key)
+                    return
+
+    # -- drawing ------------------------------------------------------------
+
+    def draw(self, surface: pygame.Surface, mouse_pos: tuple[float, float]) -> None:
+        surface.blit(build_gradient(), (0, 0))
+
+        title = self.font_title.render(i18n.t(self.title_key), True, settings.TEXT)
+        surface.blit(title, title.get_rect(midtop=(settings.VIRTUAL_W // 2, 110)))
+        sub = self.font_sub.render(i18n.t(self.subtitle_key), True, settings.TEXT_MUTED)
+        surface.blit(sub, sub.get_rect(midtop=(settings.VIRTUAL_W // 2, 190)))
+
+        for card in self._cards:
+            self._draw_card(surface, card, mouse_pos)
+
+        hint_key = "esc_back" if self.on_back else "esc_quit"
+        hint = self.font_small.render(i18n.t(hint_key), True, settings.TEXT_MUTED)
+        surface.blit(hint, hint.get_rect(midbottom=(settings.VIRTUAL_W // 2, settings.VIRTUAL_H - 24)))
+
+        self._language_toggle.draw(surface, self.font_small, mouse_pos)
+
+    def _draw_card(self, surface: pygame.Surface, card: _Card, mouse_pos: tuple[float, float]) -> None:
+        hovered = card.rect.collidepoint(mouse_pos)
+        bg = settings.BUTTON_BG_HOVER if hovered else settings.BUTTON_BG
+        border = settings.JUG_OUTLINE_TARGET_OK if hovered else settings.BUTTON_BORDER
+        pygame.draw.rect(surface, bg, card.rect, border_radius=16)
+        pygame.draw.rect(surface, border, card.rect, 2, border_radius=16)
+
+        name = self.font_name.render(i18n.t(card.name_key), True, settings.TEXT)
+        surface.blit(name, name.get_rect(midtop=(card.rect.centerx, card.rect.top + 28)))
+
+        y = card.rect.top + 84
+        for line in self._wrap(i18n.t(card.desc_key), card.rect.width - 56):
+            rendered = self.font_small.render(line, True, settings.TEXT_MUTED)
+            surface.blit(rendered, rendered.get_rect(midtop=(card.rect.centerx, y)))
+            y += 24
+
+    def _wrap(self, text: str, max_width: int) -> list[str]:
+        words = text.split()
+        lines: list[str] = []
+        current = ""
+        for word in words:
+            trial = f"{current} {word}".strip()
+            if self.font_small.size(trial)[0] <= max_width:
+                current = trial
+            else:
+                lines.append(current)
+                current = word
+        if current:
+            lines.append(current)
+        return lines
