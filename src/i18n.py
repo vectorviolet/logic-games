@@ -18,7 +18,16 @@ LANGUAGE_NAMES: dict[str, str] = {"en": "English", "tr": "Türkçe"}
 
 _STRINGS: dict[str, dict[str, str]] = {
     "en": {
-        "app_title": "Water Jug Puzzle",
+        "app_title": "Logic Games",
+        "hub_subtitle": "Choose a game",
+        "hub_water_jug_name": "Water Jug Puzzle",
+        "hub_water_jug_desc": "Pour, fill, and drain jugs of different sizes to hit a target amount.",
+        "hub_hanoi_name": "Tower of Hanoi",
+        "hub_hanoi_desc": "Move a stack of disks to the last peg, one at a time, never big onto small.",
+        "water_jug_title": "Water Jug Puzzle",
+        "hanoi_disk_count_name": "{count} Disks",
+        "goal_hanoi": "Goal: move every disk to the last peg  •  optimal: {optimal} moves",
+        "hint_hanoi": "Drag a disk onto another peg -- never a bigger disk onto a smaller one  •  R reset  •  Esc menu",
         "choose_target_subtitle": "Choose a target mode",
         "choose_mechanic_subtitle": "Choose how you can move water",
         "target_classic_name": "Free Target",
@@ -55,7 +64,17 @@ _STRINGS: dict[str, dict[str, str]] = {
         "unlock_hint": "Solve this level to unlock the next one",
     },
     "tr": {
-        "app_title": "Su Testisi Bulmacası",
+        "app_title": "Mantık Oyunları",
+        "hub_subtitle": "Bir oyun seçin",
+        "hub_water_jug_name": "Su Testisi Bulmacası",
+        "hub_water_jug_desc": "Hedeflenen miktara ulaşmak için farklı boyutlardaki testileri doldurun ve boşaltın.",
+        "hub_hanoi_name": "Hanoi Kuleleri",
+        "hub_hanoi_desc": "Bir disk yığınını, büyüğünü küçüğün üstüne koymadan, tek tek son çubuğa taşıyın.",
+        "water_jug_title": "Su Testisi Bulmacası",
+        "hanoi_disk_count_name": "{count} Disk",
+        "goal_hanoi": "Hedef: tüm diskleri son çubuğa taşıyın  •  en iyi: {optimal} hamle",
+        "hint_hanoi": "Bir diski başka bir çubuğa sürükleyin -- büyük diski asla küçüğün üstüne koymayın  "
+                      "•  R sıfırla  •  Esc menü",
         "choose_target_subtitle": "Bir hedef modu seçin",
         "choose_mechanic_subtitle": "Suyu nasıl taşıyacağınızı seçin",
         "target_classic_name": "Serbest Hedef",

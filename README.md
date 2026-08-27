@@ -1,8 +1,50 @@
-# Water Jug Puzzle
+# Logic Games
 
-A small pygame-ce puzzle game built around the classic water-jug measuring
-problem. Jug 0 always starts full, every other jug starts empty, and you
-choose two independent things before you play:
+A small pygame-ce bundle of logic puzzle games, sharing one arcade shell:
+pick a game from the hub, progress unlocks level by level with a persisted
+best-move count, and levels never really run out. Currently bundled:
+
+- **[Water Jug Puzzle](#water-jug-puzzle)** — the classic water-jug measuring problem.
+- **[Tower of Hanoi](#tower-of-hanoi)** — move a stack of disks, one at a time, big never on small.
+
+![Choose a game](docs/hub.png)
+
+## Shared arcade shell
+
+Every game in the bundle gets the same chrome for free (`src/game_screen.py`):
+
+- **Progress** — solving a level unlocks the next; `Next` is disabled (and
+  the arrow keys clamped) until you do. Each game tracks its own unlock
+  progress and per-level best move count independently, persisted to
+  `saves/save.json` ([pygamine](https://github.com/umutcanekinci/pygamine)'s
+  `SaveStore`), and there's no real ceiling to unlock into -- see each
+  game's own section below for how it keeps generating levels.
+- **Language** — English and Türkçe, switchable from the corner button on
+  any screen, mid-level included (`src/i18n.py`).
+- **Game feel** — a press-punch on every button, particle bursts on a
+  successful move, a shake on a rejected one, and the "Solved!" title
+  popping in with a bit of overshoot (`src/particles.py`).
+- **Sound** — a click for menus/buttons, a distinct switch sound for the
+  language toggle, and a jingle on solving -- see `src/audio.py`
+  (sources in `ASSETS.md`).
+
+A new game is a `GameScreen` subclass that says what a level *is* (its own
+`_setup_level_content`/`_check_solved`/`_goal_text`/...) and how to draw and
+drag-and-drop it; the rest -- buttons, HUD, win overlay, progress -- comes
+free. `src/board.py` (Water Jug) and `src/hanoi_board.py` (Hanoi) are the
+two examples to follow for a new one.
+
+## Controls (every game)
+
+`R` resets the level, `←`/`→` (or the Prev/Next buttons) switch levels,
+`Esc` (or the Menu button) steps back a screen.
+
+---
+
+## Water Jug Puzzle
+
+Jug 0 always starts full, every other jug starts empty, and you choose two
+independent things before you play:
 
 - **Target** — *Free Target* (get a number of liters into any one jug) or
   *Exact Split* (match an exact amount in every jug at once).
@@ -10,51 +52,22 @@ choose two independent things before you play:
   is fixed for the whole level) or *Faucet & Drain* (also fill a jug from an
   infinite tap or dump it out completely).
 
-Those two choices combine freely, so there are four ways to play.
-
-![Choose a target](docs/menu_target.png)
-![Choose a mechanic](docs/menu_mechanic.png)
-
-## Controls (every mode)
-
-- **Click and drag** a jug onto another jug to pour between them — water
-  moves until the source is empty or the target is full.
-- In *Faucet & Drain* mode you can also drag a jug onto the **faucet** to
-  fill it, or onto the **drain** to empty it (even an empty jug can be
-  picked up here, since carrying it to the faucet is the point).
-- `R` resets the level, `←`/`→` (or the Prev/Next buttons) switch levels,
-  `Esc` (or the Menu button) steps back a screen.
+Those two choices combine freely, so there are four ways to play. Click and
+drag a jug onto another jug to pour between them -- water moves until the
+source is empty or the target is full. In *Faucet & Drain* mode you can also
+drag a jug onto the **faucet** to fill it, or onto the **drain** to empty it
+(even an empty jug can be picked up here, since carrying it to the faucet is
+the point).
 
 ![Free Target, Pour Only](docs/preview.png)
 ![Exact Split, Pour Only](docs/exact_drag.png)
 ![Faucet & Drain](docs/fill_drain_drag.png)
-
-## Language
-
-English and Türkçe are both supported -- click the language button in any
-screen's corner (or see `src/i18n.py`) to switch; it takes effect
-immediately, mid-level included.
-
-![Türkçe](docs/turkish.png)
-
-Adding another language means adding one dict to `src/i18n.py` with the same
-keys (and the same `{placeholders}` per key) as the existing ones --
-`tests/test_i18n.py` checks both automatically.
-
-## Levels & progress
 
 Every bundled level was checked with a breadth-first search
 (`scripts/solve_levels.py`) to make sure it's actually reachable under the
 stricter *Pour Only* rule -- *Faucet & Drain* only ever adds moves, so
 anything solvable there is automatically solvable there too. Run the script
 after adding or editing a level in `src/levels.py`.
-
-Levels unlock one at a time -- solving a level unlocks the next, and the
-`Next` button is disabled (and the arrow keys clamped) until you do. Each of
-the four target/mechanic combinations tracks its own unlock progress and
-per-level best move count, persisted to `saves/save.json`
-([pygamine](https://github.com/umutcanekinci/pygamine)'s `SaveStore`), so it
-survives between sessions.
 
 There's no real end to unlock into, either: once you run past the 7
 hand-picked levels, `src/level_generator.py` builds new ones on demand --
@@ -65,29 +78,23 @@ same puzzle, and capacities grow (up to a cap) the further you go, so it
 keeps getting harder rather than looping back to easy.
 
 ![An infinitely-numbered generated level](docs/generated_level.png)
-
 ![A level locked until the previous one is solved](docs/locked_next.png)
 ![First clear of a level](docs/new_best.png)
-![A replay that didn't beat the record](docs/best_moves.png)
 
-## Sound
+## Tower of Hanoi
 
-A clink when you pick up a jug, a splash on a successful pour/fill/drain, a
-dull thud when you drop one on something that can't take it (an already
-full/empty jug, a locked level), and a jingle on solving a level, plus a
-click on every menu/button press and a distinct switch sound for the
-language toggle -- see `src/audio.py`. Sound files live in `assets/sounds/`
-(sources in `ASSETS.md`).
+Three pegs, all disks stacked on the first one (largest at the bottom).
+Drag the top disk of any peg onto another peg to move it -- legal as long as
+the peg you drop it on is empty or its top disk is bigger. Get every disk
+onto the last peg to solve it. The goal text shows the mathematically
+optimal move count (`2^disks - 1`) to compare your run against.
 
-## Game feel
+![Tower of Hanoi](docs/hanoi_static.png)
+![Dragging a disk onto a legal peg](docs/hanoi_drag.png)
 
-Picking up a jug gives it a little clink and lift; dropping it back gives it
-a brief squash, like it's actually landing. A successful pour/fill/drain
-sprays a handful of droplets from source to destination; a failed drop (onto
-something already full/empty) shakes the jug instead. Solving a level pops
-the "Solved!" title in with a bit of overshoot and sets off a small droplet
-fountain over each jug. Every button gets a quick press-punch on click --
-see `src/particles.py` and the animation state in `src/jug.py`/`src/board.py`.
+Each level adds a disk, capped at 8 -- the optimal solution length doubles
+with every extra disk, so growth stops well before it turns into tedium
+rather than a puzzle.
 
 ## Requirements
 

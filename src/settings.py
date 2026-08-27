@@ -1,4 +1,4 @@
-TITLE = "Water Jug Puzzle"
+TITLE = "Logic Games"  # OS window caption -- not i18n'd, see i18n.py's "app_title" for the in-game hub heading
 VIRTUAL_W, VIRTUAL_H = 1280, 720
 FPS = 60
 

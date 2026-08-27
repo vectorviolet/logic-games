@@ -5,6 +5,7 @@ import settings
 from choice_screen import ChoiceScreen
 from classic_mode import ClassicPuzzle
 from exact_mode import ExactPuzzle
+from hanoi_board import HanoiBoard
 
 TARGET_MODES = {
     "classic": ClassicPuzzle,
@@ -18,9 +19,14 @@ MECHANIC_OPTIONS = (
     ("pour", "mechanic_pour_name", "mechanic_pour_desc"),
     ("fill_drain", "mechanic_fill_drain_name", "mechanic_fill_drain_desc"),
 )
+HUB_OPTIONS = (
+    ("water_jug", "hub_water_jug_name", "hub_water_jug_desc"),
+    ("hanoi", "hub_hanoi_name", "hub_hanoi_desc"),
+)
 
 
 class Game(Application):
+    STATE_HUB = "hub"
     STATE_TARGET = "target"
     STATE_MECHANIC = "mechanic"
     STATE_PLAY = "play"
@@ -32,16 +38,26 @@ class Game(Application):
             fps=settings.FPS,
             fixed_aspect=True,
         )
-        self.state = self.STATE_TARGET
+        self.state = self.STATE_HUB
         self._target_key: str | None = None
-        self.target_screen = ChoiceScreen("app_title", "choose_target_subtitle",
-                                           TARGET_OPTIONS, self._choose_target)
-        self.mechanic_screen = ChoiceScreen("app_title", "choose_mechanic_subtitle",
-                                             MECHANIC_OPTIONS, self._choose_mechanic,
-                                             on_back=self._back_to_target)
+        self.hub_screen = ChoiceScreen("app_title", "hub_subtitle", HUB_OPTIONS, self._choose_game)
+        self.target_screen = ChoiceScreen("water_jug_title", "choose_target_subtitle",
+                                           TARGET_OPTIONS, self._choose_target, on_back=self._back_to_hub)
+        self.mechanic_screen = ChoiceScreen("water_jug_title", "choose_mechanic_subtitle",
+                                             MECHANIC_OPTIONS, self._choose_mechanic, on_back=self._back_to_target)
         self.puzzle = None
 
-    # -- mode wizard ------------------------------------------------------------
+    # -- game wizard --------------------------------------------------------
+
+    def _choose_game(self, key: str) -> None:
+        if key == "hanoi":
+            self.puzzle = HanoiBoard(on_menu=self._return_to_hub)
+            self.state = self.STATE_PLAY
+        else:
+            self.state = self.STATE_TARGET
+
+    def _back_to_hub(self) -> None:
+        self.state = self.STATE_HUB
 
     def _choose_target(self, key: str) -> None:
         self._target_key = key
@@ -52,11 +68,11 @@ class Game(Application):
 
     def _choose_mechanic(self, key: str) -> None:
         puzzle_cls = TARGET_MODES[self._target_key]
-        self.puzzle = puzzle_cls(allow_fill_drain=(key == "fill_drain"), on_menu=self._return_to_menu)
+        self.puzzle = puzzle_cls(allow_fill_drain=(key == "fill_drain"), on_menu=self._return_to_hub)
         self.state = self.STATE_PLAY
 
-    def _return_to_menu(self) -> None:
-        self.state = self.STATE_TARGET
+    def _return_to_hub(self) -> None:
+        self.state = self.STATE_HUB
         self._target_key = None
         self.puzzle = None
 
@@ -64,14 +80,18 @@ class Game(Application):
 
     def on_exit_request(self) -> None:
         if self.state == self.STATE_PLAY:
-            self._return_to_menu()
+            self._return_to_hub()
         elif self.state == self.STATE_MECHANIC:
             self._back_to_target()
+        elif self.state == self.STATE_TARGET:
+            self._back_to_hub()
         else:
             super().on_exit_request()
 
     def handle_event(self, event: pygame.event.Event) -> None:
-        if self.state == self.STATE_TARGET:
+        if self.state == self.STATE_HUB:
+            self.hub_screen.handle_event(event, self.mouse.position)
+        elif self.state == self.STATE_TARGET:
             self.target_screen.handle_event(event, self.mouse.position)
         elif self.state == self.STATE_MECHANIC:
             self.mechanic_screen.handle_event(event, self.mouse.position)
@@ -84,7 +104,9 @@ class Game(Application):
             self.puzzle.update(dt, self.mouse.position)
 
     def draw(self) -> None:
-        if self.state == self.STATE_TARGET:
+        if self.state == self.STATE_HUB:
+            self.hub_screen.draw(self.window, self.mouse.position)
+        elif self.state == self.STATE_TARGET:
             self.target_screen.draw(self.window, self.mouse.position)
         elif self.state == self.STATE_MECHANIC:
             self.mechanic_screen.draw(self.window, self.mouse.position)
