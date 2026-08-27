@@ -35,14 +35,26 @@ class ExactLevel:
     targets: tuple[int, ...]
 
 
+# Roughly ordered by the shortest solution's move count, so later levels
+# tend to be harder -- not strictly monotonic (that would mean re-solving
+# the whole list every time one level changes), but scripts/solve_levels.py
+# prints each one's shortest solution so the ordering can be sanity-checked.
 CLASSIC_LEVELS: tuple[ClassicLevel, ...] = (
     ClassicLevel("12 - 3 - 8", (12, 3, 8), target_liters=6),
-    ClassicLevel("8 - 5 - 3", (8, 5, 3), target_liters=4),
     ClassicLevel("10 - 7 - 4", (10, 7, 4), target_liters=1),
+    ClassicLevel("8 - 5 - 3", (8, 5, 3), target_liters=4),
+    ClassicLevel("9 - 5 - 2", (9, 5, 2), target_liters=1),
+    ClassicLevel("16 - 11 - 7", (16, 11, 7), target_liters=10),
+    ClassicLevel("12 - 7 - 5", (12, 7, 5), target_liters=1),
+    ClassicLevel("13 - 9 - 5", (13, 9, 5), target_liters=11),
 )
 
 EXACT_LEVELS: tuple[ExactLevel, ...] = (
     ExactLevel("12 - 3 - 8", (12, 3, 8), targets=(6, 3, 3)),
     ExactLevel("8 - 5 - 3", (8, 5, 3), targets=(2, 3, 3)),
     ExactLevel("10 - 7 - 4", (10, 7, 4), targets=(2, 4, 4)),
+    ExactLevel("9 - 5 - 2", (9, 5, 2), targets=(3, 4, 2)),
+    ExactLevel("12 - 7 - 5", (12, 7, 5), targets=(4, 3, 5)),
+    ExactLevel("13 - 9 - 5", (13, 9, 5), targets=(6, 7, 0)),
+    ExactLevel("16 - 11 - 7", (16, 11, 7), targets=(10, 0, 6)),
 )
