@@ -13,6 +13,7 @@ from typing import Callable
 
 import pygame
 
+import audio
 import i18n
 import settings
 from background import build_gradient
@@ -162,8 +163,11 @@ class PuzzleBoard:
 
         buttons = self._overlay_buttons() if self.solved else self._buttons()
         for button in buttons:
-            if not button.disabled and button.rect.collidepoint(pos):
-                button.action()
+            if button.rect.collidepoint(pos):
+                if button.disabled:
+                    audio.play("error")
+                else:
+                    button.action()
                 return
         if self.solved:
             return
@@ -174,6 +178,7 @@ class PuzzleBoard:
             if jug.home_rect.collidepoint(pos) and (jug.amount > 0 or self.allow_fill_drain):
                 self.dragging_index = jug.index
                 jug.dragging = True
+                audio.play("clink")
                 return
 
     def _handle_mouse_up(self, _pos: tuple[float, float]) -> None:
@@ -184,21 +189,37 @@ class PuzzleBoard:
         self.dragging_index = None
 
         target = self._jug_at(self.hover_index) if self.hover_index is not None else None
+        attempted = target is not None or self.hover_special is not None
+        succeeded = False
+
         if target is not None:
             moved = source.pour_into(target)
             if moved > 0:
                 self.moves += 1
+                succeeded = True
         elif self.hover_special == "faucet" and source.amount < source.capacity:
             source.amount = source.capacity
             self.moves += 1
+            succeeded = True
         elif self.hover_special == "drain" and source.amount > 0:
             source.amount = 0
             self.moves += 1
+            succeeded = True
+
+        if succeeded:
+            audio.play("pour")
+        elif attempted:
+            # they dropped it on something real (a jug, the faucet, the
+            # drain) and it still did nothing -- e.g. that jug's already
+            # full/empty -- as opposed to just releasing over open space,
+            # which is a normal cancelled drag and gets no sound at all
+            audio.play("error")
 
         was_solved = self.solved
         self._check_solved()
         if self.solved and not was_solved:
             self._record_win()
+            audio.play("solved")
         self.hover_index = None
         self.hover_special = None
 

@@ -60,6 +60,13 @@ survives between sessions.
 ![First clear of a level](docs/new_best.png)
 ![A replay that didn't beat the record](docs/best_moves.png)
 
+## Sound
+
+A clink when you pick up a jug, a splash on a successful pour/fill/drain, a
+dull thud when you drop one on something that can't take it (an already
+full/empty jug, a locked level), and a jingle on solving a level -- see
+`src/audio.py`. Sound files live in `assets/sounds/`.
+
 ## Requirements
 
 - Python >= 3.12
