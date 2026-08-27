@@ -2,18 +2,19 @@ import pygame
 import pytest
 
 import audio
-import board
 import settings
 from classic_mode import ClassicPuzzle
 
 
 @pytest.fixture
 def sounds(monkeypatch):
-    """Records every audio.play() call board.py makes instead of actually
-    touching the mixer, so tests can assert on which sound fired without
-    caring whether SDL's dummy audio driver actually produced anything."""
+    """Records every audio.play() call instead of actually touching the
+    mixer, so tests can assert on which sound fired without caring whether
+    SDL's dummy audio driver actually produced anything. Patches the real
+    audio module directly (not e.g. board.audio) since board.py, game_screen.py,
+    and language_toggle.py each read audio.play off of it independently."""
     played = []
-    monkeypatch.setattr(board, "audio", type("Recorder", (), {"play": staticmethod(played.append)}))
+    monkeypatch.setattr(audio, "play", played.append)
     return played
 
 
@@ -127,14 +128,9 @@ def test_clicking_the_menu_button_plays_click(sounds):
     assert sounds == ["click"]
 
 
-def test_clicking_the_board_language_toggle_plays_switch(monkeypatch):
-    # the toggle's own sound call lives in language_toggle.py, not board.py,
-    # so patch the real audio module (both modules read audio.play off of
-    # it dynamically) rather than board's local recorder fixture
-    played = []
-    monkeypatch.setattr(audio, "play", played.append)
+def test_clicking_the_board_language_toggle_plays_switch(sounds):
     puzzle = ClassicPuzzle()
 
     down(puzzle, puzzle._language_toggle.rect.center)
 
-    assert played == ["switch"]
+    assert sounds == ["switch"]

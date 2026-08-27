@@ -148,6 +148,27 @@ def test_finishing_every_curated_level_unlocks_a_generated_one_beyond_it(tmp_pat
     puzzle._load_level(curated_count - 1)
     assert puzzle._unlocked_count == curated_count + 1
 
+
+def test_solving_the_last_curated_level_for_real_unlocks_past_it(tmp_path):
+    # regression: _record_win() used to pass len(LEVELS) as progress's
+    # total_levels cap instead of the unbounded constant _load_level() uses
+    # -- solving the last curated level would then silently cap unlocked at
+    # len(LEVELS), so the next (generated) level could never actually be
+    # reached through real play, even though direct Progress calls (as in
+    # the test above) looked fine.
+    shared_progress = isolated_progress(tmp_path)
+    curated_count = len(CLASSIC_LEVELS)
+    for i in range(curated_count - 1):
+        shared_progress.record_solve("classic", "pour", level_index=i, moves=1,
+                                      total_levels=PuzzleBoard._UNBOUNDED_LEVEL_COUNT)
+    puzzle = ClassicPuzzle(progress=shared_progress)
+    puzzle._load_level(curated_count - 1)
+
+    puzzle.moves = 5
+    puzzle._record_win()  # the exact method play triggers on a winning move
+
+    assert puzzle._unlocked_count == curated_count + 1
+
     next_button = next(b for b in puzzle._buttons() if b.label_key == "next_button")
     assert next_button.disabled is False
 
