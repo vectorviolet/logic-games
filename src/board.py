@@ -154,10 +154,10 @@ class PuzzleBoard:
             self._load_level(self.level_index - 1)
 
     def _handle_mouse_down(self, pos: tuple[float, float]) -> None:
-        if self._language_toggle.rect.collidepoint(pos):
-            i18n.cycle_language()
+        if self._language_toggle.try_toggle(pos):
             return
         if self.on_menu is not None and self._menu_button_rect().collidepoint(pos):
+            audio.play("click")
             self.on_menu()
             return
 
@@ -167,6 +167,7 @@ class PuzzleBoard:
                 if button.disabled:
                     audio.play("error")
                 else:
+                    audio.play("click")
                     button.action()
                 return
         if self.solved:

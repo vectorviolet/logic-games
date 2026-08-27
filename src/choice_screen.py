@@ -15,6 +15,7 @@ from typing import Callable, Sequence
 
 import pygame
 
+import audio
 import i18n
 import settings
 from background import build_gradient
@@ -67,6 +68,7 @@ class ChoiceScreen:
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             for card in self._cards:
                 if card.rect.collidepoint(mouse_pos):
+                    audio.play("click")
                     self.on_select(card.key)
                     return
 

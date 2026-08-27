@@ -1,5 +1,6 @@
 import pygame
 
+import choice_screen as choice_screen_module
 import settings
 from choice_screen import ChoiceScreen
 
@@ -55,3 +56,14 @@ def test_clicking_the_language_toggle_switches_the_language_not_a_card():
 
     assert i18n.get_language() == "tr"
     assert selected == []
+
+
+def test_clicking_a_card_plays_the_click_sound(monkeypatch):
+    played = []
+    monkeypatch.setattr(choice_screen_module, "audio",
+                         type("Recorder", (), {"play": staticmethod(played.append)}))
+    screen = ChoiceScreen("app_title", "choose_target_subtitle", OPTIONS, on_select=lambda key: None)
+
+    screen.handle_event(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1), screen._cards[0].rect.center)
+
+    assert played == ["click"]

@@ -64,8 +64,10 @@ survives between sessions.
 
 A clink when you pick up a jug, a splash on a successful pour/fill/drain, a
 dull thud when you drop one on something that can't take it (an already
-full/empty jug, a locked level), and a jingle on solving a level -- see
-`src/audio.py`. Sound files live in `assets/sounds/`.
+full/empty jug, a locked level), and a jingle on solving a level, plus a
+click on every menu/button press and a distinct switch sound for the
+language toggle -- see `src/audio.py`. Sound files live in `assets/sounds/`
+(sources in `ASSETS.md`).
 
 ## Requirements
 

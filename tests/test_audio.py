@@ -108,3 +108,33 @@ def test_clicking_a_disabled_next_button_plays_error(sounds):
     down(puzzle, next_button.rect.center)
 
     assert sounds == ["error"]
+
+
+def test_clicking_an_enabled_button_plays_click(sounds):
+    puzzle = ClassicPuzzle()
+    reset_button = next(b for b in puzzle._buttons() if b.label_key == "reset_button")
+
+    down(puzzle, reset_button.rect.center)
+
+    assert sounds == ["click"]
+
+
+def test_clicking_the_menu_button_plays_click(sounds):
+    puzzle = ClassicPuzzle(on_menu=lambda: None)
+
+    down(puzzle, puzzle._menu_button_rect().center)
+
+    assert sounds == ["click"]
+
+
+def test_clicking_the_board_language_toggle_plays_switch(monkeypatch):
+    # the toggle's own sound call lives in language_toggle.py, not board.py,
+    # so patch the real audio module (both modules read audio.play off of
+    # it dynamically) rather than board's local recorder fixture
+    played = []
+    monkeypatch.setattr(audio, "play", played.append)
+    puzzle = ClassicPuzzle()
+
+    down(puzzle, puzzle._language_toggle.rect.center)
+
+    assert played == ["switch"]

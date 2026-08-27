@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import pygame
 
+import audio
 import i18n
 import settings
 
@@ -15,12 +16,20 @@ class LanguageToggle:
     def __init__(self, rect: pygame.Rect) -> None:
         self.rect = rect
 
+    def try_toggle(self, pos: tuple[float, float]) -> bool:
+        """If `pos` is inside this toggle, cycle the language (with a UI
+        sound) and return True. Otherwise do nothing and return False."""
+        if not self.rect.collidepoint(pos):
+            return False
+        i18n.cycle_language()
+        audio.play("switch")
+        return True
+
     def handle_event(self, event: pygame.event.Event, mouse_pos: tuple[float, float]) -> bool:
         """Returns True if this click was consumed (so the caller doesn't
         also treat it as a click on whatever's underneath)."""
-        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and self.rect.collidepoint(mouse_pos):
-            i18n.cycle_language()
-            return True
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            return self.try_toggle(mouse_pos)
         return False
 
     def draw(self, surface: pygame.Surface, font: pygame.font.Font, mouse_pos: tuple[float, float]) -> None:

@@ -1,6 +1,7 @@
 import pygame
 
 import i18n
+import language_toggle as language_toggle_module
 from language_toggle import LanguageToggle
 
 
@@ -12,6 +13,17 @@ def test_click_inside_rect_cycles_language():
 
     assert consumed is True
     assert i18n.get_language() == "tr"
+
+
+def test_toggling_plays_the_switch_sound(monkeypatch):
+    played = []
+    monkeypatch.setattr(language_toggle_module, "audio",
+                         type("Recorder", (), {"play": staticmethod(played.append)}))
+    toggle = LanguageToggle(pygame.Rect(0, 0, 100, 40))
+
+    toggle.try_toggle((50, 20))
+
+    assert played == ["switch"]
 
 
 def test_click_outside_rect_does_nothing():
