@@ -120,8 +120,15 @@ class Jug:
         if fill_h > 0:
             water_rect = pygame.Rect(body.left, body.bottom - fill_h, body.width, fill_h)
             radius = min(settings.JUG_RADIUS, water_rect.width // 2, water_rect.height)
+            # Only round the top corners once the water reaches the very top --
+            # otherwise its flat top edge is just the water surface partway up
+            # a straight wall and should stay square. Rounding it unconditionally
+            # left a couple of square pixels poking out past the outline's own
+            # rounded corner whenever the jug was full.
+            top_radius = radius if fill_h >= body.height - 1 else 0
             pygame.draw.rect(surf, water_color, water_rect,
-                              border_bottom_left_radius=radius, border_bottom_right_radius=radius)
+                              border_bottom_left_radius=radius, border_bottom_right_radius=radius,
+                              border_top_left_radius=top_radius, border_top_right_radius=top_radius)
             if fill_h > 4:
                 pygame.draw.line(surf, settings.WATER_SURFACE,
                                   (water_rect.left + 2, water_rect.top),

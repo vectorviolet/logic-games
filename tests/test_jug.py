@@ -1,5 +1,6 @@
 import pygame
 
+import settings
 from jug import Jug
 
 
@@ -73,3 +74,36 @@ def test_reset_returns_pos_and_tilt_to_home():
     assert jug.pos == pygame.Vector2(jug.home_rect.center)
     assert jug.tilt == 0.0
     assert jug.dragging is False
+
+
+def test_full_jugs_water_fill_does_not_poke_past_the_rounded_outline_corner():
+    # A full jug's water rect used to be square on top while the outline
+    # was rounded on all four corners, leaving a couple of water-colored
+    # pixels visible outside the outline's curve at the very top corner.
+    jug = make_jug(0, 12, amount=12)
+    body = jug._render_body(settings.JUG_OUTLINE, target_liters=None)
+
+    pad = 8  # _render_body's own padding -- the body rect starts here
+    corner_pixel = body.get_at((pad, pad))
+
+    assert corner_pixel.a == 0 or tuple(corner_pixel[:3]) != settings.WATER
+
+
+def test_partially_filled_jugs_water_surface_stays_flat_not_rounded():
+    # The corner fix must only kick in once the jug is (nearly) full --
+    # a half-full jug's water top edge is a flat cut partway up a
+    # straight wall and its own corners should stay square.
+    jug = make_jug(0, 12, amount=6)
+    body = jug._render_body(settings.JUG_OUTLINE, target_liters=None)
+
+    # make_jug() builds a 100x100 rect with pad=8, so half full's water
+    # rect is Rect(8, 58, 100, 50). 4px below its top edge (past the water
+    # surface highlight line drawn right at the top), a (wrongly) rounded
+    # top-left corner with the fill's own radius (16) would still cut away
+    # x=8+8=16 at that row -- it's only filled if the top is the flat
+    # square cut it should be at this fill level.
+    pad = 8
+    x, y = pad + 8, pad + 50 + 4
+    pixel = body.get_at((x, y))
+
+    assert tuple(pixel[:3]) == settings.WATER
