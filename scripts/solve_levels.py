@@ -9,35 +9,12 @@ Usage: uv run python scripts/solve_levels.py
 from __future__ import annotations
 
 import sys
-from collections import deque
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from levels import CLASSIC_LEVELS, EXACT_LEVELS  # noqa: E402
-
-
-def reachable_states(capacities: tuple[int, ...]) -> dict[tuple[int, ...], int]:
-    start = (capacities[0],) + (0,) * (len(capacities) - 1)
-    dist = {start: 0}
-    queue = deque([start])
-    while queue:
-        state = queue.popleft()
-        for i in range(len(capacities)):
-            for j in range(len(capacities)):
-                if i == j:
-                    continue
-                amount = min(state[i], capacities[j] - state[j])
-                if amount == 0:
-                    continue
-                nxt = list(state)
-                nxt[i] -= amount
-                nxt[j] += amount
-                nxt = tuple(nxt)
-                if nxt not in dist:
-                    dist[nxt] = dist[state] + 1
-                    queue.append(nxt)
-    return dist
+from solver import reachable_states  # noqa: E402
 
 
 def main() -> int:

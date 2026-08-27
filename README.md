@@ -56,6 +56,16 @@ per-level best move count, persisted to `saves/save.json`
 ([pygamine](https://github.com/umutcanekinci/pygamine)'s `SaveStore`), so it
 survives between sessions.
 
+There's no real end to unlock into, either: once you run past the 7
+hand-picked levels, `src/level_generator.py` builds new ones on demand --
+random capacities, checked with the same BFS as the curated ones so a
+generated level is solvable *by construction*, never just hoped to be.
+Generation is deterministic in the level index, so "level 12" is always the
+same puzzle, and capacities grow (up to a cap) the further you go, so it
+keeps getting harder rather than looping back to easy.
+
+![An infinitely-numbered generated level](docs/generated_level.png)
+
 ![A level locked until the previous one is solved](docs/locked_next.png)
 ![First clear of a level](docs/new_best.png)
 ![A replay that didn't beat the record](docs/best_moves.png)

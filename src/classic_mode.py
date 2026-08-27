@@ -11,12 +11,16 @@ from __future__ import annotations
 import i18n
 from board import PuzzleBoard
 from jug import Jug
+from level_generator import generate_classic_level
 from levels import CLASSIC_LEVELS
 
 
 class ClassicPuzzle(PuzzleBoard):
     LEVELS = CLASSIC_LEVELS
     MODE_KEY = "classic"
+
+    def _generate_level(self, index: int):
+        return generate_classic_level(index, len(self.LEVELS))
 
     def _check_solved(self) -> None:
         self.solved = any(jug.amount == self.level.target_liters for jug in self.jugs)

@@ -55,8 +55,13 @@ class _Button:
 
 
 class PuzzleBoard:
-    #: set by subclasses to their tuple of Level/ExactLevel entries
+    #: set by subclasses to their tuple of hand-picked Level/ExactLevel
+    #: entries -- once level_index runs past this, _generate_level() takes
+    #: over, so there's no real ceiling on how far progress.py should let
+    #: a player unlock; this stands in for "no cap" without needing
+    #: Progress's total_levels parameter to understand infinity itself
     LEVELS: tuple = ()
+    _UNBOUNDED_LEVEL_COUNT = 1_000_000
     #: set by subclasses -- keys this mode's saved progress separately
     #: from the other target mode (see progress.py)
     MODE_KEY: str = ""
@@ -92,12 +97,16 @@ class PuzzleBoard:
         self._press_key: str | None = None
         self._press_started_ms: int | None = None
         self._particles: ParticleSystem = ParticleSystem()  # replaced fresh by _load_level()
+        self._current_level = None  # set for real by _load_level() below
         self._language_toggle = LanguageToggle(pygame.Rect(settings.VIRTUAL_W - 28 - 90, 66, 90, 36))
         self._load_level(0)
 
     @property
     def level(self):
-        return self.LEVELS[self.level_index]
+        # cached at level-load time, not recomputed here -- past LEVELS this
+        # runs a BFS (see level_generator.py), and `level` is read every
+        # frame (goal text, per-jug target highlighting), not just on load
+        return self._current_level
 
     # -- overridden by each mode ---------------------------------------------
 
@@ -112,15 +121,25 @@ class PuzzleBoard:
     def _goal_text(self) -> str:
         raise NotImplementedError
 
+    def _generate_level(self, index: int):
+        """Procedurally build the level at `index`, once it's past LEVELS."""
+        raise NotImplementedError
+
     # -- level lifecycle ------------------------------------------------------
 
+    def _level_at(self, index: int):
+        if index < len(self.LEVELS):
+            return self.LEVELS[index]
+        return self._generate_level(index)
+
     def _load_level(self, index: int) -> None:
-        self._unlocked_count = self.progress.unlocked_count(self.MODE_KEY, self.mechanic_key, len(self.LEVELS))
+        self._unlocked_count = self.progress.unlocked_count(
+            self.MODE_KEY, self.mechanic_key, self._UNBOUNDED_LEVEL_COUNT)
         # clamped (not wrapped) against what's unlocked -- Prev stops at 0,
         # Next stops at the last unlocked level, so no input path (keyboard
         # included) can ever land on a locked one
         self.level_index = max(0, min(index, self._unlocked_count - 1))
-        level = self.LEVELS[self.level_index]
+        level = self._current_level = self._level_at(self.level_index)
         jug_rects = self._layout(level.capacities)
         self.jugs = [Jug(i, cap, rect) for i, (cap, rect) in enumerate(zip(level.capacities, jug_rects))]
         for jug in self.jugs:
@@ -372,7 +391,10 @@ class PuzzleBoard:
         surface.blit(label, label.get_rect(midtop=(rect.centerx, rect.bottom + 10)))
 
     def _draw_hud(self, surface: pygame.Surface) -> None:
-        title_text = i18n.t("level_title", index=self.level_index + 1, total=len(self.LEVELS), name=self.level.name)
+        # "total" is always shown as infinite -- levels past LEVELS are
+        # generated on demand (see level_generator.py), so there never is
+        # a fixed count to report, even while still inside the curated ones
+        title_text = i18n.t("level_title", index=self.level_index + 1, total="∞", name=self.level.name)
         title = self.font_big.render(title_text, True, settings.TEXT)
         surface.blit(title, title.get_rect(midtop=(settings.VIRTUAL_W // 2, 28)))
 
@@ -392,18 +414,15 @@ class PuzzleBoard:
     # -- buttons ------------------------------------------------------------
 
     def _next_is_locked(self) -> bool:
-        """True only when there's a level right after this one that's
-        specifically locked -- used for the "solve to unlock" hint text,
-        which shouldn't claim there's more to unlock once there isn't."""
-        return self.level_index == self._unlocked_count - 1 and self._unlocked_count < len(self.LEVELS)
+        """True once the player is at the frontier of what they've
+        unlocked. With levels generated on demand past LEVELS (see
+        level_generator.py) there's no real "end" -- the next level always
+        exists, it just might not be unlocked yet -- so this doubles as
+        both "is the Next button disabled" and "show the unlock hint"."""
+        return self.level_index >= self._unlocked_count - 1
 
     def _prev_is_disabled(self) -> bool:
         return self.level_index == 0
-
-    def _next_is_disabled(self) -> bool:
-        """Nothing left to advance to -- either the next level is locked,
-        or this already is the last one, unlocked or not."""
-        return self.level_index >= self._unlocked_count - 1
 
     def _buttons(self) -> list[_Button]:
         w, h = 130, 44
@@ -414,7 +433,7 @@ class PuzzleBoard:
                     disabled=self._prev_is_disabled()),
             _Button(pygame.Rect(cx - 65, y, w, h), "reset_button", lambda: self._load_level(self.level_index)),
             _Button(pygame.Rect(cx + 65, y, w, h), "next_button", lambda: self._load_level(self.level_index + 1),
-                    disabled=self._next_is_disabled()),
+                    disabled=self._next_is_locked()),
         ]
 
     def _overlay_buttons(self) -> list[_Button]:

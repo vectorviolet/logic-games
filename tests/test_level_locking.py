@@ -6,6 +6,7 @@ best-move count once one exists."""
 import pygame
 from pygamine import SaveStore
 
+from board import PuzzleBoard
 from classic_mode import ClassicPuzzle
 from levels import CLASSIC_LEVELS
 from progress import Progress
@@ -133,30 +134,24 @@ def test_the_prev_button_is_enabled_after_moving_off_the_first_level(tmp_path):
     assert prev_button.disabled is False
 
 
-def test_the_next_button_is_disabled_on_the_final_level_even_fully_unlocked(tmp_path):
+def test_finishing_every_curated_level_unlocks_a_generated_one_beyond_it(tmp_path):
+    # levels are procedurally generated forever past LEVELS (see
+    # level_generator.py) -- there's no "you've reached the end" state to
+    # get stuck at; solving the last curated level unlocks the next one
+    # exactly like any other.
     shared_progress = isolated_progress(tmp_path)
-    total = len(CLASSIC_LEVELS)
-    for i in range(total - 1):  # unlock every level, including the last
-        shared_progress.record_solve("classic", "pour", level_index=i, moves=1, total_levels=total)
+    curated_count = len(CLASSIC_LEVELS)
+    for i in range(curated_count):  # unlock and "finish" every curated level
+        shared_progress.record_solve("classic", "pour", level_index=i, moves=1,
+                                      total_levels=PuzzleBoard._UNBOUNDED_LEVEL_COUNT)
     puzzle = ClassicPuzzle(progress=shared_progress)
-    puzzle._load_level(total - 1)
-    assert puzzle._unlocked_count == total
+    puzzle._load_level(curated_count - 1)
+    assert puzzle._unlocked_count == curated_count + 1
 
     next_button = next(b for b in puzzle._buttons() if b.label_key == "next_button")
+    assert next_button.disabled is False
 
-    assert next_button.disabled is True
+    down(puzzle, next_button.rect.center)
 
-
-def test_the_unlock_hint_does_not_show_on_a_fully_unlocked_final_level(tmp_path):
-    shared_progress = isolated_progress(tmp_path)
-    total = len(CLASSIC_LEVELS)
-    for i in range(total - 1):
-        shared_progress.record_solve("classic", "pour", level_index=i, moves=1, total_levels=total)
-    puzzle = ClassicPuzzle(progress=shared_progress)
-    puzzle._load_level(total - 1)
-
-    # _next_is_disabled() (button state) and _next_is_locked() (hint text)
-    # diverge exactly here -- disabled because there's nothing left, but
-    # not "locked" since there's nothing left *to* unlock
-    assert puzzle._next_is_disabled() is True
-    assert puzzle._next_is_locked() is False
+    assert puzzle.level_index == curated_count
+    assert puzzle.level not in CLASSIC_LEVELS  # a generated level, not a repeat of a curated one
