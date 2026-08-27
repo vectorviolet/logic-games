@@ -392,17 +392,29 @@ class PuzzleBoard:
     # -- buttons ------------------------------------------------------------
 
     def _next_is_locked(self) -> bool:
+        """True only when there's a level right after this one that's
+        specifically locked -- used for the "solve to unlock" hint text,
+        which shouldn't claim there's more to unlock once there isn't."""
         return self.level_index == self._unlocked_count - 1 and self._unlocked_count < len(self.LEVELS)
+
+    def _prev_is_disabled(self) -> bool:
+        return self.level_index == 0
+
+    def _next_is_disabled(self) -> bool:
+        """Nothing left to advance to -- either the next level is locked,
+        or this already is the last one, unlocked or not."""
+        return self.level_index >= self._unlocked_count - 1
 
     def _buttons(self) -> list[_Button]:
         w, h = 130, 44
         y = settings.VIRTUAL_H - 78
         cx = settings.VIRTUAL_W // 2
         return [
-            _Button(pygame.Rect(cx - 195, y, w, h), "prev_button", lambda: self._load_level(self.level_index - 1)),
+            _Button(pygame.Rect(cx - 195, y, w, h), "prev_button", lambda: self._load_level(self.level_index - 1),
+                    disabled=self._prev_is_disabled()),
             _Button(pygame.Rect(cx - 65, y, w, h), "reset_button", lambda: self._load_level(self.level_index)),
             _Button(pygame.Rect(cx + 65, y, w, h), "next_button", lambda: self._load_level(self.level_index + 1),
-                    disabled=self._next_is_locked()),
+                    disabled=self._next_is_disabled()),
         ]
 
     def _overlay_buttons(self) -> list[_Button]:

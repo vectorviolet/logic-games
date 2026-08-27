@@ -7,6 +7,7 @@ import pygame
 from pygamine import SaveStore
 
 from classic_mode import ClassicPuzzle
+from levels import CLASSIC_LEVELS
 from progress import Progress
 
 
@@ -103,3 +104,59 @@ def test_replaying_worse_than_the_recorded_best_is_not_a_new_best(tmp_path):
     assert replay.moves > best
     assert replay._is_new_best is False
     assert replay._best_moves_for_level == best
+
+
+def test_the_prev_button_is_disabled_on_the_first_level(tmp_path):
+    puzzle = ClassicPuzzle(progress=isolated_progress(tmp_path))
+    prev_button = next(b for b in puzzle._buttons() if b.label_key == "prev_button")
+    assert prev_button.disabled is True
+
+
+def test_clicking_a_disabled_prev_button_does_nothing(tmp_path):
+    puzzle = ClassicPuzzle(progress=isolated_progress(tmp_path))
+    prev_button = next(b for b in puzzle._buttons() if b.label_key == "prev_button")
+
+    down(puzzle, prev_button.rect.center)
+
+    assert puzzle.level_index == 0
+
+
+def test_the_prev_button_is_enabled_after_moving_off_the_first_level(tmp_path):
+    shared_progress = isolated_progress(tmp_path)
+    puzzle = ClassicPuzzle(progress=shared_progress)
+    solve_level_0(puzzle)
+    down(puzzle, next(b for b in puzzle._overlay_buttons() if b.label_key == "next_level_button").rect.center)
+    assert puzzle.level_index == 1
+
+    prev_button = next(b for b in puzzle._buttons() if b.label_key == "prev_button")
+
+    assert prev_button.disabled is False
+
+
+def test_the_next_button_is_disabled_on_the_final_level_even_fully_unlocked(tmp_path):
+    shared_progress = isolated_progress(tmp_path)
+    total = len(CLASSIC_LEVELS)
+    for i in range(total - 1):  # unlock every level, including the last
+        shared_progress.record_solve("classic", "pour", level_index=i, moves=1, total_levels=total)
+    puzzle = ClassicPuzzle(progress=shared_progress)
+    puzzle._load_level(total - 1)
+    assert puzzle._unlocked_count == total
+
+    next_button = next(b for b in puzzle._buttons() if b.label_key == "next_button")
+
+    assert next_button.disabled is True
+
+
+def test_the_unlock_hint_does_not_show_on_a_fully_unlocked_final_level(tmp_path):
+    shared_progress = isolated_progress(tmp_path)
+    total = len(CLASSIC_LEVELS)
+    for i in range(total - 1):
+        shared_progress.record_solve("classic", "pour", level_index=i, moves=1, total_levels=total)
+    puzzle = ClassicPuzzle(progress=shared_progress)
+    puzzle._load_level(total - 1)
+
+    # _next_is_disabled() (button state) and _next_is_locked() (hint text)
+    # diverge exactly here -- disabled because there's nothing left, but
+    # not "locked" since there's nothing left *to* unlock
+    assert puzzle._next_is_disabled() is True
+    assert puzzle._next_is_locked() is False
