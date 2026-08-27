@@ -107,3 +107,28 @@ def test_partially_filled_jugs_water_surface_stays_flat_not_rounded():
     pixel = body.get_at((x, y))
 
     assert tuple(pixel[:3]) == settings.WATER
+
+
+def test_full_jug_has_no_stray_water_surface_highlight_line_at_the_brim():
+    # The lighter "water surface" line is meant to sit *below* the rim, on
+    # a partially filled jug. Drawing it unconditionally left a flat,
+    # unrounded bar sitting right on top of a full jug's own rounded edge.
+    jug = make_jug(0, 12, amount=12)
+    body = jug._render_body(settings.JUG_OUTLINE, target_liters=None)
+
+    pad = 8  # make_jug() builds a 100x100 rect -- the body's top row is y=pad
+    top_row_center_pixel = body.get_at((pad + 50, pad))
+
+    assert tuple(top_row_center_pixel[:3]) != settings.WATER_SURFACE
+
+
+def test_partially_filled_jug_still_shows_the_water_surface_highlight():
+    jug = make_jug(0, 12, amount=6)
+    body = jug._render_body(settings.JUG_OUTLINE, target_liters=None)
+
+    # half full's water rect top is y=pad+50 (see the flat-top test above);
+    # the highlight line is 3px thick, centered on that row
+    pad = 8
+    highlight_pixel = body.get_at((pad + 50, pad + 50))
+
+    assert tuple(highlight_pixel[:3]) == settings.WATER_SURFACE

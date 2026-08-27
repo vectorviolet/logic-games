@@ -125,11 +125,16 @@ class Jug:
             # a straight wall and should stay square. Rounding it unconditionally
             # left a couple of square pixels poking out past the outline's own
             # rounded corner whenever the jug was full.
-            top_radius = radius if fill_h >= body.height - 1 else 0
+            at_brim = fill_h >= body.height - 1
+            top_radius = radius if at_brim else 0
             pygame.draw.rect(surf, water_color, water_rect,
                               border_bottom_left_radius=radius, border_bottom_right_radius=radius,
                               border_top_left_radius=top_radius, border_top_right_radius=top_radius)
-            if fill_h > 4:
+            # The highlight line stands in for a visible water surface below
+            # the rim -- at the brim there's no gap left to show one, and
+            # the flat, unrounded line just looked like a stray bar sitting
+            # on top of the jug's own rounded top edge.
+            if fill_h > 4 and not at_brim:
                 pygame.draw.line(surf, settings.WATER_SURFACE,
                                   (water_rect.left + 2, water_rect.top),
                                   (water_rect.right - 2, water_rect.top), 3)
