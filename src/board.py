@@ -18,6 +18,7 @@ import settings
 from background import build_gradient
 from jug import Jug
 from language_toggle import LanguageToggle
+from progress import Progress
 
 
 @dataclass
@@ -25,15 +26,22 @@ class _Button:
     rect: pygame.Rect
     label_key: str
     action: Callable[[], None]
+    disabled: bool = False
 
 
 class PuzzleBoard:
     #: set by subclasses to their tuple of Level/ExactLevel entries
     LEVELS: tuple = ()
+    #: set by subclasses -- keys this mode's saved progress separately
+    #: from the other target mode (see progress.py)
+    MODE_KEY: str = ""
 
-    def __init__(self, allow_fill_drain: bool = False, on_menu: Callable[[], None] | None = None) -> None:
+    def __init__(self, allow_fill_drain: bool = False, on_menu: Callable[[], None] | None = None,
+                 progress: Progress | None = None) -> None:
         self.allow_fill_drain = allow_fill_drain
+        self.mechanic_key = "fill_drain" if allow_fill_drain else "pour"
         self.on_menu = on_menu
+        self.progress = progress if progress is not None else Progress()
 
         self.font = pygame.font.SysFont("Segoe UI", 22)
         self.font_big = pygame.font.SysFont("Segoe UI", 42, bold=True)
@@ -49,6 +57,12 @@ class PuzzleBoard:
         self.hover_special: str | None = None
         self.faucet_rect: pygame.Rect | None = None
         self.drain_rect: pygame.Rect | None = None
+        #: how many levels (from index 0) are currently unlocked; refreshed
+        #: by _load_level() and again by _record_win() the moment a level
+        #: is solved, since that's what unlocks the next one
+        self._unlocked_count = 1
+        self._is_new_best = False
+        self._best_moves_for_level: int | None = None
         self._language_toggle = LanguageToggle(pygame.Rect(settings.VIRTUAL_W - 28 - 90, 66, 90, 36))
         self._load_level(0)
 
@@ -72,7 +86,11 @@ class PuzzleBoard:
     # -- level lifecycle ------------------------------------------------------
 
     def _load_level(self, index: int) -> None:
-        self.level_index = index % len(self.LEVELS)
+        self._unlocked_count = self.progress.unlocked_count(self.MODE_KEY, self.mechanic_key, len(self.LEVELS))
+        # clamped (not wrapped) against what's unlocked -- Prev stops at 0,
+        # Next stops at the last unlocked level, so no input path (keyboard
+        # included) can ever land on a locked one
+        self.level_index = max(0, min(index, self._unlocked_count - 1))
         level = self.LEVELS[self.level_index]
         jug_rects = self._layout(level.capacities)
         self.jugs = [Jug(i, cap, rect) for i, (cap, rect) in enumerate(zip(level.capacities, jug_rects))]
@@ -83,6 +101,8 @@ class PuzzleBoard:
         self.dragging_index = None
         self.hover_index = None
         self.hover_special = None
+        self._is_new_best = False
+        self._best_moves_for_level = self.progress.best_moves(self.MODE_KEY, self.mechanic_key, self.level_index)
         if self.allow_fill_drain:
             self.faucet_rect, self.drain_rect = self._flank_rects(jug_rects)
         else:
@@ -142,7 +162,7 @@ class PuzzleBoard:
 
         buttons = self._overlay_buttons() if self.solved else self._buttons()
         for button in buttons:
-            if button.rect.collidepoint(pos):
+            if not button.disabled and button.rect.collidepoint(pos):
                 button.action()
                 return
         if self.solved:
@@ -175,9 +195,19 @@ class PuzzleBoard:
             source.amount = 0
             self.moves += 1
 
+        was_solved = self.solved
         self._check_solved()
+        if self.solved and not was_solved:
+            self._record_win()
         self.hover_index = None
         self.hover_special = None
+
+    def _record_win(self) -> None:
+        total = len(self.LEVELS)
+        self._is_new_best = self.progress.record_solve(self.MODE_KEY, self.mechanic_key,
+                                                         self.level_index, self.moves, total)
+        self._unlocked_count = self.progress.unlocked_count(self.MODE_KEY, self.mechanic_key, total)
+        self._best_moves_for_level = self.progress.best_moves(self.MODE_KEY, self.mechanic_key, self.level_index)
 
     def _jug_at(self, index: int | None) -> Jug | None:
         return self.jugs[index] if index is not None else None
@@ -284,10 +314,16 @@ class PuzzleBoard:
         surface.blit(moves, moves.get_rect(topright=(settings.VIRTUAL_W - 28, 28)))
 
         hint_key = "hint_fill_drain" if self.allow_fill_drain else "hint_pour_only"
-        hint = self.font_small.render(i18n.t(hint_key), True, settings.TEXT_MUTED)
+        hint_text = i18n.t(hint_key)
+        if self._next_is_locked():
+            hint_text += "  •  " + i18n.t("unlock_hint")
+        hint = self.font_small.render(hint_text, True, settings.TEXT_MUTED)
         surface.blit(hint, hint.get_rect(midbottom=(settings.VIRTUAL_W // 2, settings.VIRTUAL_H - 16)))
 
     # -- buttons ------------------------------------------------------------
+
+    def _next_is_locked(self) -> bool:
+        return self.level_index == self._unlocked_count - 1 and self._unlocked_count < len(self.LEVELS)
 
     def _buttons(self) -> list[_Button]:
         w, h = 130, 44
@@ -296,16 +332,18 @@ class PuzzleBoard:
         return [
             _Button(pygame.Rect(cx - 195, y, w, h), "prev_button", lambda: self._load_level(self.level_index - 1)),
             _Button(pygame.Rect(cx - 65, y, w, h), "reset_button", lambda: self._load_level(self.level_index)),
-            _Button(pygame.Rect(cx + 65, y, w, h), "next_button", lambda: self._load_level(self.level_index + 1)),
+            _Button(pygame.Rect(cx + 65, y, w, h), "next_button", lambda: self._load_level(self.level_index + 1),
+                    disabled=self._next_is_locked()),
         ]
 
     def _overlay_buttons(self) -> list[_Button]:
         w, h = 180, 52
         cx, cy = settings.VIRTUAL_W // 2, settings.VIRTUAL_H // 2
+        y = cy + 70
         return [
-            _Button(pygame.Rect(cx - w - 12, cy + 40, w, h), "restart_button",
+            _Button(pygame.Rect(cx - w - 12, y, w, h), "restart_button",
                     lambda: self._load_level(self.level_index)),
-            _Button(pygame.Rect(cx + 12, cy + 40, w, h), "next_level_button",
+            _Button(pygame.Rect(cx + 12, y, w, h), "next_level_button",
                     lambda: self._load_level(self.level_index + 1)),
         ]
 
@@ -317,10 +355,16 @@ class PuzzleBoard:
         self._draw_button(surface, _Button(self._menu_button_rect(), "menu_button", lambda: None), mouse_pos)
 
     def _draw_button(self, surface: pygame.Surface, button: _Button, mouse_pos: tuple[float, float]) -> None:
-        bg = settings.BUTTON_BG_HOVER if button.rect.collidepoint(mouse_pos) else settings.BUTTON_BG
+        if button.disabled:
+            bg = settings.BUTTON_BG
+            text_color = settings.TEXT_MUTED
+        else:
+            bg = settings.BUTTON_BG_HOVER if button.rect.collidepoint(mouse_pos) else settings.BUTTON_BG
+            text_color = settings.TEXT
         pygame.draw.rect(surface, bg, button.rect, border_radius=10)
-        pygame.draw.rect(surface, settings.BUTTON_BORDER, button.rect, 2, border_radius=10)
-        label = self.font.render(i18n.t(button.label_key), True, settings.TEXT)
+        pygame.draw.rect(surface, settings.JUG_SLOT if button.disabled else settings.BUTTON_BORDER,
+                          button.rect, 2, border_radius=10)
+        label = self.font.render(i18n.t(button.label_key), True, text_color)
         surface.blit(label, label.get_rect(center=button.rect.center))
 
     def _draw_win_overlay(self, surface: pygame.Surface, mouse_pos: tuple[float, float]) -> None:
@@ -333,6 +377,14 @@ class PuzzleBoard:
         surface.blit(title, title.get_rect(center=(cx, cy - 40)))
         sub = self.font.render(i18n.t_count("moves_count", self.moves), True, settings.TEXT)
         surface.blit(sub, sub.get_rect(center=(cx, cy)))
+
+        if self._is_new_best:
+            best_text, best_color = i18n.t("new_best_label"), settings.TEXT_GOOD
+        else:
+            best_text = i18n.t_count("best_moves", self._best_moves_for_level or self.moves)
+            best_color = settings.TEXT_MUTED
+        best = self.font_small.render(best_text, True, best_color)
+        surface.blit(best, best.get_rect(center=(cx, cy + 30)))
 
         for button in self._overlay_buttons():
             self._draw_button(surface, button, mouse_pos)

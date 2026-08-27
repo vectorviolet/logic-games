@@ -21,6 +21,7 @@ pygame.init()
 pygame.display.set_mode((1, 1))
 
 import i18n
+import progress
 
 
 @pytest.fixture(autouse=True)
@@ -31,3 +32,12 @@ def _reset_language():
     behind."""
     yield
     i18n.set_language("en")
+
+
+@pytest.fixture(autouse=True)
+def _isolate_save_directory(tmp_path, monkeypatch):
+    """Any Progress() built with no explicit store (the default a real
+    PuzzleBoard uses) writes to saves/save.json relative to cwd -- redirect
+    that to a fresh per-test tmp_path so tests never read or write the
+    real save file, and never leak solved/unlocked state between tests."""
+    monkeypatch.setattr(progress, "_DEFAULT_DIRECTORY", str(tmp_path / "saves"))

@@ -41,13 +41,24 @@ Adding another language means adding one dict to `src/i18n.py` with the same
 keys (and the same `{placeholders}` per key) as the existing ones --
 `tests/test_i18n.py` checks both automatically.
 
-## Levels
+## Levels & progress
 
 Every bundled level was checked with a breadth-first search
 (`scripts/solve_levels.py`) to make sure it's actually reachable under the
 stricter *Pour Only* rule -- *Faucet & Drain* only ever adds moves, so
 anything solvable there is automatically solvable there too. Run the script
 after adding or editing a level in `src/levels.py`.
+
+Levels unlock one at a time -- solving a level unlocks the next, and the
+`Next` button is disabled (and the arrow keys clamped) until you do. Each of
+the four target/mechanic combinations tracks its own unlock progress and
+per-level best move count, persisted to `saves/save.json`
+([pygamine](https://github.com/umutcanekinci/pygamine)'s `SaveStore`), so it
+survives between sessions.
+
+![A level locked until the previous one is solved](docs/locked_next.png)
+![First clear of a level](docs/new_best.png)
+![A replay that didn't beat the record](docs/best_moves.png)
 
 ## Requirements
 

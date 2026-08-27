@@ -16,6 +16,7 @@ from levels import CLASSIC_LEVELS
 
 class ClassicPuzzle(PuzzleBoard):
     LEVELS = CLASSIC_LEVELS
+    MODE_KEY = "classic"
 
     def _check_solved(self) -> None:
         self.solved = any(jug.amount == self.level.target_liters for jug in self.jugs)

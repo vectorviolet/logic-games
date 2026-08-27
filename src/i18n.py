@@ -49,6 +49,10 @@ _STRINGS: dict[str, dict[str, str]] = {
         "drain_label": "Drain",
         "goal_classic": "Goal: get {target} L in any jug",
         "goal_exact": "Goal: get exactly {targets} L (in that jug order)",
+        "new_best_label": "New best!",
+        "best_moves_one": "Best: {count} move",
+        "best_moves_other": "Best: {count} moves",
+        "unlock_hint": "Solve this level to unlock the next one",
     },
     "tr": {
         "app_title": "Su Testisi Bulmacası",
@@ -82,6 +86,10 @@ _STRINGS: dict[str, dict[str, str]] = {
         "drain_label": "Gider",
         "goal_classic": "Hedef: herhangi bir testide {target} L elde edin",
         "goal_exact": "Hedef: sırasıyla tam olarak {targets} L elde edin",
+        "new_best_label": "Yeni rekor!",
+        "best_moves_one": "Rekor: {count} hamle",
+        "best_moves_other": "Rekor: {count} hamle",
+        "unlock_hint": "Sonrakini açmak için bu bölümü çözün",
     },
 }
 

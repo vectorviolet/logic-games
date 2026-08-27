@@ -15,6 +15,7 @@ from levels import EXACT_LEVELS
 
 class ExactPuzzle(PuzzleBoard):
     LEVELS = EXACT_LEVELS
+    MODE_KEY = "exact"
 
     def _check_solved(self) -> None:
         self.solved = all(jug.amount == self.level.targets[jug.index] for jug in self.jugs)

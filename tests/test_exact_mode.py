@@ -70,7 +70,8 @@ def test_goal_text_lists_every_jug_target_in_order():
         assert str(target) in text
 
 
-def test_level_navigation_wraps_around():
+def test_navigation_is_clamped_to_the_unlocked_levels():
+    # a fresh save starts with only level 0 unlocked -- see test_level_locking.py
     puzzle = ExactPuzzle()
     for _ in range(len(EXACT_LEVELS)):
         puzzle.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_RIGHT), (0, 0))

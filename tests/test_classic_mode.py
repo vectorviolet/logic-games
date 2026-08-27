@@ -87,14 +87,16 @@ def test_reset_key_restores_the_starting_state():
     assert all(jug.amount == 0 for jug in puzzle.jugs[1:])
 
 
-def test_level_navigation_wraps_around():
+def test_navigation_is_clamped_to_the_unlocked_levels():
+    # a fresh save starts with only level 0 unlocked (see test_level_locking.py
+    # for progress/unlocking itself), so neither arrow key can move off it
     puzzle = ClassicPuzzle()
     for _ in range(len(CLASSIC_LEVELS)):
         key(puzzle, pygame.K_RIGHT)
     assert puzzle.level_index == 0
 
     key(puzzle, pygame.K_LEFT)
-    assert puzzle.level_index == len(CLASSIC_LEVELS) - 1
+    assert puzzle.level_index == 0
 
 
 def test_check_solved_matches_any_jug_at_the_target():
