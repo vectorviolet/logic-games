@@ -14,6 +14,11 @@ import pygame
 
 import settings
 
+#: margin around the jug body inside _render_body()'s working surface --
+#: exposed as a constant (not a local) so tests can locate pixels relative
+#: to the body without duplicating this number and drifting out of sync
+RENDER_PAD = 14
+
 
 class Jug:
     def __init__(self, index: int, capacity: int, home_rect: pygame.Rect):
@@ -26,6 +31,12 @@ class Jug:
         self.pos = pygame.Vector2(home_rect.center)
         self.tilt = 0.0
         self.dragging = False
+        self._was_dragging = False
+        #: 1.0 right after landing, eases to 0 -- a brief squash-and-widen
+        #: on the jug body to sell it settling back onto the table
+        self._squash = 0.0
+        #: seconds remaining on a "that didn't work" shake, counting down to 0
+        self._shake_t = 0.0
 
     # -- state --------------------------------------------------------------
 
@@ -35,10 +46,22 @@ class Jug:
         self.pos = pygame.Vector2(self.home_rect.center)
         self.tilt = 0.0
         self.dragging = False
+        self._was_dragging = False
+        self._squash = 0.0
+        self._shake_t = 0.0
 
     @property
     def fill_ratio(self) -> float:
         return 0.0 if self.capacity == 0 else max(0.0, min(1.0, self.display_amount / self.capacity))
+
+    @property
+    def top_pos(self) -> tuple[float, float]:
+        """Roughly where this jug's mouth is right now (its current, possibly
+        mid-drag position) -- used as a particle burst origin/target."""
+        return (self.pos.x, self.pos.y - self.home_rect.height / 2)
+
+    def trigger_shake(self) -> None:
+        self._shake_t = 0.25
 
     def pour_into(self, other: "Jug") -> int:
         """Classic water-jug transfer: pour until this jug is empty or
@@ -53,6 +76,12 @@ class Jug:
     def update(self, dt: float, mouse_pos: tuple[float, float]) -> None:
         fill_t = min(1.0, settings.FILL_EASE_SPEED * dt)
         self.display_amount += (self.amount - self.display_amount) * fill_t
+
+        if self._was_dragging and not self.dragging:
+            self._squash = 1.0
+        self._was_dragging = self.dragging
+        self._squash = max(0.0, self._squash - dt * settings.SQUASH_DECAY_SPEED)
+        self._shake_t = max(0.0, self._shake_t - dt)
 
         carry_t = min(1.0, settings.CARRY_EASE_SPEED * dt)
         if self.dragging:
@@ -81,7 +110,10 @@ class Jug:
             self._draw_empty_slot(surface)
         body = self._render_body(outline_color, target_liters)
         rotated = pygame.transform.rotozoom(body, -self.tilt, 1.0)
-        rect = rotated.get_rect(center=(round(self.pos.x), round(self.pos.y)))
+        shake_x = 0.0
+        if self._shake_t > 0:
+            shake_x = math.sin(self._shake_t * 55) * 7 * (self._shake_t / 0.25)
+        rect = rotated.get_rect(center=(round(self.pos.x + shake_x), round(self.pos.y)))
         surface.blit(rotated, rect)
 
         # Drawn separately (never rotated) so the reading stays legible even
@@ -111,9 +143,14 @@ class Jug:
 
     def _render_body(self, outline_color, target_liters: int | None) -> pygame.Surface:
         w, h = self.home_rect.size
-        pad = 8
+        pad = RENDER_PAD  # roomy enough for the squash bulge below, not just the rotation margin
         surf = pygame.Surface((w + pad * 2, h + pad * 2), pygame.SRCALPHA)
-        body = pygame.Rect(pad, pad, w, h)
+
+        # A brief widen-and-flatten right after landing, bottom-anchored so
+        # it reads as settling onto the table rather than floating/growing.
+        squash = self._squash * 0.10
+        body = pygame.Rect(0, 0, round(w * (1 + squash)), round(h * (1 - squash)))
+        body.midbottom = (pad + w / 2, pad + h)
 
         water_color = settings.WATER_SOLVED if self.amount == target_liters else settings.WATER
         fill_h = round(body.height * self.fill_ratio)

@@ -1,7 +1,7 @@
 import pygame
 
 import settings
-from jug import Jug
+from jug import RENDER_PAD, Jug
 
 
 def make_jug(index, capacity, amount=0):
@@ -83,8 +83,7 @@ def test_full_jugs_water_fill_does_not_poke_past_the_rounded_outline_corner():
     jug = make_jug(0, 12, amount=12)
     body = jug._render_body(settings.JUG_OUTLINE, target_liters=None)
 
-    pad = 8  # _render_body's own padding -- the body rect starts here
-    corner_pixel = body.get_at((pad, pad))
+    corner_pixel = body.get_at((RENDER_PAD, RENDER_PAD))
 
     assert corner_pixel.a == 0 or tuple(corner_pixel[:3]) != settings.WATER
 
@@ -96,14 +95,13 @@ def test_partially_filled_jugs_water_surface_stays_flat_not_rounded():
     jug = make_jug(0, 12, amount=6)
     body = jug._render_body(settings.JUG_OUTLINE, target_liters=None)
 
-    # make_jug() builds a 100x100 rect with pad=8, so half full's water
-    # rect is Rect(8, 58, 100, 50). 4px below its top edge (past the water
-    # surface highlight line drawn right at the top), a (wrongly) rounded
-    # top-left corner with the fill's own radius (16) would still cut away
-    # x=8+8=16 at that row -- it's only filled if the top is the flat
-    # square cut it should be at this fill level.
-    pad = 8
-    x, y = pad + 8, pad + 50 + 4
+    # make_jug() builds a 100x100 rect, so half full's water rect top is at
+    # y=RENDER_PAD+50. 4px below that (past the water surface highlight
+    # line drawn right at the top), a (wrongly) rounded top-left corner
+    # with the fill's own radius (16) would still cut away x=RENDER_PAD+8
+    # at that row -- it's only filled if the top is the flat square cut
+    # it should be at this fill level.
+    x, y = RENDER_PAD + 8, RENDER_PAD + 50 + 4
     pixel = body.get_at((x, y))
 
     assert tuple(pixel[:3]) == settings.WATER
@@ -116,8 +114,8 @@ def test_full_jug_has_no_stray_water_surface_highlight_line_at_the_brim():
     jug = make_jug(0, 12, amount=12)
     body = jug._render_body(settings.JUG_OUTLINE, target_liters=None)
 
-    pad = 8  # make_jug() builds a 100x100 rect -- the body's top row is y=pad
-    top_row_center_pixel = body.get_at((pad + 50, pad))
+    # make_jug() builds a 100x100 rect -- the body's top row is y=RENDER_PAD
+    top_row_center_pixel = body.get_at((RENDER_PAD + 50, RENDER_PAD))
 
     assert tuple(top_row_center_pixel[:3]) != settings.WATER_SURFACE
 
@@ -126,9 +124,70 @@ def test_partially_filled_jug_still_shows_the_water_surface_highlight():
     jug = make_jug(0, 12, amount=6)
     body = jug._render_body(settings.JUG_OUTLINE, target_liters=None)
 
-    # half full's water rect top is y=pad+50 (see the flat-top test above);
-    # the highlight line is 3px thick, centered on that row
-    pad = 8
-    highlight_pixel = body.get_at((pad + 50, pad + 50))
+    # half full's water rect top is y=RENDER_PAD+50 (see the flat-top test
+    # above); the highlight line is 3px thick, centered on that row
+    highlight_pixel = body.get_at((RENDER_PAD + 50, RENDER_PAD + 50))
 
     assert tuple(highlight_pixel[:3]) == settings.WATER_SURFACE
+
+
+def test_releasing_a_drag_triggers_a_landing_squash():
+    jug = make_jug(0, 12, amount=12)
+    jug.dragging = True
+    jug.update(0.1, (0, 0))  # establishes _was_dragging = True
+    assert jug._squash == 0.0
+
+    jug.dragging = False
+    jug.update(0.1, (0, 0))  # the drop transition -- squash kicks in this frame
+
+    assert jug._squash > 0.0
+
+
+def test_squash_decays_back_to_zero_over_time():
+    jug = make_jug(0, 12, amount=12)
+    jug._squash = 1.0
+
+    jug.update(0.1, (0, 0))
+
+    assert 0.0 < jug._squash < 1.0
+
+
+def test_picking_a_jug_back_up_does_not_re_trigger_the_squash():
+    jug = make_jug(0, 12, amount=12)
+    jug.dragging = True
+    jug.update(0.1, (0, 0))
+    jug.dragging = False
+    jug.update(0.1, (0, 0))
+    jug._squash = 0.0  # pretend it already fully decayed
+
+    jug.dragging = True  # picking it back up is not a landing
+    jug.update(0.1, (0, 0))
+
+    assert jug._squash == 0.0
+
+
+def test_trigger_shake_starts_a_countdown_that_update_decays():
+    jug = make_jug(0, 12, amount=12)
+    jug.trigger_shake()
+    assert jug._shake_t == 0.25
+
+    jug.update(0.1, (0, 0))
+
+    assert 0.0 < jug._shake_t < 0.25
+
+
+def test_shake_never_goes_negative():
+    jug = make_jug(0, 12, amount=12)
+    jug.trigger_shake()
+
+    for _ in range(10):  # well past 0.25s of updates
+        jug.update(0.1, (0, 0))
+
+    assert jug._shake_t == 0.0
+
+
+def test_top_pos_is_above_the_jugs_current_center():
+    jug = make_jug(0, 12, amount=12)
+    top_x, top_y = jug.top_pos
+    assert top_x == jug.pos.x
+    assert top_y < jug.pos.y

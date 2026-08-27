@@ -19,7 +19,31 @@ import settings
 from background import build_gradient
 from jug import Jug
 from language_toggle import LanguageToggle
+from particles import ParticleSystem
 from progress import Progress
+
+# ease-out-back: overshoots past 1.0 before settling there -- used for the
+# "Solved!" title's pop-in
+_BACK_C1 = 1.70158
+_BACK_C3 = _BACK_C1 + 1
+
+
+def _ease_out_back(t: float) -> float:
+    return 1 + _BACK_C3 * (t - 1) ** 3 + _BACK_C1 * (t - 1) ** 2
+
+
+def _press_scale(started_ms: int | None, duration_ms: int = 140, dip: float = 0.88) -> float:
+    """1.0 normally; dips to `dip` the instant a button is pressed and
+    springs back to 1.0 over `duration_ms` -- there's no separate "release"
+    trigger since these buttons act on mouse-down, not a held press."""
+    if started_ms is None:
+        return 1.0
+    elapsed = pygame.time.get_ticks() - started_ms
+    if elapsed >= duration_ms:
+        return 1.0
+    t = elapsed / duration_ms
+    eased = t * t * (3 - 2 * t)  # smoothstep
+    return dip + (1.0 - dip) * eased
 
 
 @dataclass
@@ -64,6 +88,10 @@ class PuzzleBoard:
         self._unlocked_count = 1
         self._is_new_best = False
         self._best_moves_for_level: int | None = None
+        self._win_started_ms: int | None = None
+        self._press_key: str | None = None
+        self._press_started_ms: int | None = None
+        self._particles: ParticleSystem = ParticleSystem()  # replaced fresh by _load_level()
         self._language_toggle = LanguageToggle(pygame.Rect(settings.VIRTUAL_W - 28 - 90, 66, 90, 36))
         self._load_level(0)
 
@@ -104,6 +132,8 @@ class PuzzleBoard:
         self.hover_special = None
         self._is_new_best = False
         self._best_moves_for_level = self.progress.best_moves(self.MODE_KEY, self.mechanic_key, self.level_index)
+        self._win_started_ms = None
+        self._particles = ParticleSystem()
         if self.allow_fill_drain:
             self.faucet_rect, self.drain_rect = self._flank_rects(jug_rects)
         else:
@@ -157,7 +187,7 @@ class PuzzleBoard:
         if self._language_toggle.try_toggle(pos):
             return
         if self.on_menu is not None and self._menu_button_rect().collidepoint(pos):
-            audio.play("click")
+            self._press("menu_button")
             self.on_menu()
             return
 
@@ -167,7 +197,7 @@ class PuzzleBoard:
                 if button.disabled:
                     audio.play("error")
                 else:
-                    audio.play("click")
+                    self._press(button.label_key)
                     button.action()
                 return
         if self.solved:
@@ -198,14 +228,17 @@ class PuzzleBoard:
             if moved > 0:
                 self.moves += 1
                 succeeded = True
+                self._particles.burst(source.top_pos, target.top_pos, settings.DROPLET)
         elif self.hover_special == "faucet" and source.amount < source.capacity:
             source.amount = source.capacity
             self.moves += 1
             succeeded = True
+            self._particles.burst(self.faucet_rect.center, source.top_pos, settings.DROPLET)
         elif self.hover_special == "drain" and source.amount > 0:
             source.amount = 0
             self.moves += 1
             succeeded = True
+            self._particles.burst(source.top_pos, self.drain_rect.center, settings.DROPLET)
 
         if succeeded:
             audio.play("pour")
@@ -215,6 +248,7 @@ class PuzzleBoard:
             # full/empty -- as opposed to just releasing over open space,
             # which is a normal cancelled drag and gets no sound at all
             audio.play("error")
+            source.trigger_shake()
 
         was_solved = self.solved
         self._check_solved()
@@ -230,6 +264,14 @@ class PuzzleBoard:
                                                          self.level_index, self.moves, total)
         self._unlocked_count = self.progress.unlocked_count(self.MODE_KEY, self.mechanic_key, total)
         self._best_moves_for_level = self.progress.best_moves(self.MODE_KEY, self.mechanic_key, self.level_index)
+        self._win_started_ms = pygame.time.get_ticks()
+        for jug in self.jugs:
+            self._particles.fountain(jug.top_pos, settings.WATER_SOLVED)
+
+    def _press(self, key: str) -> None:
+        audio.play("click")
+        self._press_key = key
+        self._press_started_ms = pygame.time.get_ticks()
 
     def _jug_at(self, index: int | None) -> Jug | None:
         return self.jugs[index] if index is not None else None
@@ -254,6 +296,7 @@ class PuzzleBoard:
                     self.hover_special = "drain"
         for jug in self.jugs:
             jug.update(dt, mouse_pos)
+        self._particles.update(dt)
 
     # -- drawing ------------------------------------------------------------
 
@@ -279,6 +322,10 @@ class PuzzleBoard:
         if self.on_menu is not None:
             self._draw_menu_button(surface, mouse_pos)
         self._language_toggle.draw(surface, self.font_small, mouse_pos)
+        # last, so a pour's droplets fly over everything and the win
+        # fountain pops brightly over the dimmed overlay veil rather than
+        # getting dimmed along with it
+        self._particles.draw(surface)
 
     def _outline_color(self, jug: Jug) -> tuple[int, int, int]:
         if jug.index == self.dragging_index:
@@ -383,9 +430,18 @@ class PuzzleBoard:
         else:
             bg = settings.BUTTON_BG_HOVER if button.rect.collidepoint(mouse_pos) else settings.BUTTON_BG
             text_color = settings.TEXT
-        pygame.draw.rect(surface, bg, button.rect, border_radius=10)
+
+        # only the chrome (background/border) scales with the press-punch --
+        # the label stays put at full size so the text never blurs/resamples
+        scale = 1.0 if button.label_key != self._press_key else _press_scale(self._press_started_ms)
+        chrome_rect = button.rect
+        if scale != 1.0:
+            chrome_rect = pygame.Rect(0, 0, round(button.rect.width * scale), round(button.rect.height * scale))
+            chrome_rect.center = button.rect.center
+
+        pygame.draw.rect(surface, bg, chrome_rect, border_radius=10)
         pygame.draw.rect(surface, settings.JUG_SLOT if button.disabled else settings.BUTTON_BORDER,
-                          button.rect, 2, border_radius=10)
+                          chrome_rect, 2, border_radius=10)
         label = self.font.render(i18n.t(button.label_key), True, text_color)
         surface.blit(label, label.get_rect(center=button.rect.center))
 
@@ -396,6 +452,7 @@ class PuzzleBoard:
 
         cx, cy = settings.VIRTUAL_W // 2, settings.VIRTUAL_H // 2
         title = self.font_big.render(i18n.t("solved_title"), True, settings.TEXT_GOOD)
+        title = self._pop_in(title)
         surface.blit(title, title.get_rect(center=(cx, cy - 40)))
         sub = self.font.render(i18n.t_count("moves_count", self.moves), True, settings.TEXT)
         surface.blit(sub, sub.get_rect(center=(cx, cy)))
@@ -410,3 +467,14 @@ class PuzzleBoard:
 
         for button in self._overlay_buttons():
             self._draw_button(surface, button, mouse_pos)
+
+    def _pop_in(self, image: pygame.Surface, duration_ms: int = 260) -> pygame.Surface:
+        """Scales `image` up from nothing with a slight overshoot, driven by
+        how long ago _record_win() ran -- returns it unscaled once done."""
+        if self._win_started_ms is None:
+            return image
+        elapsed = pygame.time.get_ticks() - self._win_started_ms
+        if elapsed >= duration_ms:
+            return image
+        scale = max(0.05, _ease_out_back(elapsed / duration_ms))
+        return pygame.transform.rotozoom(image, 0, scale)

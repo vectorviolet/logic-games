@@ -69,6 +69,16 @@ click on every menu/button press and a distinct switch sound for the
 language toggle -- see `src/audio.py`. Sound files live in `assets/sounds/`
 (sources in `ASSETS.md`).
 
+## Game feel
+
+Picking up a jug gives it a little clink and lift; dropping it back gives it
+a brief squash, like it's actually landing. A successful pour/fill/drain
+sprays a handful of droplets from source to destination; a failed drop (onto
+something already full/empty) shakes the jug instead. Solving a level pops
+the "Solved!" title in with a bit of overshoot and sets off a small droplet
+fountain over each jug. Every button gets a quick press-punch on click --
+see `src/particles.py` and the animation state in `src/jug.py`/`src/board.py`.
+
 ## Requirements
 
 - Python >= 3.12

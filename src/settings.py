@@ -21,6 +21,8 @@ MAX_TILT_DEG = 45
 TILT_PER_PIXEL = 0.14
 # a picked-up jug's top edge never goes above this y, so it can't cover the HUD title
 DRAG_TOP_MARGIN = 110
+# 1/this = how many seconds the landing squash takes to fully decay
+SQUASH_DECAY_SPEED = 4.0
 
 # -- colors -------------------------------------------------------------------
 BG_TOP = (18, 27, 45)
