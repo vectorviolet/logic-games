@@ -12,6 +12,7 @@ recompute fresh at pickup time rather than caching it).
 
 from __future__ import annotations
 
+import time
 from collections import deque
 from dataclasses import dataclass
 
@@ -96,24 +97,32 @@ def moves_for_vehicle(vehicles: tuple[Vehicle, ...], state: State, index: int, g
 
 
 def reachable_states(vehicles: tuple[Vehicle, ...], start: State, grid_size: int,
-                       max_states: int | None = None, target_exit_bonus: int = 0) -> dict[State, int]:
+                       max_states: int | None = None, target_exit_bonus: int = 0,
+                       max_seconds: float | None = None) -> dict[State, int]:
     """Maps every reachable state to the fewest macro-moves needed to reach
     it. An open board (few vehicles relative to the grid) can have a
     reachable-state space many times larger than a cramped one regardless of
-    vehicle *count* -- `max_states`, when given, stops expanding once that
-    many states have been discovered and returns whatever's found so far
-    rather than continuing to explore what could be tens of thousands of
-    states. BFS explores in order of increasing move count, so a solution
-    within a reasonable number of moves is still found well before any cap
-    worth setting would trigger -- this only ever cuts off the long tail of
-    "many more moves are reachable but not obviously useful ones," which is
-    exactly the case a level generator wants to abandon and retry anyway.
-
-    `target_exit_bonus`, when given, is applied only to vehicle 0's own
-    move generation (the target) -- see movable_range()'s exit_bonus."""
+    vehicle *count*, and -- unlike Water Jug, where the whole point is
+    exhaustively cataloguing every reachable amount -- a Rush Hour level
+    generator specifically wants the *deepest* states a board offers, which
+    tend to only turn up after exploring deep into a large space. A flat
+    `max_states` cap cuts every board off at the same point regardless of
+    how large its own space actually is, throwing away exactly the states
+    that would make a board worth using; `max_seconds`, when given, instead
+    stops expanding once that much wall-clock time has passed, so a small
+    board still explores to completion quickly while a large one spends the
+    same real time budget going as deep as it can. Checked once per
+    dequeued state (not per move) to keep the overhead of asking the clock
+    negligible against the search itself. `max_states` still exists for
+    ports that want a hard, reproducible cap instead of wall-clock time
+    (rush_hour_board.py's own drag-clamping call never sets either, since a
+    single vehicle's reachable stops within one row/column is tiny)."""
+    deadline = time.perf_counter() + max_seconds if max_seconds is not None else None
     dist = {start: 0}
     queue = deque([start])
     while queue:
+        if deadline is not None and time.perf_counter() >= deadline:
+            break
         state = queue.popleft()
         for i in range(len(vehicles)):
             bonus = target_exit_bonus if i == 0 else 0
@@ -134,3 +143,54 @@ def is_solved(vehicles: tuple[Vehicle, ...], state: State, grid_size: int) -> bo
     _row, col = state[0]
     exited_cells = col + target.length - grid_size
     return exited_cells >= (target.length + 1) // 2  # ceil(length / 2)
+
+
+def min_moves_to_solved(vehicles: tuple[Vehicle, ...], states: dict[State, int], grid_size: int,
+                          target_exit_bonus: int = 0, max_seconds: float | None = None) -> dict[State, int]:
+    """For every state in `states` (typically reachable_states()'s own
+    output -- only the keys matter, its distances are ignored here), the
+    true fewest moves to reach *some* solved state, restricted to moving
+    between states already in `states`.
+
+    This is not the same thing as `states`' own per-state distances when
+    `states` was rooted at one specific solved arrangement: is_solved()
+    only checks the target's own position, never the other vehicles', so
+    many different arrangements of the *other* vehicles can all count as
+    "solved" too. A state can be far (by move count) from the one solved
+    arrangement a search happened to start from while sitting right next
+    to a *different* solved arrangement -- reachable_states()'s distances
+    would wrongly report the former as the difficulty, when the real
+    minimum a player would find is the latter, much shorter, path. Fixing
+    that takes a multi-source BFS seeded from every solved state actually
+    present in `states`, expanding backward from all of them at once,
+    exactly as this does -- a single-source search from one arbitrary
+    solved state can't distinguish "far from this specific arrangement"
+    from "genuinely hard to solve," and rush_hour_generator.py's difficulty
+    search needs the latter.
+
+    `max_seconds`, when given, stops expanding once that much time has
+    passed (checked once per dequeued state, same as reachable_states'
+    own) -- every state in `states` is guaranteed reachable already
+    (that's what produced it), so a state left unexpanded here just keeps
+    whatever distance a partial search leaves it with (never too low,
+    possibly too high) rather than this call running unbounded."""
+    deadline = time.perf_counter() + max_seconds if max_seconds is not None else None
+    dist: dict[State, int] = {}
+    queue: deque[State] = deque()
+    for state in states:
+        if is_solved(vehicles, state, grid_size):
+            dist[state] = 0
+            queue.append(state)
+
+    while queue:
+        if deadline is not None and time.perf_counter() >= deadline:
+            break
+        state = queue.popleft()
+        for i in range(len(vehicles)):
+            bonus = target_exit_bonus if i == 0 else 0
+            for new_pos in moves_for_vehicle(vehicles, state, i, grid_size, bonus):
+                new_state = state[:i] + (new_pos,) + state[i + 1:]
+                if new_state in states and new_state not in dist:
+                    dist[new_state] = dist[state] + 1
+                    queue.append(new_state)
+    return dist

@@ -1,23 +1,50 @@
-"""rush_hour_generator.py hands out boards once RushHourBoard needs a level.
-The one thing that must never happen is an unsolvable or already-solved
-board -- everything here is really in service of that, mirroring
-tests/test_level_generator.py's role for Water Jug's generator."""
+"""rush_hour_generator.py hands out CURATED_LEVELS first (hand-picked,
+independently re-verified below), then falls back to on-the-fly
+generation past that. The one thing that must never happen for either is
+an unsolvable or already-solved board -- everything here is really in
+service of that, mirroring tests/test_level_generator.py's role for Water
+Jug's generator."""
 
 import pytest
 
-from rush_hour_generator import GRID_SIZE, TARGET_EXIT_BONUS, TARGET_LENGTH, TARGET_ROW, generate_level
-from rush_hour_solver import is_solved, occupied_cells, reachable_states
+from rush_hour_generator import (
+    CURATED_LEVELS,
+    GRID_SIZE,
+    TARGET_EXIT_BONUS,
+    TARGET_LENGTH,
+    TARGET_ROW,
+    generate_level,
+)
+from rush_hour_solver import is_solved, min_moves_to_solved, occupied_cells, reachable_states
 
-SAMPLE_INDICES = [0, 1, 2, 5, 10, 20, 40]
+# a spread of procedurally-generated indices, past every curated level
+PROCEDURAL_INDICES = [len(CURATED_LEVELS) + offset for offset in (0, 1, 2, 5, 10, 20, 40)]
+ALL_SAMPLE_INDICES = list(range(len(CURATED_LEVELS))) + PROCEDURAL_INDICES
 
 
 @pytest.fixture(scope="module")
 def sample_levels():
-    """generate_level(index) for each of SAMPLE_INDICES -- computed once and
-    shared across every test in this file instead of each test
-    independently regenerating (and, for the higher indices, independently
-    re-running) the same handful of boards."""
-    return {index: generate_level(index) for index in SAMPLE_INDICES}
+    """generate_level(index) for every index in ALL_SAMPLE_INDICES --
+    computed once and shared across every test in this file instead of
+    each test independently regenerating (and, for the higher procedural
+    indices, independently re-running) the same handful of boards."""
+    return {index: generate_level(index) for index in ALL_SAMPLE_INDICES}
+
+
+def test_curated_levels_are_returned_for_their_own_indices(sample_levels):
+    for index, level in enumerate(CURATED_LEVELS):
+        assert sample_levels[index] == level
+
+
+def test_curated_levels_have_a_strictly_increasing_true_difficulty():
+    depths = []
+    for level in CURATED_LEVELS:
+        states = reachable_states(level.vehicles, level.start, GRID_SIZE,
+                                    target_exit_bonus=TARGET_EXIT_BONUS, max_seconds=2.0)
+        true_depths = min_moves_to_solved(level.vehicles, states, GRID_SIZE, TARGET_EXIT_BONUS, max_seconds=2.0)
+        depths.append(true_depths[level.start])
+    assert depths == sorted(depths)
+    assert len(set(depths)) == len(depths)  # every curated level is a distinct difficulty
 
 
 def test_generated_boards_are_solvable(sample_levels):
@@ -64,16 +91,16 @@ def test_every_vehicle_start_is_within_the_grid(sample_levels):
 
 
 def test_generation_is_deterministic_for_the_same_index(sample_levels):
-    assert generate_level(SAMPLE_INDICES[0]) == sample_levels[SAMPLE_INDICES[0]]
+    assert generate_level(PROCEDURAL_INDICES[0]) == sample_levels[PROCEDURAL_INDICES[0]]
 
 
-def test_vehicle_count_grows_with_level_index_and_is_capped(sample_levels):
-    counts = [len(sample_levels[i].vehicles) for i in SAMPLE_INDICES]
+def test_procedural_vehicle_count_grows_with_level_index_and_is_capped(sample_levels):
+    counts = [len(sample_levels[i].vehicles) for i in PROCEDURAL_INDICES]
     assert counts == sorted(counts)
     assert counts[0] >= 4  # target + at least _MIN_EXTRA_VEHICLES
     assert counts[-1] <= 10  # target + _MAX_EXTRA_VEHICLES
 
 
 def test_different_indices_produce_different_boards(sample_levels):
-    a, b = sample_levels[0], sample_levels[1]
+    a, b = sample_levels[PROCEDURAL_INDICES[0]], sample_levels[PROCEDURAL_INDICES[1]]
     assert (a.vehicles, a.start) != (b.vehicles, b.start)

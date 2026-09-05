@@ -111,19 +111,30 @@ matching every other vehicle staying strictly on the grid.
 
 ![Rush Hour](docs/rush_hour_static.png)
 ![Blocked by another vehicle mid-drag](docs/rush_hour_drag.png)
+![One of the harder curated boards](docs/rush_hour_hard_level.png)
 
-Boards are built by placing vehicles around the *solved* arrangement and
-then searching outward with a breadth-first search
-(`src/rush_hour_solver.py`) for a real starting position some number of
-moves away -- since every move a vehicle can make is exactly as legal in
-reverse, that search distance doubles as a guaranteed, exact move count
-back to solved, so a generated board is never unsolvable. Unlike Hanoi's
-exact `2^disks - 1`, Rush Hour's goal text makes no move-count promise:
-genuinely hard boards (needing many moves) are rare among random vehicle
-placements, so the difficulty target searched for is closer to "as hard as
-this particular layout gets" than a guaranteed value -- the vehicle count
-still grows with the level index, though, and per-level best-move tracking
-works the same regardless.
+The first 10 levels are hand-picked from a one-time offline search
+(`scripts/find_rush_hour_boards.py`), spanning a verified, exactly-known
+1-to-11-move difficulty curve. Past those, boards are generated on the
+fly by placing vehicles around the *solved* arrangement and searching
+outward for a real starting position some number of moves away
+(`src/rush_hour_solver.py`) -- solvable *by construction*, since every
+move a vehicle can make is exactly as legal in reverse.
+
+Why curate the first 10 instead of generating everything on the fly, the
+way Water Jug and Hanoi both do? Because it turns out genuinely hard Rush
+Hour boards are rare in a way neither of those games' difficulty runs into:
+the win condition only cares where the *target* car ends up, so a huge
+number of different arrangements of the *other* vehicles all count as
+"solved" too -- across a sweep of thousands of random placements, true
+minimum-moves-to-win (the real distance to the *nearest* such arrangement,
+not merely to one specific one -- see `rush_hour_solver.min_moves_to_solved`'s
+own docstring for why that distinction matters) essentially never exceeded
+4-5 moves. Reaching the harder curated boards took a search with no
+real-time budget; on-the-fly generation past level 10 keeps searching for
+the best depth it can find in a fraction of a second (usually 1-4) and
+keeps growing vehicle count for variety, but doesn't promise to keep
+escalating the way the curated levels do.
 
 ## Requirements
 
