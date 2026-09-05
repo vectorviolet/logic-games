@@ -21,7 +21,11 @@ import settings
 from background import build_gradient
 from language_toggle import LanguageToggle
 
+#: _CARD_W is a cap, not a fixed size -- _build_cards() shrinks cards below
+#: it once enough options are on one screen that laying them out at full
+#: width would run past the screen's own edges (see its own docstring)
 _CARD_W, _CARD_H, _CARD_GAP = 380, 230, 40
+_SIDE_MARGIN = 40
 
 
 @dataclass
@@ -51,13 +55,22 @@ class ChoiceScreen:
 
     @staticmethod
     def _build_cards(options: Sequence[tuple[str, str, str]]) -> list[_Card]:
-        total_w = _CARD_W * len(options) + _CARD_GAP * (len(options) - 1)
+        """Cards are _CARD_W wide by default, but that's sized for the
+        hub's original 3 games -- with enough options on one screen (the
+        hub keeps growing as games are added), laying them out at full
+        width would push the edge cards off-screen, so this shrinks card
+        width just enough to keep every card (and _SIDE_MARGIN of
+        breathing room past the outermost ones) on screen instead."""
+        n = len(options)
+        available = settings.VIRTUAL_W - 2 * _SIDE_MARGIN
+        card_w = min(_CARD_W, (available - _CARD_GAP * (n - 1)) // n)
+        total_w = card_w * n + _CARD_GAP * (n - 1)
         x = (settings.VIRTUAL_W - total_w) // 2
         y = settings.VIRTUAL_H // 2 - _CARD_H // 2
         cards = []
         for key, name_key, desc_key in options:
-            cards.append(_Card(key, pygame.Rect(x, y, _CARD_W, _CARD_H), name_key, desc_key))
-            x += _CARD_W + _CARD_GAP
+            cards.append(_Card(key, pygame.Rect(x, y, card_w, _CARD_H), name_key, desc_key))
+            x += card_w + _CARD_GAP
         return cards
 
     # -- input ------------------------------------------------------------------
