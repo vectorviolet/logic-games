@@ -46,8 +46,26 @@ def _board_left() -> int:
 
 
 def _cell_center(row: int, col: int) -> pygame.Vector2:
+    """The pixel center of one single grid cell -- only correct as a
+    vehicle's own visual center when its length is 1. Every vehicle spans
+    `length` cells starting at (row, col), so its own true center is offset
+    by half its length beyond that -- see _vehicle_center()."""
     left = _board_left()
     return pygame.Vector2(left + (col + 0.5) * _CELL, _BOARD_TOP + (row + 0.5) * _CELL)
+
+
+def _vehicle_center(vehicle, pos: tuple[int, int]) -> pygame.Vector2:
+    """The pixel center of `vehicle`'s full footprint at `pos` (its
+    front-left/top-left cell) -- accounts for `vehicle.length`, unlike
+    _cell_center(). Using _cell_center() here instead would place every
+    vehicle longer than 1 cell half its own length off from where it's
+    actually drawn, which visually overlaps neighboring cells/vehicles even
+    though the underlying logical positions never actually collide."""
+    left = _board_left()
+    row, col = pos
+    if vehicle.orientation == "H":
+        return pygame.Vector2(left + (col + vehicle.length / 2) * _CELL, _BOARD_TOP + (row + 0.5) * _CELL)
+    return pygame.Vector2(left + (col + 0.5) * _CELL, _BOARD_TOP + (row + vehicle.length / 2) * _CELL)
 
 
 def _vehicle_color(index: int, total: int) -> tuple[int, int, int]:
@@ -82,7 +100,7 @@ class RushHourBoard(GameScreen):
         self._current_level = level
         self.vehicles = level.vehicles
         self.positions = list(level.start)
-        self.visual = [_cell_center(*pos) for pos in self.positions]
+        self.visual = [_vehicle_center(v, pos) for v, pos in zip(self.vehicles, self.positions)]
         self._drag_index = None
         self._shake = None
 
@@ -143,10 +161,10 @@ class RushHourBoard(GameScreen):
         new_pos = (row, new_coord) if vehicle.orientation == "H" else (new_coord, col)
 
         if new_coord != original_coord:
-            origin_px = _cell_center(*self._drag_origin)
+            origin_px = _vehicle_center(vehicle, self._drag_origin)
             self.positions[index] = new_pos
             self.moves += 1
-            self._particles.burst(origin_px, _cell_center(*new_pos), settings.DROPLET)
+            self._particles.burst(origin_px, _vehicle_center(vehicle, new_pos), settings.DROPLET)
             audio.play("click")
 
         was_solved = self.solved
@@ -164,24 +182,28 @@ class RushHourBoard(GameScreen):
             row, col = self._drag_origin
             low, high = self._drag_range
             left = _board_left()
+            # inverse of _vehicle_center()'s own offset -- without
+            # subtracting half the vehicle's length here, a vehicle longer
+            # than 1 cell would visually lag half its own length behind
+            # wherever the cursor actually is
             if vehicle.orientation == "H":
-                raw = (mouse_pos[0] - left) / _CELL - 0.5
+                raw = (mouse_pos[0] - left) / _CELL - vehicle.length / 2
             else:
-                raw = (mouse_pos[1] - _BOARD_TOP) / _CELL - 0.5
+                raw = (mouse_pos[1] - _BOARD_TOP) / _CELL - vehicle.length / 2
             self._drag_coord = max(low, min(high, raw))
             coord = self._drag_coord
-            fixed = _cell_center(row, col)
-            self.visual[index] = (
-                pygame.Vector2(left + (coord + 0.5) * _CELL, fixed.y)
-                if vehicle.orientation == "H"
-                else pygame.Vector2(fixed.x, _BOARD_TOP + (coord + 0.5) * _CELL)
-            )
+            if vehicle.orientation == "H":
+                fixed_y = _BOARD_TOP + (row + 0.5) * _CELL
+                self.visual[index] = pygame.Vector2(left + (coord + vehicle.length / 2) * _CELL, fixed_y)
+            else:
+                fixed_x = left + (col + 0.5) * _CELL
+                self.visual[index] = pygame.Vector2(fixed_x, _BOARD_TOP + (coord + vehicle.length / 2) * _CELL)
 
         ease_t = min(1.0, _SNAP_EASE_SPEED * dt)
         for i, pos in enumerate(self.positions):
             if i == self._drag_index:
                 continue
-            target = _cell_center(*pos)
+            target = _vehicle_center(self.vehicles[i], pos)
             self.visual[i] += (target - self.visual[i]) * ease_t
 
         if self._shake is not None:
@@ -190,8 +212,8 @@ class RushHourBoard(GameScreen):
             self._shake = (index, t) if t > 0 else None
 
     def _spawn_win_fountain(self) -> None:
-        for pos in self.positions:
-            self._particles.fountain(_cell_center(*pos), settings.WATER_SOLVED)
+        for vehicle, pos in zip(self.vehicles, self.positions):
+            self._particles.fountain(_vehicle_center(vehicle, pos), settings.WATER_SOLVED)
 
     # -- drawing ------------------------------------------------------------
 

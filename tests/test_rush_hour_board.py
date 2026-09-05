@@ -5,8 +5,8 @@ from pygamine import SaveStore
 import audio
 import settings
 from progress import Progress
-from rush_hour_board import RushHourBoard, _cell_center
-from rush_hour_solver import Vehicle
+from rush_hour_board import _CELL, RushHourBoard, _cell_center, _vehicle_center
+from rush_hour_solver import Vehicle, occupied_cells
 
 
 def isolated_progress(tmp_path) -> Progress:
@@ -46,7 +46,6 @@ def sounds(monkeypatch):
 def test_a_fresh_board_has_no_overlapping_vehicles():
     board = RushHourBoard()
     seen = set()
-    from rush_hour_solver import occupied_cells
     for vehicle, pos in zip(board.vehicles, board.positions):
         cells = occupied_cells(vehicle, pos)
         assert seen.isdisjoint(cells)
@@ -184,3 +183,72 @@ def test_draw_runs_without_error_mid_drag():
     for _ in range(5):
         board.update(0.016, (600, 300))
         board.draw(surface, (600, 300))
+
+
+# -- regression: a vehicle's visual center must account for its own length --
+#
+# _cell_center(row, col) is the center of a single 1x1 grid cell. A vehicle
+# longer than 1 cell spans multiple cells starting at (row, col), so its own
+# true visual center sits *past* that single cell's center by half the
+# vehicle's remaining length -- using _cell_center() directly as a
+# multi-cell vehicle's center silently draws (and drags) it shifted by
+# half its own length, which can visually overlap a neighboring, logically
+# non-overlapping vehicle or cell.
+
+def test_vehicle_center_of_a_single_cell_vehicle_matches_cell_center():
+    assert _vehicle_center(Vehicle("H", 1), (2, 3)) == _cell_center(2, 3)
+
+
+def test_vehicle_center_of_a_horizontal_vehicle_is_offset_from_its_front_cell():
+    center = _vehicle_center(Vehicle("H", 2), (2, 0))
+    front_cell = _cell_center(2, 0)
+    assert center.x == pytest.approx(front_cell.x + _CELL / 2)
+    assert center.y == pytest.approx(front_cell.y)
+
+
+def test_vehicle_center_of_a_vertical_vehicle_is_offset_from_its_top_cell():
+    center = _vehicle_center(Vehicle("V", 3), (0, 4))
+    top_cell = _cell_center(0, 4)
+    assert center.x == pytest.approx(top_cell.x)
+    assert center.y == pytest.approx(top_cell.y + _CELL)  # (length-1)/2 cells down
+
+
+def test_a_length_3_vehicles_visual_center_spans_its_full_footprint_not_just_its_first_cell():
+    # occupied_cells((row,0), length 3) == [(row,0),(row,1),(row,2)] -- the
+    # true center should land on the middle cell (row,1), not the first
+    vehicle = Vehicle("H", 3)
+    pos = (2, 0)
+    middle_row, middle_col = occupied_cells(vehicle, pos)[1]
+    assert _vehicle_center(vehicle, pos) == _cell_center(middle_row, middle_col)
+
+
+def test_placed_vehicles_visual_center_never_lands_on_the_cell_center_of_a_neighbor():
+    # a concrete regression check: before the fix, a length-2 horizontal
+    # vehicle at (2,0)'s stored `visual` landed exactly on (2,0)'s cell
+    # center (as if it were length 1), which is the wrong pixel position --
+    # it must land on the true 2-cell-span center instead.
+    board = RushHourBoard()
+    board.vehicles = (Vehicle("H", 2),)
+    board.positions = [(2, 0)]
+    board.visual = [_vehicle_center(board.vehicles[0], board.positions[0])]
+
+    assert board.visual[0] != _cell_center(2, 0)
+    assert board.visual[0] == _vehicle_center(Vehicle("H", 2), (2, 0))
+
+
+def test_dragged_vehicle_visual_tracks_the_cursor_accounting_for_its_length():
+    # regression for the actual reported bug: dragging a length-2 vehicle
+    # so its front cell reaches column 2 should visually center it between
+    # columns 2 and 3, not sit on column 2's own single-cell center
+    board = RushHourBoard()
+    board.vehicles = (Vehicle("H", 2),)
+    board.positions = [(2, 0)]
+    board.visual = [_vehicle_center(board.vehicles[0], board.positions[0])]
+
+    down(board, _cell_center(2, 0))
+    # mouse positioned so the vehicle's front cell should land on column 2
+    mouse = _vehicle_center(Vehicle("H", 2), (2, 2))
+    for _ in range(30):  # let the (eased) drag settle
+        board.update(0.05, mouse)
+
+    assert board.visual[0].x == pytest.approx(_vehicle_center(Vehicle("H", 2), (2, 2)).x, abs=1.0)
