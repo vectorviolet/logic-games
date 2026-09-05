@@ -5,6 +5,7 @@ from classic_mode import ClassicPuzzle
 from exact_mode import ExactPuzzle
 from game import Game
 from hanoi_board import HanoiBoard
+from mastermind_board import MastermindBoard
 
 
 @pytest.fixture
@@ -33,6 +34,12 @@ def test_choosing_hanoi_goes_straight_to_play(game):
     game._choose_game("hanoi")
     assert game.state == Game.STATE_PLAY
     assert isinstance(game.puzzle, HanoiBoard)
+
+
+def test_choosing_mastermind_goes_straight_to_play(game):
+    game._choose_game("mastermind")
+    assert game.state == Game.STATE_PLAY
+    assert isinstance(game.puzzle, MastermindBoard)
 
 
 def test_choosing_a_target_advances_to_the_mechanic_menu(game):
@@ -69,6 +76,15 @@ def test_escape_while_playing_water_jug_returns_to_the_hub(game):
 
 def test_escape_while_playing_hanoi_returns_to_the_hub(game):
     game._choose_game("hanoi")
+
+    game.on_exit_request()
+
+    assert game.state == Game.STATE_HUB
+    assert game.puzzle is None
+
+
+def test_escape_while_playing_mastermind_returns_to_the_hub(game):
+    game._choose_game("mastermind")
 
     game.on_exit_request()
 
@@ -115,6 +131,16 @@ def test_hanoi_menu_button_also_returns_to_the_hub(game):
     assert game.puzzle is None
 
 
+def test_mastermind_menu_button_also_returns_to_the_hub(game):
+    game._choose_game("mastermind")
+    game.mouse.position = game.puzzle._menu_button_rect().center
+
+    game.handle_event(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1))
+
+    assert game.state == Game.STATE_HUB
+    assert game.puzzle is None
+
+
 def test_clicking_through_the_whole_water_jug_wizard_via_handle_event(game):
     game.mouse.position = game.hub_screen._cards[0].rect.center  # water_jug
     game.handle_event(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1))
@@ -141,6 +167,15 @@ def test_clicking_hanoi_on_the_hub_via_handle_event(game):
     assert isinstance(game.puzzle, HanoiBoard)
 
 
+def test_clicking_mastermind_on_the_hub_via_handle_event(game):
+    game.mouse.position = game.hub_screen._cards[3].rect.center  # mastermind
+
+    game.handle_event(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1))
+
+    assert game.state == Game.STATE_PLAY
+    assert isinstance(game.puzzle, MastermindBoard)
+
+
 def test_update_and_draw_run_without_error_in_every_state(game):
     game.draw()
     game.update()
@@ -160,5 +195,11 @@ def test_update_and_draw_run_without_error_in_every_state(game):
 
 def test_update_and_draw_run_without_error_while_playing_hanoi(game):
     game._choose_game("hanoi")
+    game.update()
+    game.draw()
+
+
+def test_update_and_draw_run_without_error_while_playing_mastermind(game):
+    game._choose_game("mastermind")
     game.update()
     game.draw()

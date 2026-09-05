@@ -7,6 +7,7 @@ best-move count, and levels never really run out. Currently bundled:
 - **[Water Jug Puzzle](#water-jug-puzzle)** — the classic water-jug measuring problem.
 - **[Tower of Hanoi](#tower-of-hanoi)** — move a stack of disks, one at a time, big never on small.
 - **[Rush Hour](#rush-hour)** — slide cars and trucks aside to drive the red car out.
+- **[Mastermind](#mastermind)** — deduce a secret color code from black/white peg feedback.
 
 ![Choose a game](docs/hub.png)
 
@@ -135,6 +136,30 @@ real-time budget; on-the-fly generation past level 10 keeps searching for
 the best depth it can find in a fraction of a second (usually 1-4) and
 keeps growing vehicle count for variety, but doesn't promise to keep
 escalating the way the curated levels do.
+
+## Mastermind
+
+A secret code of hidden colors (repeats allowed), regenerated fresh but
+deterministically every level. Drag a color from the palette onto a slot in
+the active guess row -- the moment every slot is filled it's scored and
+locked in immediately, exactly like every other bundled game's "the drag
+itself is the confirm" convention. Feedback pegs next to a scored row work
+like a physical Mastermind board: a black peg for each right color in the
+right spot, a white peg for each right color in the wrong spot -- drawn
+black-pegs-first specifically so their order never reveals *which* guess
+position each one refers to.
+
+![Mastermind](docs/mastermind_static.png)
+![A few wrong guesses, with feedback pegs, mid-drag](docs/mastermind_drag.png)
+
+Unlike Water Jug and Rush Hour, there's no dedicated solver/generator here:
+those two need a BFS to *guarantee* solvability (and, for Rush Hour, to
+measure a true minimum-moves difficulty). Mastermind needs neither -- any
+random secret is solvable by exhaustive deduction, and its difficulty is
+just how big the code space is (`colors ** length`), not a shortest-path
+property. So the code's length (4 up to 6 pegs) and color count (6 up to 8)
+both simply grow with the level index, capped well short of the classic
+4-peg/6-color game turning into an unreasonably long deduction slog.
 
 ## Requirements
 

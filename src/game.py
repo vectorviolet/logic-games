@@ -6,6 +6,7 @@ from choice_screen import ChoiceScreen
 from classic_mode import ClassicPuzzle
 from exact_mode import ExactPuzzle
 from hanoi_board import HanoiBoard
+from mastermind_board import MastermindBoard
 from rush_hour_board import RushHourBoard
 
 TARGET_MODES = {
@@ -17,6 +18,7 @@ TARGET_MODES = {
 DIRECT_PLAY_GAMES = {
     "hanoi": HanoiBoard,
     "rush_hour": RushHourBoard,
+    "mastermind": MastermindBoard,
 }
 TARGET_OPTIONS = (
     ("classic", "target_classic_name", "target_classic_desc"),
@@ -30,6 +32,7 @@ HUB_OPTIONS = (
     ("water_jug", "hub_water_jug_name", "hub_water_jug_desc"),
     ("hanoi", "hub_hanoi_name", "hub_hanoi_desc"),
     ("rush_hour", "hub_rush_hour_name", "hub_rush_hour_desc"),
+    ("mastermind", "hub_mastermind_name", "hub_mastermind_desc"),
 )
 
 
