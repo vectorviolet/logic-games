@@ -1,9 +1,9 @@
 """Procedural Rush Hour boards: a 6x6 grid, a fixed horizontal target
-vehicle that must reach the right wall, and a growing handful of other
-cars/trucks placed around it.
+vehicle that must drive at least halfway through the exit on the right, and
+a growing handful of other cars/trucks placed around it.
 
-Built by placing vehicles around the *solved* arrangement (target flush
-against the exit wall) and running one BFS from there
+Built by placing vehicles around the *solved* arrangement (target already
+partway through the exit -- see TARGET_EXIT_BONUS) and running one BFS from there
 (rush_hour_solver.reachable_states) -- since every move in that solver is
 reversible (sliding a vehicle clear one way is exactly as legal sliding it
 back), the distance BFS reports from solved to any other state doubles as
@@ -38,7 +38,11 @@ from rush_hour_solver import Position, State, Vehicle, is_solved, occupied_cells
 GRID_SIZE = 6
 TARGET_ROW = 2
 TARGET_LENGTH = 2
-_FLUSH_COL = GRID_SIZE - TARGET_LENGTH  # target's column when solved
+#: cells the target must drive past the wall to actually win -- see
+#: rush_hour_solver.is_solved(); reaching the wall flush isn't enough
+TARGET_EXIT_BONUS = (TARGET_LENGTH + 1) // 2  # ceil(length / 2)
+#: target's column at the true win state (flush, then TARGET_EXIT_BONUS more)
+_SOLVED_COL = GRID_SIZE - TARGET_LENGTH + TARGET_EXIT_BONUS
 
 _MIN_EXTRA_VEHICLES = 3
 #: 6x6 with a 2-cell target leaves 34 cells for everything else; well short
@@ -70,11 +74,15 @@ def _extra_vehicle_count(index: int) -> int:
 
 
 def _place_vehicles_solved(rng: random.Random, extra_count: int) -> tuple[tuple[Vehicle, ...], State]:
-    """Target already flush against the exit wall, other vehicles dropped
-    randomly into whatever's left -- the fixed point every candidate
-    starting board's distance is measured from."""
+    """Target already at the true win state (partway through the exit),
+    other vehicles dropped randomly into whatever's left -- the fixed
+    point every candidate starting board's distance is measured from. The
+    target's own footprint here includes cells past the real grid (see
+    TARGET_EXIT_BONUS); harmless for placing the other vehicles, since
+    they're always placed within the real grid and can never collide with
+    an out-of-bounds cell anyway."""
     vehicles: list[Vehicle] = [Vehicle("H", TARGET_LENGTH)]
-    positions: list[Position] = [(TARGET_ROW, _FLUSH_COL)]
+    positions: list[Position] = [(TARGET_ROW, _SOLVED_COL)]
     occupied = set(occupied_cells(vehicles[0], positions[0]))
 
     placed = 0
@@ -109,7 +117,8 @@ def generate_level(index: int) -> RushHourLevel:
     best: tuple[tuple[Vehicle, ...], State, int] | None = None
     for _ in range(_ATTEMPTS):
         vehicles, solved_state = _place_vehicles_solved(rng, extra_count)
-        states = reachable_states(vehicles, solved_state, GRID_SIZE, max_states=_MAX_STATES_PER_ATTEMPT)
+        states = reachable_states(vehicles, solved_state, GRID_SIZE, max_states=_MAX_STATES_PER_ATTEMPT,
+                                    target_exit_bonus=TARGET_EXIT_BONUS)
         # exclude every state where the target's already at the exit --
         # not just solved_state itself, since other vehicles' positions
         # don't factor into is_solved(), other explored states can satisfy

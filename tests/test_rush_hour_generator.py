@@ -5,7 +5,7 @@ tests/test_level_generator.py's role for Water Jug's generator."""
 
 import pytest
 
-from rush_hour_generator import GRID_SIZE, TARGET_LENGTH, TARGET_ROW, generate_level
+from rush_hour_generator import GRID_SIZE, TARGET_EXIT_BONUS, TARGET_LENGTH, TARGET_ROW, generate_level
 from rush_hour_solver import is_solved, occupied_cells, reachable_states
 
 SAMPLE_INDICES = [0, 1, 2, 5, 10, 20, 40]
@@ -28,7 +28,8 @@ def test_generated_boards_are_solvable(sample_levels):
     # rush_hour_generator.py's docstring), so cap it for a fast,
     # deterministic test rather than an occasionally slow one.
     for index, level in sample_levels.items():
-        states = reachable_states(level.vehicles, level.start, GRID_SIZE, max_states=5000)
+        states = reachable_states(level.vehicles, level.start, GRID_SIZE, max_states=5000,
+                                    target_exit_bonus=TARGET_EXIT_BONUS)
         assert any(is_solved(level.vehicles, s, GRID_SIZE) for s in states), index
 
 

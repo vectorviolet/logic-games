@@ -1,12 +1,16 @@
-"""Rush Hour: a 6x6 grid, one horizontal target vehicle that must reach the
-right wall, and a handful of other cars/trucks blocking its way. Drag a
+"""Rush Hour: a 6x6 grid, one horizontal target vehicle that must drive at
+least halfway through the exit on the right (see
+rush_hour_generator.TARGET_EXIT_BONUS -- reaching the wall flush isn't
+enough), and a handful of other cars/trucks blocking its way. Drag a
 vehicle along its own row (horizontal) or column (vertical) -- it slides as
 far as whatever's currently in its path allows and no further, so unlike
 Water Jug/Hanoi there's no separate "illegal move" case to reject at drop
 time: the drag itself is continuously clamped to
 rush_hour_solver.movable_range(), recomputed fresh at pickup time since
 only one vehicle ever moves at once (nothing else's position needs to be
-tracked mid-drag).
+tracked mid-drag). Only the target vehicle is ever allowed to slide past
+the grid's own edge (its exit privilege) -- every other vehicle stays
+strictly bounded by the real grid.
 
 The one interaction that *is* rejected outright is picking up a vehicle
 that's already completely boxed in (nowhere to go in either direction) --
@@ -27,8 +31,8 @@ import i18n
 import settings
 from game_screen import GameScreen
 from progress import Progress
-from rush_hour_generator import GRID_SIZE, TARGET_ROW, generate_level
-from rush_hour_solver import Vehicle, movable_range, occupied_cells
+from rush_hour_generator import GRID_SIZE, TARGET_EXIT_BONUS, TARGET_ROW, generate_level
+from rush_hour_solver import Vehicle, is_solved, movable_range, occupied_cells
 
 MODE_KEY = "rush_hour"
 _MECHANIC_KEY = "classic"
@@ -114,9 +118,7 @@ class RushHourBoard(GameScreen):
         return i18n.t("hint_rush_hour")
 
     def _check_solved(self) -> None:
-        target = self.vehicles[0]
-        _row, col = self.positions[0]
-        self.solved = col + target.length - 1 == GRID_SIZE - 1
+        self.solved = is_solved(self.vehicles, tuple(self.positions), GRID_SIZE)
 
     # -- geometry / hit-testing ------------------------------------------------
 
@@ -135,7 +137,8 @@ class RushHourBoard(GameScreen):
         index = self._vehicle_at(pos)
         if index is None:
             return
-        low, high = movable_range(self.vehicles, tuple(self.positions), index, GRID_SIZE)
+        exit_bonus = TARGET_EXIT_BONUS if index == 0 else 0
+        low, high = movable_range(self.vehicles, tuple(self.positions), index, GRID_SIZE, exit_bonus)
         if low == high:
             audio.play("error")
             self._shake = (index, _PICKUP_SHAKE_DURATION)

@@ -100,12 +100,14 @@ rather than a puzzle.
 
 ## Rush Hour
 
-A 6x6 grid, one red car that must reach the exit on the right, and a
-handful of other cars and trucks in the way. Drag a vehicle along its own
+A 6x6 grid, one red car that must drive through the exit on the right, and
+a handful of other cars and trucks in the way. Drag a vehicle along its own
 row or column -- it slides as far as whatever's currently blocking it
 allows, whether that's the wall or another vehicle, and never sideways
 (a horizontal car only ever moves left/right, a vertical one only up/down).
-Get the red car flush against the exit wall to solve it.
+Reaching the wall flush isn't a win on its own -- the red car needs to
+actually drive at least half its own length past it, out through the exit,
+matching every other vehicle staying strictly on the grid.
 
 ![Rush Hour](docs/rush_hour_static.png)
 ![Blocked by another vehicle mid-drag](docs/rush_hour_drag.png)

@@ -41,11 +41,20 @@ def _occupied_set(vehicles: tuple[Vehicle, ...], state: State, exclude: int) -> 
     return cells
 
 
-def movable_range(vehicles: tuple[Vehicle, ...], state: State, index: int, grid_size: int) -> tuple[int, int]:
+def movable_range(vehicles: tuple[Vehicle, ...], state: State, index: int, grid_size: int,
+                    exit_bonus: int = 0) -> tuple[int, int]:
     """The inclusive [low, high] coordinate (column for a horizontal vehicle,
     row for a vertical one) `vehicles[index]` could occupy right now, sliding
     through whatever's currently clear -- always includes its current
-    coordinate, even if nothing else is reachable in either direction."""
+    coordinate, even if nothing else is reachable in either direction.
+
+    `exit_bonus` lets this vehicle slide up to that many cells past the
+    grid's far edge (right for horizontal, down for vertical) -- used for
+    Rush Hour's target vehicle, which is allowed to partially drive off the
+    board through the exit. Every other vehicle passes exit_bonus=0 and
+    stays strictly bounded by the grid; no extra collision handling is
+    needed for cells past the edge since `occupied` (built from real,
+    in-grid positions) never contains one anyway."""
     vehicle = vehicles[index]
     row, col = state[index]
     occupied = _occupied_set(vehicles, state, index)
@@ -62,7 +71,7 @@ def movable_range(vehicles: tuple[Vehicle, ...], state: State, index: int, grid_
 
     high = current
     c = current + 1
-    while c + vehicle.length - 1 < grid_size:
+    while c + vehicle.length - 1 < grid_size + exit_bonus:
         front = (row, c + vehicle.length - 1) if vehicle.orientation == "H" else (c + vehicle.length - 1, col)
         if front in occupied:
             break
@@ -72,10 +81,11 @@ def movable_range(vehicles: tuple[Vehicle, ...], state: State, index: int, grid_
     return low, high
 
 
-def moves_for_vehicle(vehicles: tuple[Vehicle, ...], state: State, index: int, grid_size: int) -> list[Position]:
+def moves_for_vehicle(vehicles: tuple[Vehicle, ...], state: State, index: int, grid_size: int,
+                        exit_bonus: int = 0) -> list[Position]:
     vehicle = vehicles[index]
     row, col = state[index]
-    low, high = movable_range(vehicles, state, index, grid_size)
+    low, high = movable_range(vehicles, state, index, grid_size, exit_bonus)
     current = col if vehicle.orientation == "H" else row
     moves = []
     for coord in range(low, high + 1):
@@ -86,7 +96,7 @@ def moves_for_vehicle(vehicles: tuple[Vehicle, ...], state: State, index: int, g
 
 
 def reachable_states(vehicles: tuple[Vehicle, ...], start: State, grid_size: int,
-                       max_states: int | None = None) -> dict[State, int]:
+                       max_states: int | None = None, target_exit_bonus: int = 0) -> dict[State, int]:
     """Maps every reachable state to the fewest macro-moves needed to reach
     it. An open board (few vehicles relative to the grid) can have a
     reachable-state space many times larger than a cramped one regardless of
@@ -97,13 +107,17 @@ def reachable_states(vehicles: tuple[Vehicle, ...], start: State, grid_size: int
     within a reasonable number of moves is still found well before any cap
     worth setting would trigger -- this only ever cuts off the long tail of
     "many more moves are reachable but not obviously useful ones," which is
-    exactly the case a level generator wants to abandon and retry anyway."""
+    exactly the case a level generator wants to abandon and retry anyway.
+
+    `target_exit_bonus`, when given, is applied only to vehicle 0's own
+    move generation (the target) -- see movable_range()'s exit_bonus."""
     dist = {start: 0}
     queue = deque([start])
     while queue:
         state = queue.popleft()
         for i in range(len(vehicles)):
-            for new_pos in moves_for_vehicle(vehicles, state, i, grid_size):
+            bonus = target_exit_bonus if i == 0 else 0
+            for new_pos in moves_for_vehicle(vehicles, state, i, grid_size, bonus):
                 new_state = state[:i] + (new_pos,) + state[i + 1:]
                 if new_state not in dist:
                     dist[new_state] = dist[state] + 1
@@ -114,7 +128,9 @@ def reachable_states(vehicles: tuple[Vehicle, ...], start: State, grid_size: int
 
 
 def is_solved(vehicles: tuple[Vehicle, ...], state: State, grid_size: int) -> bool:
-    """The target (vehicle 0, always horizontal) has reached the exit wall."""
+    """At least half the target (vehicle 0, always horizontal) has driven
+    past the exit wall -- reaching the wall flush isn't enough on its own."""
     target = vehicles[0]
     _row, col = state[0]
-    return col + target.length - 1 == grid_size - 1
+    exited_cells = col + target.length - grid_size
+    return exited_cells >= (target.length + 1) // 2  # ceil(length / 2)

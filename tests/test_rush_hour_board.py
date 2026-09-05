@@ -6,7 +6,7 @@ import audio
 import settings
 from progress import Progress
 from rush_hour_board import _CELL, RushHourBoard, _cell_center, _vehicle_center
-from rush_hour_solver import Vehicle, occupied_cells
+from rush_hour_solver import Vehicle, movable_range, occupied_cells
 
 
 def isolated_progress(tmp_path) -> Progress:
@@ -66,14 +66,30 @@ def test_picking_up_the_lone_target_plays_clink_and_starts_a_drag(sounds):
     assert sounds == ["clink"]
 
 
-def test_dragging_the_target_all_the_way_to_the_wall_solves_it(sounds):
+def test_reaching_the_wall_flush_is_not_enough_to_win(sounds):
+    # regression for the reported bug: touching the wall isn't a win --
+    # at least half the target vehicle must actually pass through the exit
+    board = make_custom_board((Vehicle("H", 2),), [(2, 0)])
+    low, high = movable_range((Vehicle("H", 2),), ((2, 0),), 0, 6)
+    assert high == 4  # without an exit bonus, flush (col 4) is as far as it goes
+
+    down(board, _cell_center(2, 0))
+    board.update(0.1, _cell_center(2, 4))  # drag exactly to the flush position
+    up(board, _cell_center(2, 4))
+
+    assert board.positions[0] == (2, 4)
+    assert board.solved is False
+    assert "solved" not in sounds
+
+
+def test_dragging_the_target_at_least_halfway_through_the_exit_solves_it(sounds):
     board = make_custom_board((Vehicle("H", 2),), [(2, 0)])
 
     down(board, _cell_center(2, 0))
-    board.update(0.1, _cell_center(2, 5))  # drag past the wall -- clamped
-    up(board, _cell_center(2, 5))
+    board.update(0.1, _cell_center(2, 10))  # drag well past the wall -- clamped
+    up(board, _cell_center(2, 10))
 
-    assert board.positions[0] == (2, 4)  # flush against the wall (grid 6, length 2)
+    assert board.positions[0] == (2, 5)  # 1 of 2 cells now past the wall -- half exited
     assert board.solved is True
     assert board.moves == 1
     assert "solved" in sounds
@@ -114,8 +130,8 @@ def test_moving_the_blocker_out_of_the_way_then_solves_it(sounds):
     assert board.solved is False
 
     down(board, _cell_center(2, 0))  # now the target's path is clear
-    board.update(0.1, _cell_center(2, 5))
-    up(board, _cell_center(2, 5))
+    board.update(0.1, _cell_center(2, 10))
+    up(board, _cell_center(2, 10))
 
     assert board.solved is True
     assert board.moves == 2
@@ -162,8 +178,8 @@ def test_solving_unlocks_the_next_level(tmp_path):
     board.visual = [_cell_center(2, 0)]
 
     down(board, _cell_center(2, 0))
-    board.update(0.1, _cell_center(2, 5))
-    up(board, _cell_center(2, 5))
+    board.update(0.1, _cell_center(2, 10))
+    up(board, _cell_center(2, 10))
 
     assert board.solved is True
     assert board._unlocked_count == 2
