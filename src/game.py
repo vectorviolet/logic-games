@@ -6,10 +6,17 @@ from choice_screen import ChoiceScreen
 from classic_mode import ClassicPuzzle
 from exact_mode import ExactPuzzle
 from hanoi_board import HanoiBoard
+from rush_hour_board import RushHourBoard
 
 TARGET_MODES = {
     "classic": ClassicPuzzle,
     "exact": ExactPuzzle,
+}
+#: games with no target/mechanic wizard of their own -- picking one on the
+#: hub goes straight to play
+DIRECT_PLAY_GAMES = {
+    "hanoi": HanoiBoard,
+    "rush_hour": RushHourBoard,
 }
 TARGET_OPTIONS = (
     ("classic", "target_classic_name", "target_classic_desc"),
@@ -22,6 +29,7 @@ MECHANIC_OPTIONS = (
 HUB_OPTIONS = (
     ("water_jug", "hub_water_jug_name", "hub_water_jug_desc"),
     ("hanoi", "hub_hanoi_name", "hub_hanoi_desc"),
+    ("rush_hour", "hub_rush_hour_name", "hub_rush_hour_desc"),
 )
 
 
@@ -50,8 +58,8 @@ class Game(Application):
     # -- game wizard --------------------------------------------------------
 
     def _choose_game(self, key: str) -> None:
-        if key == "hanoi":
-            self.puzzle = HanoiBoard(on_menu=self._return_to_hub)
+        if key in DIRECT_PLAY_GAMES:
+            self.puzzle = DIRECT_PLAY_GAMES[key](on_menu=self._return_to_hub)
             self.state = self.STATE_PLAY
         else:
             self.state = self.STATE_TARGET

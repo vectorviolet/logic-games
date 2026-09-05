@@ -6,6 +6,7 @@ best-move count, and levels never really run out. Currently bundled:
 
 - **[Water Jug Puzzle](#water-jug-puzzle)** — the classic water-jug measuring problem.
 - **[Tower of Hanoi](#tower-of-hanoi)** — move a stack of disks, one at a time, big never on small.
+- **[Rush Hour](#rush-hour)** — slide cars and trucks aside to drive the red car out.
 
 ![Choose a game](docs/hub.png)
 
@@ -31,8 +32,9 @@ Every game in the bundle gets the same chrome for free (`src/game_screen.py`):
 A new game is a `GameScreen` subclass that says what a level *is* (its own
 `_setup_level_content`/`_check_solved`/`_goal_text`/...) and how to draw and
 drag-and-drop it; the rest -- buttons, HUD, win overlay, progress -- comes
-free. `src/board.py` (Water Jug) and `src/hanoi_board.py` (Hanoi) are the
-two examples to follow for a new one.
+free. `src/board.py` (Water Jug), `src/hanoi_board.py` (Hanoi), and
+`src/rush_hour_board.py` (Rush Hour) are the examples to follow for a new
+one.
 
 ## Controls (every game)
 
@@ -95,6 +97,31 @@ optimal move count (`2^disks - 1`) to compare your run against.
 Each level adds a disk, capped at 8 -- the optimal solution length doubles
 with every extra disk, so growth stops well before it turns into tedium
 rather than a puzzle.
+
+## Rush Hour
+
+A 6x6 grid, one red car that must reach the exit on the right, and a
+handful of other cars and trucks in the way. Drag a vehicle along its own
+row or column -- it slides as far as whatever's currently blocking it
+allows, whether that's the wall or another vehicle, and never sideways
+(a horizontal car only ever moves left/right, a vertical one only up/down).
+Get the red car flush against the exit wall to solve it.
+
+![Rush Hour](docs/rush_hour_static.png)
+![Blocked by another vehicle mid-drag](docs/rush_hour_drag.png)
+
+Boards are built by placing vehicles around the *solved* arrangement and
+then searching outward with a breadth-first search
+(`src/rush_hour_solver.py`) for a real starting position some number of
+moves away -- since every move a vehicle can make is exactly as legal in
+reverse, that search distance doubles as a guaranteed, exact move count
+back to solved, so a generated board is never unsolvable. Unlike Hanoi's
+exact `2^disks - 1`, Rush Hour's goal text makes no move-count promise:
+genuinely hard boards (needing many moves) are rare among random vehicle
+placements, so the difficulty target searched for is closer to "as hard as
+this particular layout gets" than a guaranteed value -- the vehicle count
+still grows with the level index, though, and per-level best-move tracking
+works the same regardless.
 
 ## Requirements
 

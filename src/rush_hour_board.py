@@ -1,0 +1,242 @@
+"""Rush Hour: a 6x6 grid, one horizontal target vehicle that must reach the
+right wall, and a handful of other cars/trucks blocking its way. Drag a
+vehicle along its own row (horizontal) or column (vertical) -- it slides as
+far as whatever's currently in its path allows and no further, so unlike
+Water Jug/Hanoi there's no separate "illegal move" case to reject at drop
+time: the drag itself is continuously clamped to
+rush_hour_solver.movable_range(), recomputed fresh at pickup time since
+only one vehicle ever moves at once (nothing else's position needs to be
+tracked mid-drag).
+
+The one interaction that *is* rejected outright is picking up a vehicle
+that's already completely boxed in (nowhere to go in either direction) --
+there's nothing a drag could do with it, so that's flagged immediately at
+pickup instead of silently doing nothing once the player tries.
+"""
+
+from __future__ import annotations
+
+import colorsys
+import math
+from typing import Callable
+
+import pygame
+
+import audio
+import i18n
+import settings
+from game_screen import GameScreen
+from progress import Progress
+from rush_hour_generator import GRID_SIZE, TARGET_ROW, generate_level
+from rush_hour_solver import Vehicle, movable_range, occupied_cells
+
+MODE_KEY = "rush_hour"
+_MECHANIC_KEY = "classic"
+
+_CELL = 74
+_BOARD_TOP = 140
+_GAP = 4  # visual breathing room between a vehicle's edge and its cell
+_TARGET_COLOR = (224, 110, 96)
+_PICKUP_SHAKE_DURATION = 0.25
+_SNAP_EASE_SPEED = 18.0
+
+
+def _board_left() -> int:
+    return (settings.VIRTUAL_W - GRID_SIZE * _CELL) // 2
+
+
+def _cell_center(row: int, col: int) -> pygame.Vector2:
+    left = _board_left()
+    return pygame.Vector2(left + (col + 0.5) * _CELL, _BOARD_TOP + (row + 0.5) * _CELL)
+
+
+def _vehicle_color(index: int, total: int) -> tuple[int, int, int]:
+    if index == 0:
+        return _TARGET_COLOR
+    t = 0.0 if total <= 2 else (index - 1) / (total - 2)
+    hue = (0.13 + 0.75 * t) % 1.0  # skip the target's own red band
+    r, g, b = colorsys.hsv_to_rgb(hue, 0.5, 0.85)
+    return (round(r * 255), round(g * 255), round(b * 255))
+
+
+class RushHourBoard(GameScreen):
+    MODE_KEY = MODE_KEY
+
+    def __init__(self, on_menu: Callable[[], None] | None = None, progress: Progress | None = None) -> None:
+        self.vehicles: tuple[Vehicle, ...] = ()
+        self.positions: list[tuple[int, int]] = []
+        self.visual: list[pygame.Vector2] = []
+        self._drag_index: int | None = None
+        self._drag_origin: tuple[int, int] | None = None
+        self._drag_range: tuple[int, int] = (0, 0)
+        self._drag_coord: float = 0.0
+        #: (vehicle_index, seconds_remaining) for a boxed-in vehicle picked
+        #: up with nowhere to go, or None
+        self._shake: tuple[int, float] | None = None
+        super().__init__(_MECHANIC_KEY, on_menu, progress)
+
+    # -- level lifecycle ------------------------------------------------------
+
+    def _setup_level_content(self) -> None:
+        level = generate_level(self.level_index)
+        self._current_level = level
+        self.vehicles = level.vehicles
+        self.positions = list(level.start)
+        self.visual = [_cell_center(*pos) for pos in self.positions]
+        self._drag_index = None
+        self._shake = None
+
+    def _level_name(self) -> str:
+        return i18n.t("rush_hour_vehicle_count_name", count=len(self.vehicles))
+
+    def _goal_text(self) -> str:
+        return i18n.t("goal_rush_hour")
+
+    def _hint_text(self) -> str:
+        return i18n.t("hint_rush_hour")
+
+    def _check_solved(self) -> None:
+        target = self.vehicles[0]
+        _row, col = self.positions[0]
+        self.solved = col + target.length - 1 == GRID_SIZE - 1
+
+    # -- geometry / hit-testing ------------------------------------------------
+
+    def _vehicle_at(self, pos: tuple[float, float]) -> int | None:
+        for i, (vehicle, vp) in enumerate(zip(self.vehicles, self.positions)):
+            for cell_row, cell_col in occupied_cells(vehicle, vp):
+                rect = pygame.Rect(0, 0, _CELL, _CELL)
+                rect.center = _cell_center(cell_row, cell_col)
+                if rect.collidepoint(pos):
+                    return i
+        return None
+
+    # -- input ------------------------------------------------------------------
+
+    def _handle_playfield_mouse_down(self, pos: tuple[float, float]) -> None:
+        index = self._vehicle_at(pos)
+        if index is None:
+            return
+        low, high = movable_range(self.vehicles, tuple(self.positions), index, GRID_SIZE)
+        if low == high:
+            audio.play("error")
+            self._shake = (index, _PICKUP_SHAKE_DURATION)
+            return
+        row, col = self.positions[index]
+        current = col if self.vehicles[index].orientation == "H" else row
+        self._drag_index = index
+        self._drag_origin = self.positions[index]
+        self._drag_range = (low, high)
+        self._drag_coord = float(current)
+        audio.play("clink")
+
+    def _handle_mouse_up(self, _pos: tuple[float, float]) -> None:
+        if self._drag_index is None:
+            return
+        index = self._drag_index
+        self._drag_index = None
+        vehicle = self.vehicles[index]
+        row, col = self._drag_origin
+        low, high = self._drag_range
+        new_coord = max(low, min(high, round(self._drag_coord)))
+        original_coord = col if vehicle.orientation == "H" else row
+        new_pos = (row, new_coord) if vehicle.orientation == "H" else (new_coord, col)
+
+        if new_coord != original_coord:
+            origin_px = _cell_center(*self._drag_origin)
+            self.positions[index] = new_pos
+            self.moves += 1
+            self._particles.burst(origin_px, _cell_center(*new_pos), settings.DROPLET)
+            audio.play("click")
+
+        was_solved = self.solved
+        self._check_solved()
+        if self.solved and not was_solved:
+            self._record_win()
+            audio.play("solved")
+
+    # -- per-frame ------------------------------------------------------------
+
+    def _update_playfield(self, dt: float, mouse_pos: tuple[float, float]) -> None:
+        if self._drag_index is not None:
+            index = self._drag_index
+            vehicle = self.vehicles[index]
+            row, col = self._drag_origin
+            low, high = self._drag_range
+            left = _board_left()
+            if vehicle.orientation == "H":
+                raw = (mouse_pos[0] - left) / _CELL - 0.5
+            else:
+                raw = (mouse_pos[1] - _BOARD_TOP) / _CELL - 0.5
+            self._drag_coord = max(low, min(high, raw))
+            coord = self._drag_coord
+            fixed = _cell_center(row, col)
+            self.visual[index] = (
+                pygame.Vector2(left + (coord + 0.5) * _CELL, fixed.y)
+                if vehicle.orientation == "H"
+                else pygame.Vector2(fixed.x, _BOARD_TOP + (coord + 0.5) * _CELL)
+            )
+
+        ease_t = min(1.0, _SNAP_EASE_SPEED * dt)
+        for i, pos in enumerate(self.positions):
+            if i == self._drag_index:
+                continue
+            target = _cell_center(*pos)
+            self.visual[i] += (target - self.visual[i]) * ease_t
+
+        if self._shake is not None:
+            index, t = self._shake
+            t -= dt
+            self._shake = (index, t) if t > 0 else None
+
+    def _spawn_win_fountain(self) -> None:
+        for pos in self.positions:
+            self._particles.fountain(_cell_center(*pos), settings.WATER_SOLVED)
+
+    # -- drawing ------------------------------------------------------------
+
+    def _draw_playfield(self, surface: pygame.Surface) -> None:
+        self._draw_board(surface)
+        total = len(self.vehicles)
+        for i, vehicle in enumerate(self.vehicles):
+            if i == self._drag_index:
+                continue
+            self._draw_vehicle(surface, i, vehicle, self.visual[i], total)
+        if self._drag_index is not None:
+            self._draw_vehicle(surface, self._drag_index, self.vehicles[self._drag_index],
+                                self.visual[self._drag_index], total, lifted=True)
+
+    def _draw_board(self, surface: pygame.Surface) -> None:
+        left = _board_left()
+        board_rect = pygame.Rect(left, _BOARD_TOP, GRID_SIZE * _CELL, GRID_SIZE * _CELL)
+        pygame.draw.rect(surface, settings.BG_BOTTOM, board_rect, border_radius=6)
+        for i in range(GRID_SIZE + 1):
+            x = left + i * _CELL
+            pygame.draw.line(surface, settings.JUG_SLOT, (x, _BOARD_TOP), (x, _BOARD_TOP + GRID_SIZE * _CELL))
+            y = _BOARD_TOP + i * _CELL
+            pygame.draw.line(surface, settings.JUG_SLOT, (left, y), (left + GRID_SIZE * _CELL, y))
+        pygame.draw.rect(surface, settings.JUG_OUTLINE, board_rect, 3, border_radius=6)
+
+        exit_y = _BOARD_TOP + TARGET_ROW * _CELL
+        exit_rect = pygame.Rect(left + GRID_SIZE * _CELL - 2, exit_y, 16, _CELL)
+        pygame.draw.rect(surface, settings.JUG_OUTLINE_TARGET_OK, exit_rect, border_radius=4)
+
+    def _shake_offset(self, index: int) -> float:
+        if self._shake is None or self._shake[0] != index:
+            return 0.0
+        t = self._shake[1]
+        return math.sin(t * 55) * 6 * (t / _PICKUP_SHAKE_DURATION)
+
+    def _draw_vehicle(self, surface: pygame.Surface, index: int, vehicle: Vehicle, center: pygame.Vector2,
+                        total: int, lifted: bool = False) -> None:
+        if vehicle.orientation == "H":
+            w, h = vehicle.length * _CELL - _GAP * 2, _CELL - _GAP * 2
+        else:
+            w, h = _CELL - _GAP * 2, vehicle.length * _CELL - _GAP * 2
+        rect = pygame.Rect(0, 0, w, h)
+        rect.center = (round(center.x + self._shake_offset(index)), round(center.y))
+
+        color = _vehicle_color(index, total)
+        border = settings.JUG_OUTLINE_SOURCE if lifted else settings.JUG_OUTLINE
+        pygame.draw.rect(surface, color, rect, border_radius=10)
+        pygame.draw.rect(surface, border, rect, 2, border_radius=10)
