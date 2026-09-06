@@ -29,7 +29,7 @@ def main() -> int:
     for i, level in enumerate(CURATED_LEVELS):
         seen = set()
         overlap = False
-        for vehicle, pos in zip(level.vehicles, level.start):
+        for vehicle, pos in zip(level.vehicles, level.start, strict=True):
             cells = occupied_cells(vehicle, pos)
             if not seen.isdisjoint(cells):
                 overlap = True

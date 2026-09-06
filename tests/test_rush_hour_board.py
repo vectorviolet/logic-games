@@ -46,7 +46,7 @@ def sounds(monkeypatch):
 def test_a_fresh_board_has_no_overlapping_vehicles():
     board = RushHourBoard()
     seen = set()
-    for vehicle, pos in zip(board.vehicles, board.positions):
+    for vehicle, pos in zip(board.vehicles, board.positions, strict=True):
         cells = occupied_cells(vehicle, pos)
         assert seen.isdisjoint(cells)
         seen.update(cells)

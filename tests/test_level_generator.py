@@ -4,8 +4,8 @@ unsolvable generated level -- everything here is really in service of that,
 mirroring the same BFS check scripts/solve_levels.py runs on the curated
 list."""
 
-from level_generator import generate_classic_level, generate_exact_level
-from levels import CLASSIC_LEVELS, EXACT_LEVELS
+from level_generator import _min_depth_by_amount, generate_classic_level, generate_exact_level
+from levels import CLASSIC_LEVELS
 from solver import reachable_states
 
 CURATED = len(CLASSIC_LEVELS)
@@ -70,6 +70,15 @@ def test_classic_and_exact_do_not_always_generate_the_same_capacities():
         for i in SAMPLE_INDICES
     )
     assert differed
+
+
+def test_min_depth_by_amount_picks_the_shortest_path_to_each_amount():
+    # amount 5 appears at depth 1 in one state and depth 4 in another --
+    # the real difficulty of targeting 5 is the *shorter* of the two,
+    # since ClassicPuzzle wins the instant any jug first holds it, not
+    # whichever state happens to contain it deepest
+    states = {(0, 0, 0): 0, (5, 0, 0): 1, (2, 5, 0): 4}
+    assert _min_depth_by_amount(states)[5] == 1
 
 
 def test_base_capacity_does_not_shrink_as_the_index_grows():

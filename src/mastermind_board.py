@@ -79,9 +79,9 @@ def score_guess(secret: list[int], guess: list[int]) -> tuple[int, int]:
     can't exceed how many of it are actually left over on each side once
     every exact match is set aside), which is exactly what running a
     Counter over just the *non-black* leftovers on each side gets right."""
-    black = sum(s == g for s, g in zip(secret, guess))
-    secret_left = Counter(s for s, g in zip(secret, guess) if s != g)
-    guess_left = Counter(g for s, g in zip(secret, guess) if s != g)
+    black = sum(s == g for s, g in zip(secret, guess, strict=True))
+    secret_left = Counter(s for s, g in zip(secret, guess, strict=True) if s != g)
+    guess_left = Counter(g for s, g in zip(secret, guess, strict=True) if s != g)
     white = sum(min(secret_left[c], count) for c, count in guess_left.items())
     return black, white
 
@@ -281,24 +281,26 @@ class MastermindBoard(GameScreen):
         self._draw_palette(surface)
         shown = self._shown_history()
         for row_index, (colors, black, white) in enumerate(shown):
-            self._draw_row(surface, self._row_y(row_index), colors, black, white)
-        self._draw_row(surface, self._row_y(len(shown)), self.guess, None, None)
+            self._draw_row(surface, self._row_y(row_index), colors, feedback=(black, white))
+        self._draw_row(surface, self._row_y(len(shown)), self.guess, feedback=None)
         if self._drag_color is not None:
             color = _peg_color(self._drag_color, self._colors_count)
             _draw_peg(surface, self._drag_pos, _SLOT_SIZE // 2, color, settings.JUG_OUTLINE_SOURCE)
 
     def _draw_row(self, surface: pygame.Surface, y: int, colors: list[int | None],
-                  black: int | None, white: int | None) -> None:
-        is_active = black is None
+                  feedback: tuple[int, int] | None) -> None:
+        """`feedback` is None for the active row (nothing scored yet, and
+        the only row hover-highlighting applies to) or the (black, white)
+        peg counts for an already-scored, locked history row."""
         for col, value in enumerate(colors):
             center = (self._slot_x[col], y)
             border = settings.JUG_OUTLINE
-            if is_active and col == self._hover_slot and self._drag_color is not None:
+            if feedback is None and col == self._hover_slot and self._drag_color is not None:
                 border = settings.JUG_OUTLINE_TARGET_OK
             fill = settings.JUG_SLOT if value is None else _peg_color(value, self._colors_count)
             _draw_peg(surface, center, _SLOT_SIZE // 2, fill, border)
-        if not is_active:
-            self._draw_feedback(surface, y, black, white)
+        if feedback is not None:
+            self._draw_feedback(surface, y, *feedback)
 
     def _draw_feedback(self, surface: pygame.Surface, y: int, black: int, white: int) -> None:
         white_end = black + white

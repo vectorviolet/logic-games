@@ -76,7 +76,7 @@ def test_target_vehicle_is_always_first_horizontal_and_the_right_length(sample_l
 def test_no_two_vehicles_overlap_at_the_start(sample_levels):
     for index, level in sample_levels.items():
         seen = set()
-        for vehicle, pos in zip(level.vehicles, level.start):
+        for vehicle, pos in zip(level.vehicles, level.start, strict=True):
             cells = occupied_cells(vehicle, pos)
             assert seen.isdisjoint(cells), index
             seen.update(cells)
@@ -84,7 +84,7 @@ def test_no_two_vehicles_overlap_at_the_start(sample_levels):
 
 def test_every_vehicle_start_is_within_the_grid(sample_levels):
     for level in sample_levels.values():
-        for vehicle, pos in zip(level.vehicles, level.start):
+        for vehicle, pos in zip(level.vehicles, level.start, strict=True):
             for row, col in occupied_cells(vehicle, pos):
                 assert 0 <= row < GRID_SIZE
                 assert 0 <= col < GRID_SIZE

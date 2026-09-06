@@ -39,7 +39,7 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass
 
-from rush_hour_solver import Position, State, Vehicle, is_solved, min_moves_to_solved, occupied_cells, reachable_states
+from rush_hour_solver import Position, State, Vehicle, min_moves_to_solved, occupied_cells, reachable_states
 
 GRID_SIZE = 6
 TARGET_ROW = 2

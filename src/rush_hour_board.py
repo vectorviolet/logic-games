@@ -104,7 +104,7 @@ class RushHourBoard(GameScreen):
         self._current_level = level
         self.vehicles = level.vehicles
         self.positions = list(level.start)
-        self.visual = [_vehicle_center(v, pos) for v, pos in zip(self.vehicles, self.positions)]
+        self.visual = [_vehicle_center(v, pos) for v, pos in zip(self.vehicles, self.positions, strict=True)]
         self._drag_index = None
         self._shake = None
 
@@ -123,7 +123,7 @@ class RushHourBoard(GameScreen):
     # -- geometry / hit-testing ------------------------------------------------
 
     def _vehicle_at(self, pos: tuple[float, float]) -> int | None:
-        for i, (vehicle, vp) in enumerate(zip(self.vehicles, self.positions)):
+        for i, (vehicle, vp) in enumerate(zip(self.vehicles, self.positions, strict=True)):
             for cell_row, cell_col in occupied_cells(vehicle, vp):
                 rect = pygame.Rect(0, 0, _CELL, _CELL)
                 rect.center = _cell_center(cell_row, cell_col)
@@ -215,7 +215,7 @@ class RushHourBoard(GameScreen):
             self._shake = (index, t) if t > 0 else None
 
     def _spawn_win_fountain(self) -> None:
-        for vehicle, pos in zip(self.vehicles, self.positions):
+        for vehicle, pos in zip(self.vehicles, self.positions, strict=True):
             self._particles.fountain(_vehicle_center(vehicle, pos), settings.WATER_SOLVED)
 
     # -- drawing ------------------------------------------------------------

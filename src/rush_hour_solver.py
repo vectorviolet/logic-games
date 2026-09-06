@@ -36,7 +36,7 @@ def occupied_cells(vehicle: Vehicle, pos: Position) -> list[Position]:
 
 def _occupied_set(vehicles: tuple[Vehicle, ...], state: State, exclude: int) -> set[Position]:
     cells: set[Position] = set()
-    for i, (vehicle, pos) in enumerate(zip(vehicles, state)):
+    for i, (vehicle, pos) in enumerate(zip(vehicles, state, strict=True)):
         if i != exclude:
             cells.update(occupied_cells(vehicle, pos))
     return cells

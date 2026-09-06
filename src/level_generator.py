@@ -75,18 +75,31 @@ def _pick_closest_depth(candidates: dict, desired_depth: int):
     return max(candidates, key=lambda key: (-abs(candidates[key] - desired_depth), candidates[key]))
 
 
-def generate_classic_level(index: int, curated_count: int) -> ClassicLevel:
-    capacities, states = _generate(index, curated_count, seed_offset=0)
-    desired_depth = _BASE_DESIRED_DEPTH + max(0, index - curated_count)
-
+def _min_depth_by_amount(states: dict[tuple[int, ...], int]) -> dict[int, int]:
+    """For every nonzero amount appearing in any reachable state, the
+    fewest pours needed to first make *some* jug hold it. A Free Target
+    level is "solved" the instant *any* jug first holds the target (see
+    ClassicPuzzle._check_solved()), so this -- the shortest path to any
+    state containing the amount, not the longest -- is the real difficulty
+    of picking it as a target. scripts/solve_levels.py already measures
+    the curated levels' own difficulty the same way (its own
+    `best = min(hits, ...)`), so this matches that, not merely mirrors it."""
     depth_by_amount: dict[int, int] = {}
     for state, depth in states.items():
         for amount in state:
             if amount == 0:
                 continue
-            depth_by_amount[amount] = max(depth_by_amount.get(amount, 0), depth)
+            current = depth_by_amount.get(amount)
+            if current is None or depth < current:
+                depth_by_amount[amount] = depth
+    return depth_by_amount
 
-    target = _pick_closest_depth(depth_by_amount, desired_depth)
+
+def generate_classic_level(index: int, curated_count: int) -> ClassicLevel:
+    capacities, states = _generate(index, curated_count, seed_offset=0)
+    desired_depth = _BASE_DESIRED_DEPTH + max(0, index - curated_count)
+
+    target = _pick_closest_depth(_min_depth_by_amount(states), desired_depth)
     return ClassicLevel(_name_for(capacities), capacities, target_liters=target)
 
 

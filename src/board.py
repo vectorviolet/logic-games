@@ -75,7 +75,8 @@ class PuzzleBoard(GameScreen):
     def _setup_level_content(self) -> None:
         level = self._current_level = self._level_at(self.level_index)
         jug_rects = self._layout(level.capacities)
-        self.jugs = [Jug(i, cap, rect) for i, (cap, rect) in enumerate(zip(level.capacities, jug_rects))]
+        self.jugs = [Jug(i, cap, rect)
+                     for i, (cap, rect) in enumerate(zip(level.capacities, jug_rects, strict=True))]
         for jug in self.jugs:
             jug.reset(jug.capacity if jug.index == 0 else 0)
         self.dragging_index = None
@@ -99,7 +100,7 @@ class PuzzleBoard(GameScreen):
         total_w = sum(widths) + settings.JUG_GAP * (len(capacities) - 1)
         x = (settings.VIRTUAL_W - total_w) // 2
         rects = []
-        for w, h in zip(widths, heights):
+        for w, h in zip(widths, heights, strict=True):
             rects.append(pygame.Rect(x, settings.BASELINE_Y - h, w, h))
             x += w + settings.JUG_GAP
         return rects

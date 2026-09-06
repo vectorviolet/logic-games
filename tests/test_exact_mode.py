@@ -38,7 +38,7 @@ def test_matching_only_some_jugs_is_not_solved():
 
 def test_matching_every_jug_at_once_is_solved():
     puzzle = ExactPuzzle()
-    for jug, target in zip(puzzle.jugs, puzzle.level.targets):
+    for jug, target in zip(puzzle.jugs, puzzle.level.targets, strict=True):
         jug.amount = target
 
     puzzle._check_solved()
