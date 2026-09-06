@@ -79,6 +79,20 @@ _STRINGS: dict[str, dict[str, str]] = {
         "best_moves_one": "Best: {count} move",
         "best_moves_other": "Best: {count} moves",
         "unlock_hint": "Solve this level to unlock the next one",
+        "tutorial_step_progress": "Step {index}/{total}  •  click to continue  •  Esc skips",
+        "water_jug_tutorial_pour": "Drag a jug with water onto another jug to pour between them.",
+        "water_jug_tutorial_goal": "Reach the goal shown here to solve the level.",
+        "water_jug_tutorial_fill_drain": "You can also drag a jug onto the faucet to fill it, or the drain to "
+                                          "empty it.",
+        "hanoi_tutorial_drag": "Drag the top disk of a peg onto another peg.",
+        "hanoi_tutorial_goal": "Move every disk here, one at a time -- never a bigger disk onto a smaller one.",
+        "rush_hour_tutorial_drag": "Drag the red car left or right along its row.",
+        "rush_hour_tutorial_exit": "Drive it all the way through the exit on the right to win.",
+        "mastermind_tutorial_drag": "Drag a color onto a slot to place your guess.",
+        "mastermind_tutorial_feedback": "Once a guess is complete: black peg = right color & spot, "
+                                         "white peg = right color, wrong spot.",
+        "sokoban_tutorial_move": "Use WASD to move -- walk into a box to push it.",
+        "sokoban_tutorial_goal": "Push every box onto a target cell like this one to win.",
     },
     "tr": {
         "app_title": "Mantık Oyunları",
@@ -143,6 +157,20 @@ _STRINGS: dict[str, dict[str, str]] = {
         "best_moves_one": "Rekor: {count} hamle",
         "best_moves_other": "Rekor: {count} hamle",
         "unlock_hint": "Sonrakini açmak için bu bölümü çözün",
+        "tutorial_step_progress": "Adım {index}/{total}  •  devam etmek için tıklayın  •  Esc atlar",
+        "water_jug_tutorial_pour": "Su dolu bir testiyi başka bir testinin üzerine sürükleyerek aktarın.",
+        "water_jug_tutorial_goal": "Bölümü çözmek için burada gösterilen hedefe ulaşın.",
+        "water_jug_tutorial_fill_drain": "Ayrıca bir testiyi doldurmak için musluğa, boşaltmak için gidere de "
+                                          "sürükleyebilirsiniz.",
+        "hanoi_tutorial_drag": "Bir çubuğun en üstteki diskini başka bir çubuğun üzerine sürükleyin.",
+        "hanoi_tutorial_goal": "Tüm diskleri buraya, tek tek taşıyın -- büyük diski asla küçüğün üstüne koymayın.",
+        "rush_hour_tutorial_drag": "Kırmızı arabayı satırı boyunca sola veya sağa sürükleyin.",
+        "rush_hour_tutorial_exit": "Kazanmak için onu sağdaki çıkıştan tamamen dışarı sürün.",
+        "mastermind_tutorial_drag": "Tahmininizi oluşturmak için bir rengi bir yuvaya sürükleyin.",
+        "mastermind_tutorial_feedback": "Bir tahmin tamamlandığında: siyah boncuk = doğru renk ve konum, "
+                                         "beyaz boncuk = doğru renk, yanlış konum.",
+        "sokoban_tutorial_move": "Hareket için WASD kullanın -- bir kutuya doğru yürüyerek onu itin.",
+        "sokoban_tutorial_goal": "Kazanmak için her kutuyu bunun gibi bir hedef hücreye itin.",
     },
 }
 

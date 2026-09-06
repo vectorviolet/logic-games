@@ -20,8 +20,25 @@ pygame.init()
 # need a display surface to exist first.
 pygame.display.set_mode((1, 1))
 
+import game_screen
 import i18n
 import progress
+
+
+@pytest.fixture(autouse=True)
+def _skip_tutorials_by_default(monkeypatch):
+    """Every bundled game's tutorial (see tutorial.py) is a one-time
+    overlay shown only the first time that game is ever opened -- but
+    most tests construct a fresh board and drive it via handle_event()
+    exactly like a real player would, and an active tutorial would
+    silently swallow the very first click/keypress as "advance the
+    tutorial" instead of performing whatever action that test actually
+    means to simulate. Rather than touching every test file that
+    constructs a board, this disables the tutorial by default across the
+    whole suite -- tests/test_tutorial.py is the one place that restores
+    the real GameScreen._build_tutorial_if_due (captured there before any
+    test patches it) to test the feature itself."""
+    monkeypatch.setattr(game_screen.GameScreen, "_build_tutorial_if_due", lambda self: None)
 
 
 @pytest.fixture(autouse=True)

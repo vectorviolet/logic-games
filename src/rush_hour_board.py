@@ -33,6 +33,7 @@ from game_screen import GameScreen
 from progress import Progress
 from rush_hour_generator import GRID_SIZE, TARGET_EXIT_BONUS, TARGET_ROW, generate_level
 from rush_hour_solver import Vehicle, is_solved, movable_range, occupied_cells
+from tutorial import TutorialStep
 
 MODE_KEY = "rush_hour"
 _MECHANIC_KEY = "classic"
@@ -116,6 +117,14 @@ class RushHourBoard(GameScreen):
 
     def _hint_text(self) -> str:
         return i18n.t("hint_rush_hour")
+
+    def _tutorial_steps(self) -> list[TutorialStep]:
+        target_point = _vehicle_center(self.vehicles[0], self.positions[0])
+        exit_point = (_board_left() + GRID_SIZE * _CELL - 8, _BOARD_TOP + (TARGET_ROW + 0.5) * _CELL)
+        return [
+            TutorialStep(tuple(target_point), "rush_hour_tutorial_drag"),
+            TutorialStep(exit_point, "rush_hour_tutorial_exit"),
+        ]
 
     def _check_solved(self) -> None:
         self.solved = is_solved(self.vehicles, tuple(self.positions), GRID_SIZE)

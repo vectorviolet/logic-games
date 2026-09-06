@@ -30,6 +30,15 @@ Every game in the bundle gets the same chrome for free (`src/game_screen.py`):
 - **Sound** — a click for menus/buttons, a distinct switch sound for the
   language toggle, and a jingle on solving -- see `src/audio.py`
   (sources in `ASSETS.md`).
+- **Tutorial** — a one-time onboarding pass the very first time a game is
+  ever opened: a glowing ring highlights one point on screen at a time,
+  next to a tooltip (its own half-transparent black background) explaining
+  what to do there. Fully modal -- any click or key advances to the next
+  step, Esc skips the rest -- and never reappears once dismissed, or for a
+  player who already has progress in that game (see `src/tutorial.py` and
+  `GameScreen._tutorial_steps()`).
+
+  ![Tower of Hanoi's tutorial](docs/tutorial.png)
 
 A new game is a `GameScreen` subclass that says what a level *is* (its own
 `_setup_level_content`/`_check_solved`/`_goal_text`/...) and how to draw and

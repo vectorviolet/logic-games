@@ -20,6 +20,7 @@ import i18n
 import settings
 from background import build_gradient
 from language_toggle import LanguageToggle
+from text_wrap import wrap_text
 
 #: _CARD_W is a cap, not a fixed size -- _build_cards() shrinks cards below
 #: it once enough options are on one screen that laying them out at full
@@ -116,28 +117,12 @@ class ChoiceScreen:
         # description, and shift the description itself down to match,
         # rather than letting the name overflow past the card's own edges
         y = card.rect.top + 28
-        for line in self._wrap(i18n.t(card.name_key), card.rect.width - 24, self.font_name):
+        for line in wrap_text(i18n.t(card.name_key), card.rect.width - 24, self.font_name):
             rendered = self.font_name.render(line, True, settings.TEXT)
             surface.blit(rendered, rendered.get_rect(midtop=(card.rect.centerx, y)))
             y += 30
         y += 22
-        for line in self._wrap(i18n.t(card.desc_key), card.rect.width - 56, self.font_small):
+        for line in wrap_text(i18n.t(card.desc_key), card.rect.width - 56, self.font_small):
             rendered = self.font_small.render(line, True, settings.TEXT_MUTED)
             surface.blit(rendered, rendered.get_rect(midtop=(card.rect.centerx, y)))
             y += 24
-
-    def _wrap(self, text: str, max_width: int, font: pygame.font.Font | None = None) -> list[str]:
-        font = font if font is not None else self.font_small
-        words = text.split()
-        lines: list[str] = []
-        current = ""
-        for word in words:
-            trial = f"{current} {word}".strip()
-            if font.size(trial)[0] <= max_width:
-                current = trial
-            else:
-                lines.append(current)
-                current = word
-        if current:
-            lines.append(current)
-        return lines

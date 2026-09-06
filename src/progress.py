@@ -16,6 +16,10 @@ from __future__ import annotations
 from pygamine import SaveStore
 
 _DEFAULT_DIRECTORY = "saves"
+#: top-level key for tutorial-seen tracking -- distinct from every
+#: `_combo_key()` result (always "mode:mechanic", always containing a
+#: colon), so it can never collide with one
+_TUTORIALS_KEY = "_tutorials_seen"
 
 
 class Progress:
@@ -55,3 +59,15 @@ class Progress:
 
         self._store.save(data)
         return is_new_best
+
+    def has_seen_tutorial(self, mode_key: str) -> bool:
+        """Tracked per game (not per mechanic) -- switching between, say,
+        Water Jug's Pour Only and Faucet & Drain doesn't warrant a second
+        onboarding pass once the player has already seen one for that
+        game."""
+        return bool(self._store.load().get(_TUTORIALS_KEY, {}).get(mode_key, False))
+
+    def mark_tutorial_seen(self, mode_key: str) -> None:
+        data = self._store.load()
+        data.setdefault(_TUTORIALS_KEY, {})[mode_key] = True
+        self._store.save(data)

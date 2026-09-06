@@ -31,6 +31,7 @@ from game_screen import GameScreen
 from progress import Progress
 from sokoban_generator import generate_level
 from sokoban_solver import Cell, is_solved
+from tutorial import TutorialStep
 
 MODE_KEY = "sokoban"
 _MECHANIC_KEY = "classic"
@@ -91,6 +92,13 @@ class SokobanBoard(GameScreen):
 
     def _hint_text(self) -> str:
         return i18n.t("hint_sokoban")
+
+    def _tutorial_steps(self) -> list[TutorialStep]:
+        target_point = self._cell_center(next(iter(self.targets)))
+        return [
+            TutorialStep(self._cell_center(self.player), "sokoban_tutorial_move"),
+            TutorialStep(target_point, "sokoban_tutorial_goal"),
+        ]
 
     def _check_solved(self) -> None:
         self.solved = is_solved(self.boxes, self.targets)

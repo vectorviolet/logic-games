@@ -20,6 +20,7 @@ import settings
 from game_screen import GameScreen
 from jug import Jug
 from progress import Progress
+from tutorial import TutorialStep
 
 
 class PuzzleBoard(GameScreen):
@@ -71,6 +72,15 @@ class PuzzleBoard(GameScreen):
     def _hint_text(self) -> str:
         key = "hint_fill_drain" if self.allow_fill_drain else "hint_pour_only"
         return i18n.t(key)
+
+    def _tutorial_steps(self) -> list[TutorialStep]:
+        steps = [
+            TutorialStep(tuple(self.jugs[0].pos), "water_jug_tutorial_pour"),
+            TutorialStep((settings.VIRTUAL_W // 2, 78), "water_jug_tutorial_goal"),
+        ]
+        if self.allow_fill_drain:
+            steps.append(TutorialStep(self.faucet_rect.center, "water_jug_tutorial_fill_drain"))
+        return steps
 
     def _setup_level_content(self) -> None:
         level = self._current_level = self._level_at(self.level_index)

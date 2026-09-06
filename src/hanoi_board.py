@@ -22,6 +22,7 @@ import i18n
 import settings
 from game_screen import GameScreen
 from progress import Progress
+from tutorial import TutorialStep
 
 MODE_KEY = "hanoi"
 _MECHANIC_KEY = "classic"
@@ -93,6 +94,14 @@ class HanoiBoard(GameScreen):
 
     def _hint_text(self) -> str:
         return i18n.t("hint_hanoi")
+
+    def _tutorial_steps(self) -> list[TutorialStep]:
+        top_disk_point = self._disk_center(0, len(self.pegs[0]) - 1)
+        last_peg_point = self._disk_center(len(self.peg_x) - 1, 0)
+        return [
+            TutorialStep(tuple(top_disk_point), "hanoi_tutorial_drag"),
+            TutorialStep(tuple(last_peg_point), "hanoi_tutorial_goal"),
+        ]
 
     def _check_solved(self) -> None:
         self.solved = len(self.pegs[-1]) == self._disk_count()

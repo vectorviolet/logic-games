@@ -25,6 +25,7 @@ from background import build_gradient
 from language_toggle import LanguageToggle
 from particles import ParticleSystem
 from progress import Progress
+from tutorial import Tutorial, TutorialStep
 
 # ease-out-back: overshoots past 1.0 before settling there -- used for the
 # "Solved!" title's pop-in
@@ -94,6 +95,25 @@ class GameScreen:
         self._current_level = None  # set for real by _setup_level_content()
         self._language_toggle = LanguageToggle(pygame.Rect(settings.VIRTUAL_W - 28 - 90, 66, 90, 36))
         self._load_level(0)
+        self._tutorial = self._build_tutorial_if_due()
+
+    def _build_tutorial_if_due(self) -> Tutorial | None:
+        """A one-time onboarding pass, shown only the very first time this
+        game is opened with nothing yet unlocked past level 0 -- an
+        existing player who already has progress here is grandfathered in
+        silently (marked seen without ever showing it) instead of an
+        onboarding overlay suddenly appearing on a game they already know
+        how to play."""
+        if self.progress.has_seen_tutorial(self.MODE_KEY):
+            return None
+        if self._unlocked_count > 1:
+            self.progress.mark_tutorial_seen(self.MODE_KEY)
+            return None
+        steps = self._tutorial_steps()
+        if not steps:
+            self.progress.mark_tutorial_seen(self.MODE_KEY)
+            return None
+        return Tutorial(steps)
 
     @property
     def level(self):
@@ -123,6 +143,15 @@ class GameScreen:
         """Base play-instructions hint; _draw_hud() appends the "solve to
         unlock" hint on top of this itself, once relevant."""
         raise NotImplementedError
+
+    def _tutorial_steps(self) -> list[TutorialStep]:
+        """Optional one-time onboarding steps for this game -- see
+        tutorial.py. Called once, right after level 0 has finished
+        setting up (self.jugs/self.pegs/self.vehicles/... already exist),
+        so a step's point can be a real screen position rather than a
+        guess at where one will later end up. Empty by default; a game
+        that doesn't override this just never shows a tutorial."""
+        return []
 
     def _handle_playfield_mouse_down(self, pos: tuple[float, float]) -> None:
         raise NotImplementedError
@@ -168,6 +197,11 @@ class GameScreen:
     # -- input ------------------------------------------------------------------
 
     def handle_event(self, event: pygame.event.Event, mouse_pos: tuple[float, float]) -> None:
+        if self._tutorial is not None and self._tutorial.active:
+            self._tutorial.handle_event(event)
+            if not self._tutorial.active:
+                self.progress.mark_tutorial_seen(self.MODE_KEY)
+            return
         if event.type == pygame.KEYDOWN:
             self._handle_key(event.key)
         elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
@@ -212,6 +246,9 @@ class GameScreen:
     # -- per-frame ------------------------------------------------------------
 
     def update(self, dt: float, mouse_pos: tuple[float, float]) -> None:
+        if self._tutorial is not None and self._tutorial.active:
+            self._tutorial.update(dt)
+            return
         self._update_playfield(dt, mouse_pos)
         self._particles.update(dt)
 
@@ -236,6 +273,8 @@ class GameScreen:
         # win fountain pops brightly over the dimmed overlay veil rather
         # than getting dimmed along with it
         self._particles.draw(surface)
+        if self._tutorial is not None and self._tutorial.active:
+            self._tutorial.draw(surface, self.font, self.font_small)
 
     def _draw_hud(self, surface: pygame.Surface) -> None:
         # "total" is always shown as infinite -- every bundled game's levels

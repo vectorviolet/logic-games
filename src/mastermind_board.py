@@ -38,6 +38,7 @@ import i18n
 import settings
 from game_screen import GameScreen
 from progress import Progress
+from tutorial import TutorialStep
 
 MODE_KEY = "mastermind"
 _MECHANIC_KEY = "classic"
@@ -176,6 +177,15 @@ class MastermindBoard(GameScreen):
 
     def _hint_text(self) -> str:
         return i18n.t("hint_mastermind")
+
+    def _tutorial_steps(self) -> list[TutorialStep]:
+        palette_point = (self._palette_x[0], _PALETTE_Y)
+        active_row_y = self._row_y(self._active_row_index())
+        feedback_point = (self._feedback_x[0], active_row_y)
+        return [
+            TutorialStep(palette_point, "mastermind_tutorial_drag"),
+            TutorialStep(feedback_point, "mastermind_tutorial_feedback"),
+        ]
 
     def _check_solved(self) -> None:
         self.solved = bool(self.history) and self.history[-1][1] == len(self.secret)

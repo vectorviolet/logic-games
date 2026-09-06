@@ -84,3 +84,26 @@ def test_progress_persists_across_separate_progress_instances_backed_by_the_same
 
     assert reloaded.unlocked_count("exact", "fill_drain", total_levels=7) == 3
     assert reloaded.best_moves("exact", "fill_drain", 1) == 6
+
+
+def test_a_fresh_save_has_not_seen_any_tutorial(tmp_path):
+    progress = make_progress(tmp_path)
+    assert progress.has_seen_tutorial("hanoi") is False
+
+
+def test_marking_a_tutorial_seen_persists(tmp_path):
+    progress = make_progress(tmp_path)
+    progress.mark_tutorial_seen("hanoi")
+    assert progress.has_seen_tutorial("hanoi") is True
+
+
+def test_tutorial_seen_is_tracked_independently_per_game(tmp_path):
+    progress = make_progress(tmp_path)
+    progress.mark_tutorial_seen("hanoi")
+    assert progress.has_seen_tutorial("sokoban") is False
+
+
+def test_tutorial_seen_persists_across_separate_progress_instances(tmp_path):
+    make_progress(tmp_path).mark_tutorial_seen("rush_hour")
+    reloaded = make_progress(tmp_path)
+    assert reloaded.has_seen_tutorial("rush_hour") is True
