@@ -39,6 +39,12 @@ _STRINGS: dict[str, dict[str, str]] = {
         "goal_mastermind": "Goal: crack the secret {length}-peg, {colors}-color code",
         "hint_mastermind": "Drag a color onto a slot to guess -- black peg = right color & spot, "
                             "white peg = right color, wrong spot  •  R reset  •  Esc menu",
+        "hub_sokoban_name": "Sokoban",
+        "hub_sokoban_desc": "Push boxes onto their targets, one careful step at a time.",
+        "sokoban_box_count_name": "{count} Boxes",
+        "goal_sokoban": "Goal: push every box onto its target",
+        "hint_sokoban": "WASD to move, walk into a box to push it  •  click an adjacent cell to step  "
+                        "•  R reset  •  Esc menu",
         "choose_target_subtitle": "Choose a target mode",
         "choose_mechanic_subtitle": "Choose how you can move water",
         "target_classic_name": "Free Target",
@@ -97,6 +103,12 @@ _STRINGS: dict[str, dict[str, str]] = {
         "goal_mastermind": "Hedef: gizli {length} haneli, {colors} renkli kodu bulun",
         "hint_mastermind": "Bir rengi bir yuvaya sürükleyerek tahmin edin -- siyah boncuk = doğru renk ve konum, "
                             "beyaz boncuk = doğru renk, yanlış konum  •  R sıfırla  •  Esc menü",
+        "hub_sokoban_name": "Sokoban",
+        "hub_sokoban_desc": "Kutuları tek tek dikkatlice hedeflerine itin.",
+        "sokoban_box_count_name": "{count} Kutu",
+        "goal_sokoban": "Hedef: her kutuyu kendi hedefine itin",
+        "hint_sokoban": "Hareket için WASD, bir kutuya doğru yürüyerek onu itin  •  bitişik bir hücreye "
+                        "tıklayarak adım atın  •  R sıfırla  •  Esc menü",
         "choose_target_subtitle": "Bir hedef modu seçin",
         "choose_mechanic_subtitle": "Suyu nasıl taşıyacağınızı seçin",
         "target_classic_name": "Serbest Hedef",

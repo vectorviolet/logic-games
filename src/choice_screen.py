@@ -111,22 +111,29 @@ class ChoiceScreen:
         pygame.draw.rect(surface, bg, card.rect, border_radius=16)
         pygame.draw.rect(surface, border, card.rect, 2, border_radius=16)
 
-        name = self.font_name.render(i18n.t(card.name_key), True, settings.TEXT)
-        surface.blit(name, name.get_rect(midtop=(card.rect.centerx, card.rect.top + 28)))
-
-        y = card.rect.top + 84
-        for line in self._wrap(i18n.t(card.desc_key), card.rect.width - 56):
+        # a shrunk card (see _build_cards()) can be narrower than a game's
+        # own name renders at in one line -- wrap it exactly like the
+        # description, and shift the description itself down to match,
+        # rather than letting the name overflow past the card's own edges
+        y = card.rect.top + 28
+        for line in self._wrap(i18n.t(card.name_key), card.rect.width - 24, self.font_name):
+            rendered = self.font_name.render(line, True, settings.TEXT)
+            surface.blit(rendered, rendered.get_rect(midtop=(card.rect.centerx, y)))
+            y += 30
+        y += 22
+        for line in self._wrap(i18n.t(card.desc_key), card.rect.width - 56, self.font_small):
             rendered = self.font_small.render(line, True, settings.TEXT_MUTED)
             surface.blit(rendered, rendered.get_rect(midtop=(card.rect.centerx, y)))
             y += 24
 
-    def _wrap(self, text: str, max_width: int) -> list[str]:
+    def _wrap(self, text: str, max_width: int, font: pygame.font.Font | None = None) -> list[str]:
+        font = font if font is not None else self.font_small
         words = text.split()
         lines: list[str] = []
         current = ""
         for word in words:
             trial = f"{current} {word}".strip()
-            if self.font_small.size(trial)[0] <= max_width:
+            if font.size(trial)[0] <= max_width:
                 current = trial
             else:
                 lines.append(current)

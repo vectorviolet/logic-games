@@ -8,6 +8,7 @@ from exact_mode import ExactPuzzle
 from hanoi_board import HanoiBoard
 from mastermind_board import MastermindBoard
 from rush_hour_board import RushHourBoard
+from sokoban_board import SokobanBoard
 
 TARGET_MODES = {
     "classic": ClassicPuzzle,
@@ -19,6 +20,7 @@ DIRECT_PLAY_GAMES = {
     "hanoi": HanoiBoard,
     "rush_hour": RushHourBoard,
     "mastermind": MastermindBoard,
+    "sokoban": SokobanBoard,
 }
 TARGET_OPTIONS = (
     ("classic", "target_classic_name", "target_classic_desc"),
@@ -33,6 +35,7 @@ HUB_OPTIONS = (
     ("hanoi", "hub_hanoi_name", "hub_hanoi_desc"),
     ("rush_hour", "hub_rush_hour_name", "hub_rush_hour_desc"),
     ("mastermind", "hub_mastermind_name", "hub_mastermind_desc"),
+    ("sokoban", "hub_sokoban_name", "hub_sokoban_desc"),
 )
 
 

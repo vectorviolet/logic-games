@@ -8,6 +8,7 @@ best-move count, and levels never really run out. Currently bundled:
 - **[Tower of Hanoi](#tower-of-hanoi)** — move a stack of disks, one at a time, big never on small.
 - **[Rush Hour](#rush-hour)** — slide cars and trucks aside to drive the red car out.
 - **[Mastermind](#mastermind)** — deduce a secret color code from black/white peg feedback.
+- **[Sokoban](#sokoban)** — push boxes onto their targets, one careful step at a time.
 
 ![Choose a game](docs/hub.png)
 
@@ -160,6 +161,38 @@ just how big the code space is (`colors ** length`), not a shortest-path
 property. So the code's length (4 up to 6 pegs) and color count (6 up to 8)
 both simply grow with the level index, capped well short of the classic
 4-peg/6-color game turning into an unreasonably long deduction slog.
+
+## Sokoban
+
+An open room, a handful of boxes, and one target cell per box. Unlike every
+other bundled game, this one isn't drag-based: **WASD** moves the player one
+cell (the arrow keys still switch levels, same as everywhere else in the
+bundle). Walking into a box pushes it forward one cell if the cell beyond
+it is clear, and does nothing (with a shake) if it isn't -- there's no
+pulling, so a box shoved into a corner facing the wrong way is stuck there
+for good, same as the real game. Clicking a floor cell right next to the
+player is a one-step shortcut for the same move. Only *pushes* count as a
+move -- walking to get into position is free, matching how Sokoban
+difficulty is normally measured.
+
+![Sokoban](docs/sokoban_static.png)
+![One push in](docs/sokoban_push.png)
+
+Unlike Rush Hour, Sokoban's win condition has no ambiguity to correct for:
+the box set either exactly equals the target set or it doesn't, so a single
+forward search's own distance to that one exact arrangement already is the
+true minimum-pushes difficulty, not merely a search target (see
+`sokoban_solver.py`'s own docstring). Levels are still built the same way
+as Rush Hour's, though: place every box exactly on its target (the solved
+arrangement) and search *backward* with legal pulls -- the reverse of a
+push -- for a real starting position some number of pushes away, which
+guarantees a generated board is solvable *by construction*. Room size and
+box count both grow with the level index (capped at a 7x6 room and 5
+boxes) -- measured empirically (`scripts/tune_sokoban_difficulty.py`) to be
+about as large as a forward push-search can still explore in well under a
+second, since -- counterintuitively -- a *bigger* room with a *moderate*
+box count can have a far larger search space than a small room packed
+almost full of boxes.
 
 ## Requirements
 
