@@ -225,4 +225,10 @@ already cloned without it: `git submodule update --init`.)
 ```bash
 uv run pytest
 uv run python scripts/solve_levels.py
+
+# headless boot check -- also runs the real run(): splash + main loop
+SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy uv run python scripts/smoke_test.py
 ```
+
+CI (`.github/workflows/ci.yml`) runs pygamine's own suite, this suite with
+coverage, and the smoke test on every push.
