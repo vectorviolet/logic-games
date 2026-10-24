@@ -2,6 +2,14 @@ TITLE = "Logic Games"  # OS window caption -- not i18n'd, see i18n.py's "app_tit
 VIRTUAL_W, VIRTUAL_H = 1280, 720
 FPS = 60
 
+# UI fonts, bundled in assets/fonts/ (SIL OFL, license alongside) so text
+# looks the same on every OS: Selawik, Microsoft's open, metric-compatible
+# stand-in for Segoe UI. Light for regular text, since pygame's
+# SysFont("Segoe UI") resolved to Segoe UI Light on Windows, which these
+# screens were laid out against; Bold where bold was asked for.
+FONT_REGULAR = "assets/fonts/Selawik-Light.ttf"
+FONT_BOLD = "assets/fonts/Selawik-Bold.ttf"
+
 # -- layout -----------------------------------------------------------------
 BASELINE_Y = int(VIRTUAL_H * 0.74)     # every jug's bottom sits on this line
 MAX_JUG_HEIGHT = int(VIRTUAL_H * 0.42)

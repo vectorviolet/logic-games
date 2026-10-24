@@ -47,10 +47,10 @@ class ChoiceScreen:
         self.on_select = on_select
         self.on_back = on_back
 
-        self.font_title = pygame.font.SysFont("Segoe UI", 56, bold=True)
-        self.font_sub = pygame.font.SysFont("Segoe UI", 22)
-        self.font_name = pygame.font.SysFont("Segoe UI", 26, bold=True)
-        self.font_small = pygame.font.SysFont("Segoe UI", 17)
+        self.font_title = pygame.font.Font(settings.FONT_BOLD, 56)
+        self.font_sub = pygame.font.Font(settings.FONT_REGULAR, 22)
+        self.font_name = pygame.font.Font(settings.FONT_BOLD, 26)
+        self.font_small = pygame.font.Font(settings.FONT_REGULAR, 17)
         self._cards = self._build_cards(options)
         self._language_toggle = LanguageToggle(pygame.Rect(settings.VIRTUAL_W - 28 - 90, 24, 90, 40))
 

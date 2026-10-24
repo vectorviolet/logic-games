@@ -75,9 +75,9 @@ class GameScreen:
         self.on_menu = on_menu
         self.progress = progress if progress is not None else Progress()
 
-        self.font = pygame.font.SysFont("Segoe UI", 22)
-        self.font_big = pygame.font.SysFont("Segoe UI", 42, bold=True)
-        self.font_small = pygame.font.SysFont("Segoe UI", 16)
+        self.font = pygame.font.Font(settings.FONT_REGULAR, 22)
+        self.font_big = pygame.font.Font(settings.FONT_BOLD, 42)
+        self.font_small = pygame.font.Font(settings.FONT_REGULAR, 16)
 
         self.level_index = 0
         self.moves = 0
