@@ -1,5 +1,6 @@
 import pygame
 from pygamine import Application
+from pygamine import SplashScreen, standard_splash_media
 
 import settings
 from choice_screen import ChoiceScreen
@@ -52,6 +53,9 @@ class Game(Application):
             fps=settings.FPS,
             fixed_aspect=True,
         )
+        # The shared publisher + pygame-logo splash every game opens with;
+        # Application.run() shows it before the main loop.
+        self.splash = SplashScreen(standard_splash_media(), skip_completely=True)
         self.state = self.STATE_HUB
         self._target_key: str | None = None
         self.hub_screen = ChoiceScreen("app_title", "hub_subtitle", HUB_OPTIONS, self._choose_game)
