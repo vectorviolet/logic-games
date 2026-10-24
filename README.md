@@ -19,7 +19,7 @@ Every game in the bundle gets the same chrome for free (`src/game_screen.py`):
 - **Progress** — solving a level unlocks the next; `Next` is disabled (and
   the arrow keys clamped) until you do. Each game tracks its own unlock
   progress and per-level best move count independently, persisted to
-  `saves/save.json` ([pygamine](https://github.com/umutcanekinci/pygamine)'s
+  `saves/save.json` ([pygamine](https://github.com/vectorviolet/pygamine)'s
   `SaveStore`), and there's no real ceiling to unlock into -- see each
   game's own section below for how it keeps generating levels.
 - **Language** — English and Türkçe, switchable from the corner button on
@@ -216,7 +216,7 @@ cd water-jug-puzzle
 uv run python .
 ```
 
-(`--recurse-submodules` pulls in [pygamine](https://github.com/umutcanekinci/pygamine),
+(`--recurse-submodules` pulls in [pygamine](https://github.com/vectorviolet/pygamine),
 the small pygame-ce application/ECS toolkit this project is built on. If you
 already cloned without it: `git submodule update --init`.)
 
