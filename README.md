@@ -212,7 +212,7 @@ almost full of boxes.
 
 ```bash
 git clone --recurse-submodules <this repo>
-cd water-jug-puzzle
+cd logic-games
 uv run python .
 ```
 
@@ -236,7 +236,7 @@ coverage, and the smoke test on every push.
 ## Building a release
 
 ```bash
-uv run --group build pyinstaller water-jug-puzzle.spec --noconfirm
+uv run --group build pyinstaller logic-games.spec --noconfirm
 ```
 
 produces a standalone onedir bundle in `dist/logic-games/`. Pushing a

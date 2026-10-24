@@ -49,7 +49,7 @@ jobs:
           # Headless build agents have no display/audio; keep SDL quiet.
           SDL_VIDEODRIVER: dummy
           SDL_AUDIODRIVER: dummy
-        run: uv run pyinstaller water-jug-puzzle.spec --noconfirm
+        run: uv run pyinstaller logic-games.spec --noconfirm
 
       - name: Package (Windows)
         if: runner.os == 'Windows'

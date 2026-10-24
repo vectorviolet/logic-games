@@ -1,4 +1,4 @@
-"""Shared pytest setup for the water-jug-puzzle test suite.
+"""Shared pytest setup for the logic-games test suite.
 
 Run from the repo root (`uv run pytest`, matching how __main__.py assumes
 cwd == repo root).

@@ -41,7 +41,7 @@ MANIFEST
 #  before PyInstaller builds the exe, so as to inject date/other infos into it.
 *.manifest
 *.spec
-!water-jug-puzzle.spec
+!logic-games.spec
 !hunted.spec
 
 # Installer logs

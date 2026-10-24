@@ -1,7 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
-"""PyInstaller build recipe for Logic Games (this repo: water-jug-puzzle).
+"""PyInstaller build recipe for Logic Games.
 
-    pyinstaller water-jug-puzzle.spec --noconfirm
+    pyinstaller logic-games.spec --noconfirm
 
 Produces a onedir bundle in ``dist/logic-games/`` whose launcher is
 ``logic-games`` (``logic-games.exe`` on Windows). onedir is preferred over
