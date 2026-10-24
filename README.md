@@ -232,3 +232,14 @@ SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy uv run python scripts/smoke_test.py
 
 CI (`.github/workflows/ci.yml`) runs pygamine's own suite, this suite with
 coverage, and the smoke test on every push.
+
+## Building a release
+
+```bash
+uv run --group build pyinstaller water-jug-puzzle.spec --noconfirm
+```
+
+produces a standalone onedir bundle in `dist/logic-games/`. Pushing a
+`v*` tag (`git tag v0.1.0 && git push origin v0.1.0`) makes
+`.github/workflows/release.yml` build Windows/macOS/Linux zips and publish
+them as a GitHub Release; "Run workflow" builds them without releasing.

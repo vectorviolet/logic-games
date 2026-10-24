@@ -8,6 +8,8 @@ dependencies = [
 ]
 
 [dependency-groups]
+# Tooling for producing distributable builds (see water-jug-puzzle.spec / CI).
+build = ["pyinstaller>=6.0"]
 dev = ["pytest>=8", "pytest-cov>=5"]
 
 [tool.uv.sources]
