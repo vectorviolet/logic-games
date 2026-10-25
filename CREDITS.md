@@ -12,14 +12,19 @@ Thank you to everyone who makes their work freely available.
 
 | Pack | Author | License | Used for | Files |
 |---|---|---|---|---|
+| [Freesound](https://freesound.org) | various (credited per file below) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | game sound effects | 4 |
 | [Selawik (font)](https://github.com/microsoft/Selawik) | Microsoft | [SIL Open Font License 1.1](https://openfontlicense.org) | fonts | 3 |
 | [UI Pack](https://kenney.nl/assets/ui-pack) | Kenney | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | menu click and switch sounds | 2 |
 
-Not yet verified (origin or license still to be confirmed; see `todo` in
-SOURCES.yaml): clink.wav, error.wav, pour.wav, solved.wav.
+### Sound effects (Freesound, CC0)
+
+- [DullThud.wav](https://freesound.org/people/TriqyStudio/sounds/653370/) by TriqyStudio (Freesound #653370, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/))
+- [snd_small_object_hit.wav](https://freesound.org/people/gristi/sounds/562199/) by gristi (Freesound #562199, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/))
+- [Triple_Ping_Notification_Sound_Mobile_Optimized](https://freesound.org/people/PiesHelpfulOven/sounds/842513/) by PiesHelpfulOven (Freesound #842513, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/))
+- [Water Swish](https://freesound.org/people/dslrguide/sounds/321489/) by dslrguide (Freesound #321489, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/))
 
 CC0 assets need no attribution; they are credited here anyway. Each pack's own
-license text ships with the game: `licenses/assets/kenney-ui-pack.txt`, `licenses/assets/microsoft-selawik.txt`.
+license text ships with the game: `licenses/assets/freesound-cc0.txt`, `licenses/assets/kenney-ui-pack.txt`, `licenses/assets/microsoft-selawik.txt`.
 [assets/SOURCES.yaml](https://github.com/vectorviolet/logic-games/blob/main/assets/SOURCES.yaml) in the source repository lists every asset
 file with its pack and its original file name there.
 <!-- assets:end -->

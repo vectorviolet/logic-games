@@ -4,10 +4,18 @@
 # licenses/assets/<pack>.txt.
 #
 # source: a pack slug from `packs`, "own" (made for this game), or "unknown"
+#         (Freesound files also carry freesound_id, author, license and url)
 #         (origin not yet confirmed; then `todo` says what to do).
 # original: the file's path inside that pack. modified: what was changed.
 
 packs:
+  freesound:
+    name: "Freesound"
+    author: "various (credited per file below)"
+    url: https://freesound.org
+    license: CC0-1.0
+    used_for: "game sound effects"
+    license_file: "freesound-cc0.txt"
   kenney-ui-pack:
     name: "UI Pack"
     author: "Kenney"
@@ -38,17 +46,37 @@ files:
     source: kenney-ui-pack
     original: "Sounds/click-a.ogg"
   "sounds/clink.wav":
-    source: unknown
-    todo: "ASSETS.md says only 'provided directly for this project'; origin and license not recorded (encoded by Cubase LE AI Elements, dated 2021-03-03). Confirm who made it and under what terms, or replace it."
+    source: freesound
+    original: "snd_small_object_hit.wav"
+    freesound_id: 562199
+    author: "gristi"
+    license: CC0-1.0
+    url: https://freesound.org/people/gristi/sounds/562199/
+    note: "duration, sample rate, bit depth and channels match the Freesound original"
   "sounds/error.wav":
-    source: unknown
-    todo: "ASSETS.md says only 'provided directly for this project'; origin and license not recorded (no metadata). Confirm who made it and under what terms, or replace it."
+    source: freesound
+    original: "DullThud.wav"
+    freesound_id: 653370
+    author: "TriqyStudio"
+    license: CC0-1.0
+    url: https://freesound.org/people/TriqyStudio/sounds/653370/
+    note: "duration, sample rate, bit depth and channels match the Freesound original"
   "sounds/pour.wav":
-    source: unknown
-    todo: "ASSETS.md says only 'provided directly for this project'; origin and license not recorded (encoded by Logic Pro X, dated 2015-09-07). Confirm who made it and under what terms, or replace it."
+    source: freesound
+    original: "Water Swish"
+    freesound_id: 321489
+    author: "dslrguide"
+    license: CC0-1.0
+    url: https://freesound.org/people/dslrguide/sounds/321489/
+    note: "duration, sample rate, bit depth and channels match the Freesound original"
   "sounds/solved.wav":
-    source: unknown
-    todo: "ASSETS.md says only 'provided directly for this project'; origin and license not recorded (encoded by FL Studio 2025). Confirm who made it and under what terms, or replace it."
+    source: freesound
+    original: "Triple_Ping_Notification_Sound_Mobile_Optimized"
+    freesound_id: 842513
+    author: "PiesHelpfulOven"
+    license: CC0-1.0
+    url: https://freesound.org/people/PiesHelpfulOven/sounds/842513/
+    note: "duration, sample rate, bit depth and channels match the Freesound original"
   "sounds/switch.ogg":
     source: kenney-ui-pack
     original: "Sounds/switch-a.ogg"

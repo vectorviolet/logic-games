@@ -32,6 +32,11 @@ def load_sources(path: Path = SOURCES) -> dict:
     return yaml.safe_load(path.read_text(encoding="utf-8"))
 
 
+def license_file(packs: dict, slug: str) -> str:
+    """The pack's license text under licenses/assets/: `license_file`, else `<slug>.txt`."""
+    return packs[slug].get("license_file", f"{slug}.txt")
+
+
 def render(data: dict) -> str:
     packs, files = data["packs"], data["files"]
     counts = Counter(entry["source"] for entry in files.values())
@@ -48,6 +53,16 @@ def render(data: dict) -> str:
             f"| {LICENSE_LINKS.get(pack['license'], pack['license'])} "
             f"| {pack['used_for']} | {counts[slug]} |"
         )
+    freesound = sorted(
+        (e for e in files.values() if "freesound_id" in e), key=lambda e: e["original"].lower()
+    )
+    if freesound:
+        lines += ["", "### Sound effects (Freesound, CC0)", ""]
+        lines += [
+            f"- [{e['original']}]({e['url']}) by {e['author']} "
+            f"(Freesound #{e['freesound_id']}, {LICENSE_LINKS.get(e['license'], e['license'])})"
+            for e in freesound
+        ]
     own = sorted(rel for rel, entry in files.items() if entry["source"] == "own")
     lines += [""]
     if own:
@@ -69,7 +84,7 @@ def render(data: dict) -> str:
     lines += [
         "CC0 assets need no attribution; they are credited here anyway. Each pack's own",
         "license text ships with the game: "
-        + ", ".join(f"`licenses/assets/{slug}.txt`" for slug in sorted(packs))
+        + ", ".join(f"`licenses/assets/{license_file(packs, slug)}`" for slug in sorted(packs))
         + ".",
         f"[assets/SOURCES.yaml]({REPO_SOURCES}) in the source repository lists every asset",
         "file with its pack and its original file name there.",

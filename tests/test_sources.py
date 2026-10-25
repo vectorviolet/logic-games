@@ -65,12 +65,22 @@ def test_every_pack_file_names_its_original(sources):
 
 def test_every_pack_has_its_license_text(sources):
     for slug in sources["packs"]:
-        text = LICENSES / f"{slug}.txt"
+        text = LICENSES / gen_credits.license_file(sources["packs"], slug)
         assert text.is_file() and text.stat().st_size > 0, slug
 
 
 def test_no_license_text_for_a_pack_that_is_not_used(sources):
-    assert {p.stem for p in LICENSES.glob("*.txt")} == set(sources["packs"])
+    expected = {gen_credits.license_file(sources["packs"], slug) for slug in sources["packs"]}
+    assert {p.name for p in LICENSES.glob("*.txt")} == expected
+
+
+def test_freesound_files_carry_their_attribution(sources):
+    for rel, e in sources["files"].items():
+        if e["source"] == "freesound":
+            for key in ("original", "freesound_id", "author", "license", "url"):
+                assert e.get(key), (rel, key)
+            assert e["url"].startswith("https://freesound.org/people/"), rel
+            assert f"/sounds/{e['freesound_id']}/" in e["url"], rel
 
 
 def test_credits_md_asset_section_is_generated_from_sources(sources):
