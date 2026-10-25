@@ -268,3 +268,8 @@ produces a standalone onedir bundle in `dist/logic-games/`. Pushing a
 `v*` tag (`git tag v0.1.0 && git push origin v0.1.0`) makes
 `.github/workflows/release.yml` build Windows/macOS/Linux zips and publish
 them as a GitHub Release; "Run workflow" builds them without releasing.
+
+## License
+
+The game's code is released under the MIT License; see [LICENSE](LICENSE). The bundled assets and
+libraries keep their own licenses, listed in [CREDITS.md](CREDITS.md).

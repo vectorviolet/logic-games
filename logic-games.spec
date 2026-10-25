@@ -31,6 +31,7 @@ datas = [
     # Attribution and license texts travel with every build: CREDITS.md,
     # LICENSE and the asset packs' own license texts (licenses/assets/).
     (str(ROOT / "CREDITS.md"), "."),
+    (str(ROOT / "LICENSE"), "."),
     (str(ROOT / "licenses"), "licenses"),
 ]
 
@@ -83,7 +84,7 @@ import shutil  # noqa: E402
 _top = Path(DISTPATH) / "logic-games"  # noqa: F821 -- injected by PyInstaller
 shutil.copytree(ROOT / "src" / "pygamine" / "pygamine" / "licenses", _top / "licenses", dirs_exist_ok=True)
 shutil.copytree(ROOT / "licenses", _top / "licenses", dirs_exist_ok=True)
-for doc in ("CREDITS.md",):
+for doc in ("CREDITS.md", "LICENSE"):
     shutil.copy2(ROOT / doc, _top / doc)
 
 # On macOS, also wrap the onedir bundle as a .app for a native double-click.
