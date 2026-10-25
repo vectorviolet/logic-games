@@ -1,0 +1,54 @@
+# Where every file under assets/ comes from -- see README.md ("Asset sources").
+# tests/test_sources.py keeps this complete, and scripts/gen_credits.py builds
+# CREDITS.md's asset section from it. A pack's license text is in
+# licenses/assets/<pack>.txt.
+#
+# source: a pack slug from `packs`, "own" (made for this game), or "unknown"
+#         (origin not yet confirmed; then `todo` says what to do).
+# original: the file's path inside that pack. modified: what was changed.
+
+packs:
+  kenney-ui-pack:
+    name: "UI Pack"
+    author: "Kenney"
+    url: https://kenney.nl/assets/ui-pack
+    license: CC0-1.0
+    used_for: "menu click and switch sounds"
+  microsoft-selawik:
+    name: "Selawik (font)"
+    author: "Microsoft"
+    url: https://github.com/microsoft/Selawik
+    license: OFL-1.1
+    used_for: "fonts"
+
+files:
+  "fonts/OFL-Selawik.txt":
+    source: microsoft-selawik
+    original: "OFL-Selawik.txt"
+    note: "the font's own name table states Microsoft's copyright and the OFL 1.1"
+  "fonts/Selawik-Bold.ttf":
+    source: microsoft-selawik
+    original: "Selawik-Bold.ttf"
+    note: "the font's own name table states Microsoft's copyright and the OFL 1.1"
+  "fonts/Selawik-Light.ttf":
+    source: microsoft-selawik
+    original: "Selawik-Light.ttf"
+    note: "the font's own name table states Microsoft's copyright and the OFL 1.1"
+  "sounds/click.ogg":
+    source: kenney-ui-pack
+    original: "Sounds/click-a.ogg"
+  "sounds/clink.wav":
+    source: unknown
+    todo: "ASSETS.md says only 'provided directly for this project'; origin and license not recorded (encoded by Cubase LE AI Elements, dated 2021-03-03). Confirm who made it and under what terms, or replace it."
+  "sounds/error.wav":
+    source: unknown
+    todo: "ASSETS.md says only 'provided directly for this project'; origin and license not recorded (no metadata). Confirm who made it and under what terms, or replace it."
+  "sounds/pour.wav":
+    source: unknown
+    todo: "ASSETS.md says only 'provided directly for this project'; origin and license not recorded (encoded by Logic Pro X, dated 2015-09-07). Confirm who made it and under what terms, or replace it."
+  "sounds/solved.wav":
+    source: unknown
+    todo: "ASSETS.md says only 'provided directly for this project'; origin and license not recorded (encoded by FL Studio 2025). Confirm who made it and under what terms, or replace it."
+  "sounds/switch.ogg":
+    source: kenney-ui-pack
+    original: "Sounds/switch-a.ogg"
