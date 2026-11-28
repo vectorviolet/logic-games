@@ -1,0 +1,152 @@
+"""The browser build (issue #3, ADR 0001): where saves live, what the hub does on Esc,
+and the notice for blocked storage. A fake `platform.window` stands in for the page
+(the `browser` fixture in conftest.py)."""
+
+import pygame
+
+import i18n
+import progress
+import web
+from game import Game
+from pygamine import SaveStore
+
+
+def _block_storage(window):
+    def refuse(key, value):
+        raise OSError("blocked")
+
+    window.localStorage.setItem = refuse
+
+
+def test_is_web_follows_the_platform(browser, monkeypatch):
+    assert web.is_web()
+    monkeypatch.setattr("sys.platform", "win32")
+    assert not web.is_web()
+
+
+def test_progress_is_kept_in_local_storage_on_the_web(browser, tmp_path):
+    store = progress.Progress()
+    store.record_solve("classic", "pour", 0, 4, 10)
+    assert store.unlocked_count("classic", "pour", 10) == 2
+    assert list(browser.localStorage.items) == ["pygamine:saves/logic-games-save.json"]
+    assert not (tmp_path / "saves").exists()
+    # a second Progress (the next screen) sees the same save
+    assert progress.Progress().best_moves("classic", "pour", 0) == 4
+
+
+def test_progress_defaults_to_the_cwd_saves_folder_from_source(tmp_path):
+    progress.Progress().record_solve("classic", "pour", 0, 4, 10)
+    assert (tmp_path / "saves" / "save.json").is_file()
+
+
+def test_progress_defaults_to_the_user_data_folder_when_packaged(tmp_path, monkeypatch):
+    user_saves = tmp_path / "user" / "saves"
+    asked = []
+
+    def packaged(game, sub):
+        asked.append((game, sub))
+        return user_saves
+
+    monkeypatch.setattr(progress, "packaged_data_dir", packaged)
+    progress.Progress().record_solve("classic", "pour", 0, 4, 10)
+    assert asked == [("logic-games", "saves")]
+    assert (user_saves / "save.json").is_file()
+    assert not (tmp_path / "saves").exists()
+
+
+def test_an_explicit_store_is_used_as_given(tmp_path):
+    store = SaveStore("save", directory=tmp_path / "mine")
+    progress.Progress(store).record_solve("classic", "pour", 0, 4, 10)
+    assert (tmp_path / "mine" / "save.json").is_file()
+    assert not (tmp_path / "saves").exists()
+
+
+def test_the_web_game_skips_the_splash_and_shows_no_notice(browser):
+    game = Game()
+    assert game.splash is None
+    assert browser.notice.textContent == ""
+
+
+def test_the_desktop_game_has_the_splash():
+    assert Game().splash is not None
+
+
+def test_blocked_storage_shows_the_notice(browser):
+    _block_storage(browser)
+    assert not web.storage_available()
+    Game()
+    assert browser.notice.textContent == i18n.t("storage_unavailable")
+
+
+def test_the_notice_follows_the_language_while_storage_is_blocked(browser):
+    _block_storage(browser)
+    game = Game()
+    english = browser.notice.textContent
+    i18n.set_language("tr")
+    game.update()
+    assert browser.notice.textContent == i18n.t("storage_unavailable") != english
+
+
+def test_a_page_without_a_notice_box_does_not_crash_the_game(browser):
+    _block_storage(browser)
+    browser.document.getElementById = lambda name: None
+    Game()  # logs a warning and goes on
+
+
+def test_the_storage_notice_is_translated():
+    english = i18n.t("storage_unavailable")
+    i18n.set_language("tr")
+    assert i18n.t("storage_unavailable") != english
+
+
+def test_escape_on_the_hub_quits_on_desktop(monkeypatch):
+    game = Game()
+    quits = []
+    monkeypatch.setattr(Game, "exit", lambda self: quits.append(1))
+    game.on_exit_request()
+    assert quits == [1]
+
+
+def test_escape_on_the_hub_does_nothing_on_the_web(browser, monkeypatch):
+    game = Game()
+    quits = []
+    monkeypatch.setattr(Game, "exit", lambda self: quits.append(1))
+    game.on_exit_request()
+    assert quits == []
+    assert game.state == Game.STATE_HUB
+
+
+def test_escape_still_goes_back_a_step_on_the_web(browser):
+    game = Game()
+    game._choose_game("water_jug")
+    game.on_exit_request()
+    assert game.state == Game.STATE_HUB
+
+
+def _drawn_texts(screen):
+    """Every text the screen renders with its small font in one draw()."""
+    drawn = []
+    real = screen.font_small
+
+    class Spy:
+        def render(self, text, *args, **kwargs):
+            drawn.append(text)
+            return real.render(text, *args, **kwargs)
+
+        def __getattr__(self, name):
+            return getattr(real, name)
+
+    screen.font_small = Spy()
+    screen.draw(pygame.Surface((1280, 720)), (0, 0))
+    return drawn
+
+
+def test_the_hub_shows_the_quit_hint_on_desktop_only(browser, monkeypatch):
+    hub = Game().hub_screen
+    assert i18n.t("esc_quit") not in _drawn_texts(hub)
+    monkeypatch.setattr("sys.platform", "win32")
+    assert i18n.t("esc_quit") in _drawn_texts(hub)
+
+
+def test_a_screen_with_a_back_target_shows_the_back_hint_on_the_web_too(browser):
+    assert i18n.t("esc_back") in _drawn_texts(Game().target_screen)

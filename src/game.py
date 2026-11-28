@@ -2,7 +2,9 @@ import pygame
 from pygamine import Application
 from pygamine import SplashScreen, standard_splash_media
 
+import i18n
 import settings
+import web
 from box_pusher_board import BoxPusherBoard
 from choice_screen import ChoiceScreen
 from classic_mode import ClassicPuzzle
@@ -41,6 +43,7 @@ HUB_OPTIONS = (
 
 
 class Game(Application):
+    _storage_blocked = False  # web only: the browser refuses localStorage
     STATE_HUB = "hub"
     STATE_TARGET = "target"
     STATE_MECHANIC = "mechanic"
@@ -54,9 +57,15 @@ class Game(Application):
             fixed_aspect=True,
         )
         # The shared publisher + pygame-logo splash every game opens with;
-        # Application.run() shows it before the main loop.
-        self.splash = SplashScreen(standard_splash_media(), skip_completely=True)
+        # Application.run() shows it before the main loop. The web build skips
+        # it (its video frames aren't staged, see scripts/build_web.py).
+        if not web.is_web():
+            self.splash = SplashScreen(standard_splash_media(), skip_completely=True)
+        elif not web.storage_available():
+            self._storage_blocked = True
+            self._show_storage_notice()
         self.state = self.STATE_HUB
+        self._notice_language = i18n.get_language()
         self._target_key: str | None = None
         self.hub_screen = ChoiceScreen("app_title", "hub_subtitle", HUB_OPTIONS, self._choose_game)
         self.target_screen = ChoiceScreen("water_jug_title", "choose_target_subtitle",
@@ -103,7 +112,9 @@ class Game(Application):
             self._back_to_target()
         elif self.state == self.STATE_TARGET:
             self._back_to_hub()
-        else:
+        elif not web.is_web():
+            # Esc on the hub quits on desktop; a browser tab has nothing to quit,
+            # so there it does nothing (the page's own tab or window closes it)
             super().on_exit_request()
 
     def handle_event(self, event: pygame.event.Event) -> None:
@@ -116,7 +127,14 @@ class Game(Application):
         else:
             self.puzzle.handle_event(event, self.mouse.position)
 
+    def _show_storage_notice(self) -> None:
+        self._notice_language = i18n.get_language()
+        web.show_notice(i18n.t("storage_unavailable"))
+
     def update(self) -> None:
+        # the notice is page text, not drawn by the game: keep it in the current language
+        if self._storage_blocked and self._notice_language != i18n.get_language():
+            self._show_storage_notice()
         if self.state == self.STATE_PLAY:
             dt = self.clock.get_time() / 1000.0
             self.puzzle.update(dt, self.mouse.position)

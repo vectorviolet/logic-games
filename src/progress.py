@@ -4,18 +4,27 @@ Faucet & Drain" and "Free Target + Pour Only" share the same level list
 but are tracked separately, since Faucet & Drain can trivially solve
 levels Pour Only can't (see levels.py's docstring).
 
-Backed by pygamine's SaveStore (JSON, atomic writes) under saves/save.json
-by default. _DEFAULT_DIRECTORY is a module-level name (not a constant
-baked into a default argument) specifically so tests can monkeypatch it to
-a temp directory and isolate every Progress() built with no explicit store
--- see tests/conftest.py.
+Backed by pygamine's SaveStore (JSON, atomic writes). Where it lives
+depends on the build (see default_store() and docs/decisions/0002):
+saves/save.json from source, the user's data folder in a packaged build,
+and the browser's localStorage in the web build. _DEFAULT_DIRECTORY is a
+module-level name (not a constant baked into a default argument)
+specifically so tests can monkeypatch it to a temp directory and isolate
+every Progress() built with no explicit store -- see tests/conftest.py.
 """
 
 from __future__ import annotations
 
-from pygamine import SaveStore
+import web
+from pygamine import SaveStore, packaged_data_dir
 
 _DEFAULT_DIRECTORY = "saves"
+#: the game's folder name under the user data folder in a packaged build
+_GAME_FOLDER = "logic-games"
+#: the browser keeps every game of one origin in the same localStorage, so the
+#: web store has a game-specific name (a localhost run would otherwise share
+#: "save" with every other pygamine game)
+_WEB_STORE_NAME = "logic-games-save"
 #: top-level key for tutorial-seen tracking -- distinct from every
 #: `_combo_key()` result (always "mode:mechanic", always containing a
 #: colon), so it can never collide with one
@@ -27,6 +36,16 @@ _RENAMED_GAME_IDS = {
     "mastermind": "code_breaker",
     "sokoban": "box_pusher",
 }
+
+
+def default_store() -> SaveStore:
+    """The store a Progress() built without one uses: the browser's
+    localStorage on the web, `<user data folder>/saves` in a packaged build
+    and the cwd-relative `saves/` when running from source."""
+    if web.is_web():
+        return SaveStore(_WEB_STORE_NAME)
+    packaged = packaged_data_dir(_GAME_FOLDER, "saves")
+    return SaveStore("save", directory=_DEFAULT_DIRECTORY if packaged is None else packaged)
 
 
 def _merge_entries(old: dict, new: dict) -> dict:
@@ -66,7 +85,7 @@ def migrate_renamed_games(data: dict) -> dict:
 
 class Progress:
     def __init__(self, store: SaveStore | None = None) -> None:
-        self._store = store if store is not None else SaveStore("save", directory=_DEFAULT_DIRECTORY)
+        self._store = store if store is not None else default_store()
 
     def _load(self) -> dict:
         return migrate_renamed_games(self._store.load())

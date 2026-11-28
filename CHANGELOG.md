@@ -7,12 +7,27 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- A browser build: `scripts/build_web.py` stages the game and runs a pinned pygbag, and the release
+  attaches `logic-games-web.zip` and pushes it to the itch.io `html5` channel. Progress is kept in
+  the browser's localStorage, with a notice when the browser blocks storage. The browser skips the
+  startup splash, and Esc on the hub does nothing there (nothing to quit).
+- A Windows installer (`logic-games-windows-setup.exe`, English and Turkish) on every release.
+- CI stages the web bundle on every push, so a broken web build shows up before a release.
+
 ### Changed
 
+- Packaged builds (the zips and the installer) keep their saves in the user data folder instead of
+  inside the game folder, so an update or uninstall no longer deletes them. Saves that a 0.1.0
+  packaged build wrote inside its game folder are not moved over; only runs from source keep
+  using `saves/` in the repo.
+- The four gameplay sounds (pour, clink, error, solved) are Ogg Vorbis instead of WAV, which the
+  browser build needs; they sound the same.
 - Renamed the three puzzles whose names are trademarks: Rush Hour is now Traffic Jam, Mastermind is
   now Code Breaker and Sokoban is now Box Pusher (Turkish: Trafik Sıkışıklığı, Şifre Kırıcı, Kutu
-  İtici). Mechanics and levels are unchanged. Saves from 0.1.0 carry over: best moves, unlocked
-  levels and seen tutorials migrate to the new names on first load.
+  İtici). Mechanics and levels are unchanged. A 0.1.0 save file that is still found (a run from
+  source) migrates its best moves, unlocked levels and seen tutorials to the new names on load.
 
 ## [0.1.0] – 2026-10-24
 

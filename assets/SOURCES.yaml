@@ -45,38 +45,38 @@ files:
   "sounds/click.ogg":
     source: kenney-ui-pack
     original: "Sounds/click-a.ogg"
-  "sounds/clink.wav":
+  "sounds/clink.ogg":
     source: freesound
     original: "snd_small_object_hit.wav"
     freesound_id: 562199
     author: "gristi"
     license: CC0-1.0
     url: https://freesound.org/people/gristi/sounds/562199/
-    note: "duration, sample rate, bit depth and channels match the Freesound original"
-  "sounds/error.wav":
+    note: "transcoded from the Freesound WAV to Ogg Vorbis (the browser build cannot load WAV); duration, sample rate and channels match the WAV it was made from"
+  "sounds/error.ogg":
     source: freesound
     original: "DullThud.wav"
     freesound_id: 653370
     author: "TriqyStudio"
     license: CC0-1.0
     url: https://freesound.org/people/TriqyStudio/sounds/653370/
-    note: "duration, sample rate, bit depth and channels match the Freesound original"
-  "sounds/pour.wav":
+    note: "transcoded from the Freesound WAV to Ogg Vorbis (the browser build cannot load WAV); duration, sample rate and channels match the WAV it was made from"
+  "sounds/pour.ogg":
     source: freesound
     original: "Water Swish"
     freesound_id: 321489
     author: "dslrguide"
     license: CC0-1.0
     url: https://freesound.org/people/dslrguide/sounds/321489/
-    note: "duration, sample rate, bit depth and channels match the Freesound original"
-  "sounds/solved.wav":
+    note: "transcoded from the Freesound WAV to Ogg Vorbis (the browser build cannot load WAV); duration, sample rate and channels match the WAV it was made from"
+  "sounds/solved.ogg":
     source: freesound
     original: "Triple_Ping_Notification_Sound_Mobile_Optimized"
     freesound_id: 842513
     author: "PiesHelpfulOven"
     license: CC0-1.0
     url: https://freesound.org/people/PiesHelpfulOven/sounds/842513/
-    note: "duration, sample rate, bit depth and channels match the Freesound original"
+    note: "transcoded from the Freesound WAV to Ogg Vorbis (the browser build cannot load WAV); duration, sample rate and channels match the WAV it was made from"
   "sounds/switch.ogg":
     source: kenney-ui-pack
     original: "Sounds/switch-a.ogg"

@@ -8,8 +8,9 @@ and then play("solved") for the win jingle, and the jingle naturally takes
 over rather than needing to suppress the pour sound explicitly.
 
 Files live in assets/sounds/, named after the event they play for.
-gameplay sounds (pour/clink/error/solved) were provided directly for this
-project; the UI sounds (click/switch) are from Kenney's CC0 UI Pack
+gameplay sounds (pour/clink/error/solved) are CC0 Freesound clips
+(see assets/SOURCES.yaml), transcoded to Ogg Vorbis because pygbag's web build
+rejects WAV; the UI sounds (click/switch) are from Kenney's CC0 UI Pack
 (https://www.kenney.nl/assets/ui-pack), reused from this user's other
 pygame projects (see e.g. highrise/assets/sounds/).
 """
@@ -23,10 +24,10 @@ from pygamine import GameAudio
 _SOUNDS_DIR = Path("assets/sounds")
 
 _FILES = {
-    "pour": "pour.wav",
-    "clink": "clink.wav",
-    "error": "error.wav",
-    "solved": "solved.wav",
+    "pour": "pour.ogg",
+    "clink": "clink.ogg",
+    "error": "error.ogg",
+    "solved": "solved.ogg",
     "click": "click.ogg",
     "switch": "switch.ogg",
 }
