@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Reports the actual difficulty curve sokoban_generator.generate_level()
+"""Reports the actual difficulty curve box_pusher_generator.generate_level()
 produces: for a spread of level indices, the real minimum push count (via
-min_pushes_to_solve() -- see sokoban_solver.py's own docstring for why,
-unlike Rush Hour, this single measure is already the true difficulty, no
+min_pushes_to_solve() -- see box_pusher_solver.py's own docstring for why,
+unlike Traffic Jam, this single measure is already the true difficulty, no
 correction pass needed) and how long generation took.
 
-Rerun this after changing any of sokoban_generator.py's tuning constants
+Rerun this after changing any of box_pusher_generator.py's tuning constants
 (_BASE_DESIRED_PUSHES, _MAX_DESIRED_PUSHES, _ATTEMPTS, _VERIFY_SECONDS,
 _MAX_BOXES) to see the real effect before trusting it.
 
-Usage: uv run python scripts/tune_sokoban_difficulty.py
+Usage: uv run python scripts/tune_box_pusher_difficulty.py
 """
 
 from __future__ import annotations
@@ -20,8 +20,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from sokoban_generator import generate_level  # noqa: E402
-from sokoban_solver import min_pushes_to_solve  # noqa: E402
+from box_pusher_generator import generate_level  # noqa: E402
+from box_pusher_solver import min_pushes_to_solve  # noqa: E402
 
 SAMPLE_INDICES = [0, 1, 2, 3, 5, 8, 12, 16, 20, 25, 30, 40, 50, 75, 100]
 #: generous re-verification budget -- unlike generate_level's own per-attempt

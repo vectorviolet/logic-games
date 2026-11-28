@@ -1,4 +1,4 @@
-"""rush_hour_generator.py hands out CURATED_LEVELS first (hand-picked,
+"""traffic_jam_generator.py hands out CURATED_LEVELS first (hand-picked,
 independently re-verified below), then falls back to on-the-fly
 generation past that. The one thing that must never happen for either is
 an unsolvable or already-solved board -- everything here is really in
@@ -7,7 +7,7 @@ Jug's generator."""
 
 import pytest
 
-from rush_hour_generator import (
+from traffic_jam_generator import (
     CURATED_LEVELS,
     GRID_SIZE,
     TARGET_EXIT_BONUS,
@@ -15,7 +15,7 @@ from rush_hour_generator import (
     TARGET_ROW,
     generate_level,
 )
-from rush_hour_solver import is_solved, min_moves_to_solved, occupied_cells, reachable_states
+from traffic_jam_solver import is_solved, min_moves_to_solved, occupied_cells, reachable_states
 
 # a spread of procedurally-generated indices, past every curated level
 PROCEDURAL_INDICES = [len(CURATED_LEVELS) + offset for offset in (0, 1, 2, 5, 10, 20, 40)]
@@ -49,10 +49,10 @@ def test_curated_levels_have_a_strictly_increasing_true_difficulty():
 
 def test_generated_boards_are_solvable(sample_levels):
     # An open board's *full* reachable-state space can run into the tens of
-    # thousands (see rush_hour_generator.py's docstring) and take seconds
+    # thousands (see traffic_jam_generator.py's docstring) and take seconds
     # to enumerate -- a solution is reliably found well within a few
     # thousand states regardless (real depths here are small, see
-    # rush_hour_generator.py's docstring), so cap it for a fast,
+    # traffic_jam_generator.py's docstring), so cap it for a fast,
     # deterministic test rather than an occasionally slow one.
     for index, level in sample_levels.items():
         states = reachable_states(level.vehicles, level.start, GRID_SIZE, max_states=5000,

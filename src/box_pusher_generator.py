@@ -1,4 +1,4 @@
-"""Sokoban boards: an open room (a wall border only, no interior obstacles
+"""Box Pusher boards: an open room (a wall border only, no interior obstacles
 -- random maze generation that's also guaranteed solvable is a whole
 problem of its own, and room size/box count alone already give an
 escalating difficulty curve without it) with a growing number of box/target
@@ -6,20 +6,20 @@ pairs as the level index grows.
 
 Levels are built by placing boxes exactly on their targets (the *solved*
 arrangement) and then random-walking pull_moves() -- the reverse of a push,
-see sokoban_solver.py's own docstring -- outward from there. Since every
+see box_pusher_solver.py's own docstring -- outward from there. Since every
 pull the walk takes is exactly as legal forward as a push, reversing it
 back always solves the resulting board -- solvable *by construction*, the
-same guarantee Water Jug's and Rush Hour's generators make.
+same guarantee Water Jug's and Traffic Jam's generators make.
 
-Unlike Rush Hour, there's no equivalent-arrangement ambiguity to correct
-for here (see sokoban_solver.py's module docstring): Sokoban's win
+Unlike Traffic Jam, there's no equivalent-arrangement ambiguity to correct
+for here (see box_pusher_solver.py's module docstring): Box Pusher's win
 condition is exact, so a single forward BFS's own distance already is the
 true difficulty, not merely a search target -- min_pushes_to_solve() is
-used directly, no rush_hour-style min_moves_to_solved() correction needed.
+used directly, no traffic_jam-style min_moves_to_solved() correction needed.
 The random *walk* itself is still just a heuristic, though (a walk can
 wander back closer to solved than its own length suggests), which is
 exactly why every attempt's result gets independently re-measured with
-min_pushes_to_solve() before being trusted, mirroring rush_hour_generator's
+min_pushes_to_solve() before being trusted, mirroring traffic_jam_generator's
 "only the correct measure decides, not the search heuristic that found it"
 lesson.
 
@@ -33,10 +33,10 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass
 
-from sokoban_solver import Cell, min_pushes_to_solve, pull_moves
+from box_pusher_solver import Cell, min_pushes_to_solve, pull_moves
 
 _MIN_WIDTH, _MIN_HEIGHT = 6, 5
-#: measured empirically (see scripts/tune_sokoban_difficulty.py) -- a forward
+#: measured empirically (see scripts/tune_box_pusher_difficulty.py) -- a forward
 #: push-BFS's state count is driven by roughly C(floor_cells, box_count), not
 #: box_count alone, so it's *maximized* somewhere in the middle and can
 #: actually be worse for a big room with a moderate box count than for a
@@ -72,7 +72,7 @@ _VERIFY_SECONDS = 0.1
 
 
 @dataclass(frozen=True)
-class SokobanLevel:
+class BoxPusherLevel:
     width: int
     height: int
     walls: frozenset[Cell]
@@ -123,7 +123,7 @@ def _random_walk(rng: random.Random, walls: frozenset[Cell], boxes: frozenset[Ce
                   width: int, height: int, steps: int) -> tuple[frozenset[Cell], Cell]:
     """Takes a random legal pull at each step, up to `steps` times (fewer
     if the walk dead-ends with no legal pull left). A plain BFS would find
-    the *shallowest* board at each depth, which for Sokoban tends to be a
+    the *shallowest* board at each depth, which for Box Pusher tends to be a
     trivially-undone single pull sitting right next to solved -- a random
     walk explores actually-different arrangements instead, which is what
     makes a deeper walk genuinely harder rather than merely nominally
@@ -139,14 +139,14 @@ def _random_walk(rng: random.Random, walls: frozenset[Cell], boxes: frozenset[Ce
     return boxes, player
 
 
-def _generate_procedural(index: int) -> SokobanLevel:
+def _generate_procedural(index: int) -> BoxPusherLevel:
     rng = random.Random(index)
     width, height = _room_size(index)
     box_count = _box_count(index)
     desired_pushes = min(_MAX_DESIRED_PUSHES, _BASE_DESIRED_PUSHES + index)
 
     # a placement can (rarely, but not rarely enough to ignore -- this was
-    # caught by scripts/tune_sokoban_difficulty.py, not by inspection) drop
+    # caught by scripts/tune_box_pusher_difficulty.py, not by inspection) drop
     # the player somewhere that isn't adjacent to any box at all, so *every*
     # walk attempt below dead-ends on its very first step and returns
     # straight back to solved -- reshuffling the placement itself and
@@ -171,7 +171,7 @@ def _generate_procedural(index: int) -> SokobanLevel:
 
         if best is not None:
             boxes, player, _true_pushes = best
-            return SokobanLevel(width, height, walls, targets, boxes, player)
+            return BoxPusherLevel(width, height, walls, targets, boxes, player)
 
     # exceedingly unlikely -- every placement attempt's every walk attempt
     # dead-ended. Nothing guarantees the *last* unlucky placement has a
@@ -182,11 +182,11 @@ def _generate_procedural(index: int) -> SokobanLevel:
     return _trivial_level(width, height)
 
 
-def _trivial_level(width: int, height: int) -> SokobanLevel:
+def _trivial_level(width: int, height: int) -> BoxPusherLevel:
     walls = _border_walls(width, height)
     target, box, player = _floor_cells(width, height, walls)[:3]
-    return SokobanLevel(width, height, walls, frozenset({target}), frozenset({box}), player)
+    return BoxPusherLevel(width, height, walls, frozenset({target}), frozenset({box}), player)
 
 
-def generate_level(index: int) -> SokobanLevel:
+def generate_level(index: int) -> BoxPusherLevel:
     return _generate_procedural(index)

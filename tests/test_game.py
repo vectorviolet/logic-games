@@ -5,8 +5,8 @@ from classic_mode import ClassicPuzzle
 from exact_mode import ExactPuzzle
 from game import Game
 from hanoi_board import HanoiBoard
-from mastermind_board import MastermindBoard
-from sokoban_board import SokobanBoard
+from code_breaker_board import CodeBreakerBoard
+from box_pusher_board import BoxPusherBoard
 
 
 @pytest.fixture
@@ -37,16 +37,16 @@ def test_choosing_hanoi_goes_straight_to_play(game):
     assert isinstance(game.puzzle, HanoiBoard)
 
 
-def test_choosing_mastermind_goes_straight_to_play(game):
-    game._choose_game("mastermind")
+def test_choosing_code_breaker_goes_straight_to_play(game):
+    game._choose_game("code_breaker")
     assert game.state == Game.STATE_PLAY
-    assert isinstance(game.puzzle, MastermindBoard)
+    assert isinstance(game.puzzle, CodeBreakerBoard)
 
 
-def test_choosing_sokoban_goes_straight_to_play(game):
-    game._choose_game("sokoban")
+def test_choosing_box_pusher_goes_straight_to_play(game):
+    game._choose_game("box_pusher")
     assert game.state == Game.STATE_PLAY
-    assert isinstance(game.puzzle, SokobanBoard)
+    assert isinstance(game.puzzle, BoxPusherBoard)
 
 
 def test_choosing_a_target_advances_to_the_mechanic_menu(game):
@@ -90,8 +90,8 @@ def test_escape_while_playing_hanoi_returns_to_the_hub(game):
     assert game.puzzle is None
 
 
-def test_escape_while_playing_mastermind_returns_to_the_hub(game):
-    game._choose_game("mastermind")
+def test_escape_while_playing_code_breaker_returns_to_the_hub(game):
+    game._choose_game("code_breaker")
 
     game.on_exit_request()
 
@@ -99,8 +99,8 @@ def test_escape_while_playing_mastermind_returns_to_the_hub(game):
     assert game.puzzle is None
 
 
-def test_escape_while_playing_sokoban_returns_to_the_hub(game):
-    game._choose_game("sokoban")
+def test_escape_while_playing_box_pusher_returns_to_the_hub(game):
+    game._choose_game("box_pusher")
 
     game.on_exit_request()
 
@@ -147,8 +147,8 @@ def test_hanoi_menu_button_also_returns_to_the_hub(game):
     assert game.puzzle is None
 
 
-def test_mastermind_menu_button_also_returns_to_the_hub(game):
-    game._choose_game("mastermind")
+def test_code_breaker_menu_button_also_returns_to_the_hub(game):
+    game._choose_game("code_breaker")
     game.mouse.position = game.puzzle._menu_button_rect().center
 
     game.handle_event(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1))
@@ -157,8 +157,8 @@ def test_mastermind_menu_button_also_returns_to_the_hub(game):
     assert game.puzzle is None
 
 
-def test_sokoban_menu_button_also_returns_to_the_hub(game):
-    game._choose_game("sokoban")
+def test_box_pusher_menu_button_also_returns_to_the_hub(game):
+    game._choose_game("box_pusher")
     game.mouse.position = game.puzzle._menu_button_rect().center
 
     game.handle_event(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1))
@@ -193,22 +193,22 @@ def test_clicking_hanoi_on_the_hub_via_handle_event(game):
     assert isinstance(game.puzzle, HanoiBoard)
 
 
-def test_clicking_mastermind_on_the_hub_via_handle_event(game):
-    game.mouse.position = game.hub_screen._cards[3].rect.center  # mastermind
+def test_clicking_code_breaker_on_the_hub_via_handle_event(game):
+    game.mouse.position = game.hub_screen._cards[3].rect.center  # code_breaker
 
     game.handle_event(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1))
 
     assert game.state == Game.STATE_PLAY
-    assert isinstance(game.puzzle, MastermindBoard)
+    assert isinstance(game.puzzle, CodeBreakerBoard)
 
 
-def test_clicking_sokoban_on_the_hub_via_handle_event(game):
-    game.mouse.position = game.hub_screen._cards[4].rect.center  # sokoban
+def test_clicking_box_pusher_on_the_hub_via_handle_event(game):
+    game.mouse.position = game.hub_screen._cards[4].rect.center  # box_pusher
 
     game.handle_event(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1))
 
     assert game.state == Game.STATE_PLAY
-    assert isinstance(game.puzzle, SokobanBoard)
+    assert isinstance(game.puzzle, BoxPusherBoard)
 
 
 def test_update_and_draw_run_without_error_in_every_state(game):
@@ -234,13 +234,13 @@ def test_update_and_draw_run_without_error_while_playing_hanoi(game):
     game.draw()
 
 
-def test_update_and_draw_run_without_error_while_playing_mastermind(game):
-    game._choose_game("mastermind")
+def test_update_and_draw_run_without_error_while_playing_code_breaker(game):
+    game._choose_game("code_breaker")
     game.update()
     game.draw()
 
 
-def test_update_and_draw_run_without_error_while_playing_sokoban(game):
-    game._choose_game("sokoban")
+def test_update_and_draw_run_without_error_while_playing_box_pusher(game):
+    game._choose_game("box_pusher")
     game.update()
     game.draw()

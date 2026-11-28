@@ -8,9 +8,9 @@ best-move count, and levels never really run out. Currently bundled:
 
 - **[Water Jug Puzzle](#water-jug-puzzle)** — the classic water-jug measuring problem.
 - **[Tower of Hanoi](#tower-of-hanoi)** — move a stack of disks, one at a time, big never on small.
-- **[Rush Hour](#rush-hour)** — slide cars and trucks aside to drive the red car out.
-- **[Mastermind](#mastermind)** — deduce a secret color code from black/white peg feedback.
-- **[Sokoban](#sokoban)** — push boxes onto their targets, one careful step at a time.
+- **[Traffic Jam](#traffic-jam)** — slide cars and trucks aside to drive the red car out.
+- **[Code Breaker](#code-breaker)** — deduce a secret color code from black/white peg feedback.
+- **[Box Pusher](#box-pusher)** — push boxes onto their targets, one careful step at a time.
 
 ![Choose a game](docs/hub.png)
 
@@ -46,7 +46,7 @@ A new game is a `GameScreen` subclass that says what a level *is* (its own
 `_setup_level_content`/`_check_solved`/`_goal_text`/...) and how to draw and
 drag-and-drop it; the rest -- buttons, HUD, win overlay, progress -- comes
 free. `src/board.py` (Water Jug), `src/hanoi_board.py` (Hanoi), and
-`src/rush_hour_board.py` (Rush Hour) are the examples to follow for a new
+`src/traffic_jam_board.py` (Traffic Jam) are the examples to follow for a new
 one.
 
 ## Controls (every game)
@@ -111,7 +111,7 @@ Each level adds a disk, capped at 8 -- the optimal solution length doubles
 with every extra disk, so growth stops well before it turns into tedium
 rather than a puzzle.
 
-## Rush Hour
+## Traffic Jam
 
 A 6x6 grid, one red car that must drive through the exit on the right, and
 a handful of other cars and trucks in the way. Drag a vehicle along its own
@@ -122,26 +122,26 @@ Reaching the wall flush isn't a win on its own -- the red car needs to
 actually drive at least half its own length past it, out through the exit,
 matching every other vehicle staying strictly on the grid.
 
-![Rush Hour](docs/rush_hour_static.png)
-![Blocked by another vehicle mid-drag](docs/rush_hour_drag.png)
-![One of the harder curated boards](docs/rush_hour_hard_level.png)
+![Traffic Jam](docs/traffic_jam_static.png)
+![Blocked by another vehicle mid-drag](docs/traffic_jam_drag.png)
+![One of the harder curated boards](docs/traffic_jam_hard_level.png)
 
 The first 10 levels are hand-picked from a one-time offline search
-(`scripts/find_rush_hour_boards.py`), spanning a verified, exactly-known
+(`scripts/find_traffic_jam_boards.py`), spanning a verified, exactly-known
 1-to-11-move difficulty curve. Past those, boards are generated on the
 fly by placing vehicles around the *solved* arrangement and searching
 outward for a real starting position some number of moves away
-(`src/rush_hour_solver.py`) -- solvable *by construction*, since every
+(`src/traffic_jam_solver.py`) -- solvable *by construction*, since every
 move a vehicle can make is exactly as legal in reverse.
 
 Why curate the first 10 instead of generating everything on the fly, the
-way Water Jug and Hanoi both do? Because it turns out genuinely hard Rush
-Hour boards are rare in a way neither of those games' difficulty runs into:
+way Water Jug and Hanoi both do? Because it turns out genuinely hard Traffic
+Jam boards are rare in a way neither of those games' difficulty runs into:
 the win condition only cares where the *target* car ends up, so a huge
 number of different arrangements of the *other* vehicles all count as
 "solved" too -- across a sweep of thousands of random placements, true
 minimum-moves-to-win (the real distance to the *nearest* such arrangement,
-not merely to one specific one -- see `rush_hour_solver.min_moves_to_solved`'s
+not merely to one specific one -- see `traffic_jam_solver.min_moves_to_solved`'s
 own docstring for why that distinction matters) essentially never exceeded
 4-5 moves. Reaching the harder curated boards took a search with no
 real-time budget; on-the-fly generation past level 10 keeps searching for
@@ -149,31 +149,31 @@ the best depth it can find in a fraction of a second (usually 1-4) and
 keeps growing vehicle count for variety, but doesn't promise to keep
 escalating the way the curated levels do.
 
-## Mastermind
+## Code Breaker
 
 A secret code of hidden colors (repeats allowed), regenerated fresh but
 deterministically every level. Drag a color from the palette onto a slot in
 the active guess row -- the moment every slot is filled it's scored and
 locked in immediately, exactly like every other bundled game's "the drag
 itself is the confirm" convention. Feedback pegs next to a scored row work
-like a physical Mastermind board: a black peg for each right color in the
+like the classic code-breaking board game: a black peg for each right color in the
 right spot, a white peg for each right color in the wrong spot -- drawn
 black-pegs-first specifically so their order never reveals *which* guess
 position each one refers to.
 
-![Mastermind](docs/mastermind_static.png)
-![A few wrong guesses, with feedback pegs, mid-drag](docs/mastermind_drag.png)
+![Code Breaker](docs/code_breaker_static.png)
+![A few wrong guesses, with feedback pegs, mid-drag](docs/code_breaker_drag.png)
 
-Unlike Water Jug and Rush Hour, there's no dedicated solver/generator here:
-those two need a BFS to *guarantee* solvability (and, for Rush Hour, to
-measure a true minimum-moves difficulty). Mastermind needs neither -- any
+Unlike Water Jug and Traffic Jam, there's no dedicated solver/generator here:
+those two need a BFS to *guarantee* solvability (and, for Traffic Jam, to
+measure a true minimum-moves difficulty). Code Breaker needs neither -- any
 random secret is solvable by exhaustive deduction, and its difficulty is
 just how big the code space is (`colors ** length`), not a shortest-path
 property. So the code's length (4 up to 6 pegs) and color count (6 up to 8)
 both simply grow with the level index, capped well short of the classic
 4-peg/6-color game turning into an unreasonably long deduction slog.
 
-## Sokoban
+## Box Pusher
 
 An open room, a handful of boxes, and one target cell per box. Unlike every
 other bundled game, this one isn't drag-based: **WASD** moves the player one
@@ -183,23 +183,23 @@ it is clear, and does nothing (with a shake) if it isn't -- there's no
 pulling, so a box shoved into a corner facing the wrong way is stuck there
 for good, same as the real game. Clicking a floor cell right next to the
 player is a one-step shortcut for the same move. Only *pushes* count as a
-move -- walking to get into position is free, matching how Sokoban
+move -- walking to get into position is free, matching how Box Pusher
 difficulty is normally measured.
 
-![Sokoban](docs/sokoban_static.png)
-![One push in](docs/sokoban_push.png)
+![Box Pusher](docs/box_pusher_static.png)
+![One push in](docs/box_pusher_push.png)
 
-Unlike Rush Hour, Sokoban's win condition has no ambiguity to correct for:
+Unlike Traffic Jam, Box Pusher's win condition has no ambiguity to correct for:
 the box set either exactly equals the target set or it doesn't, so a single
 forward search's own distance to that one exact arrangement already is the
 true minimum-pushes difficulty, not merely a search target (see
-`sokoban_solver.py`'s own docstring). Levels are still built the same way
-as Rush Hour's, though: place every box exactly on its target (the solved
+`box_pusher_solver.py`'s own docstring). Levels are still built the same way
+as Traffic Jam's, though: place every box exactly on its target (the solved
 arrangement) and search *backward* with legal pulls -- the reverse of a
 push -- for a real starting position some number of pushes away, which
 guarantees a generated board is solvable *by construction*. Room size and
 box count both grow with the level index (capped at a 7x6 room and 5
-boxes) -- measured empirically (`scripts/tune_sokoban_difficulty.py`) to be
+boxes) -- measured empirically (`scripts/tune_box_pusher_difficulty.py`) to be
 about as large as a forward push-search can still explore in well under a
 second, since -- counterintuitively -- a *bigger* room with a *moderate*
 box count can have a far larger search space than a small room packed

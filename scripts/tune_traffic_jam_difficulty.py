@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Reports the actual difficulty curve rush_hour_generator.generate_level()
+"""Reports the actual difficulty curve traffic_jam_generator.generate_level()
 produces: for a spread of level indices (every CURATED_LEVELS index, plus
 a spread of procedurally-generated ones past that), the real minimum move
 count -- via min_moves_to_solved(), the *correct* measure (see its own
 docstring for why a naive single-source distance is not the same thing
 and can badly overstate difficulty) -- and how long generation took.
 
-Rerun this after changing any of rush_hour_generator.py's tuning constants
+Rerun this after changing any of traffic_jam_generator.py's tuning constants
 (_BASE_DESIRED_DEPTH, _MAX_DESIRED_DEPTH, _ATTEMPTS, _SECONDS_PER_ATTEMPT,
 _MAX_EXTRA_VEHICLES) to see the real effect on *procedurally generated*
 levels before trusting it. CURATED_LEVELS' own depths are independently
-re-verified by scripts/verify_rush_hour_levels.py instead.
+re-verified by scripts/verify_traffic_jam_levels.py instead.
 
-Usage: uv run python scripts/tune_rush_hour_difficulty.py
+Usage: uv run python scripts/tune_traffic_jam_difficulty.py
 """
 
 from __future__ import annotations
@@ -23,8 +23,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from rush_hour_generator import CURATED_LEVELS, GRID_SIZE, TARGET_EXIT_BONUS, generate_level  # noqa: E402
-from rush_hour_solver import min_moves_to_solved, reachable_states  # noqa: E402
+from traffic_jam_generator import CURATED_LEVELS, GRID_SIZE, TARGET_EXIT_BONUS, generate_level  # noqa: E402
+from traffic_jam_solver import min_moves_to_solved, reachable_states  # noqa: E402
 
 PROCEDURAL_SAMPLE_INDICES = [0, 1, 2, 5, 10, 20, 30, 50]
 SAMPLE_INDICES = list(range(len(CURATED_LEVELS))) + [len(CURATED_LEVELS) + i for i in PROCEDURAL_SAMPLE_INDICES]

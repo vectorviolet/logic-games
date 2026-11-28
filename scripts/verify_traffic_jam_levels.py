@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Verifies every level in rush_hour_generator.CURATED_LEVELS: solvable,
+"""Verifies every level in traffic_jam_generator.CURATED_LEVELS: solvable,
 not already solved at the start, no overlapping vehicles, and -- unlike
 Water Jug's scripts/solve_levels.py, which only needs a single BFS since
 Water Jug's win condition has no equivalent ambiguity -- the *exact*
 minimum move count via the same corrected (not merely distance-to-one-
-arrangement) measure rush_hour_generator.py itself uses. Run this after
-editing CURATED_LEVELS, or after re-running scripts/find_rush_hour_boards.py,
+arrangement) measure traffic_jam_generator.py itself uses. Run this after
+editing CURATED_LEVELS, or after re-running scripts/find_traffic_jam_boards.py,
 before trusting a level's claimed difficulty.
 
-Usage: uv run python scripts/verify_rush_hour_levels.py
+Usage: uv run python scripts/verify_traffic_jam_levels.py
 """
 
 from __future__ import annotations
@@ -18,8 +18,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from rush_hour_generator import CURATED_LEVELS, GRID_SIZE, TARGET_EXIT_BONUS  # noqa: E402
-from rush_hour_solver import is_solved, min_moves_to_solved, occupied_cells, reachable_states  # noqa: E402
+from traffic_jam_generator import CURATED_LEVELS, GRID_SIZE, TARGET_EXIT_BONUS  # noqa: E402
+from traffic_jam_solver import is_solved, min_moves_to_solved, occupied_cells, reachable_states  # noqa: E402
 
 _VERIFY_SECONDS = 2.0
 

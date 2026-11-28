@@ -1,17 +1,17 @@
-"""Sokoban's own box-pushing rules and the BFS techniques built on top of
+"""Box Pusher's own box-pushing rules and the BFS techniques built on top of
 them: reachable_states() (forward, push-based -- the true minimum-pushes
 difficulty measure, used to verify a level and to score a generated one)
-and pull_moves() (the reverse of a push, used only by sokoban_generator.py
+and pull_moves() (the reverse of a push, used only by box_pusher_generator.py
 to build a guaranteed-solvable starting position by working backward from
 the goal).
 
-Both use the standard "macro-move" trick real Sokoban solvers rely on to
+Both use the standard "macro-move" trick real Box Pusher solvers rely on to
 keep the state space small: walking between actions is free (a flood fill,
 not a search dimension), so only push (or, for generation, pull) actions
 count as state transitions, and two player positions in the same walkable
-region are the same macro-state. Unlike Rush Hour, Sokoban's win condition
+region are the same macro-state. Unlike Traffic Jam, Box Pusher's win condition
 (the box set exactly equals the target set) has no equivalent ambiguity --
-so, unlike rush_hour_solver.min_moves_to_solved, a single forward BFS's own
+so, unlike traffic_jam_solver.min_moves_to_solved, a single forward BFS's own
 distance to the first boxes == targets state it finds already is the true
 minimum push count, no correction pass needed.
 """
@@ -88,7 +88,7 @@ def pull_moves(walls: frozenset[Cell], boxes: frozenset[Cell], width: int, heigh
     reachable cell P with a box immediately behind it (at P - dir) and a
     free cell immediately ahead (at P + dir), pulling moves that box to P
     and the player to P + dir. Reversing a sequence of pulls back to a
-    push sequence is exactly how sokoban_generator.py builds a starting
+    push sequence is exactly how box_pusher_generator.py builds a starting
     position that's solvable *by construction* -- see its own docstring."""
     region = reachable_region(walls, boxes, width, height, player)
     moves = []
@@ -110,7 +110,7 @@ def reachable_states(walls: frozenset[Cell], width: int, height: int,
                       max_states: int | None = None, max_seconds: float | None = None) -> dict[State, int]:
     """Forward BFS over push-moves from the real starting position,
     canonical-player-deduped. Distance is in *pushes* -- walking between
-    pushes is free, matching how Sokoban difficulty is normally measured
+    pushes is free, matching how Box Pusher difficulty is normally measured
     (see the module docstring)."""
     deadline = time.perf_counter() + max_seconds if max_seconds is not None else None
     start_region = reachable_region(walls, start_boxes, width, height, start_player)

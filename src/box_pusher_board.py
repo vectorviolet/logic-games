@@ -1,5 +1,5 @@
-"""Sokoban: push boxes onto target cells in an open room (see
-sokoban_generator.py's own docstring for why there are no interior walls),
+"""Box Pusher: push boxes onto target cells in an open room (see
+box_pusher_generator.py's own docstring for why there are no interior walls),
 one step at a time. Unlike every other bundled game, movement here is
 step-based, not drag-based -- WASD (not the arrow keys, which every other
 game already uses to switch levels, still does here too) moves the player
@@ -11,7 +11,7 @@ walk, since a path that crosses a box could ambiguously also want to push
 it, and resolving that ambiguity isn't worth it for what's meant to be a
 quick one-step shortcut, not the primary way to play.
 
-Only pushes count as a "move" here (see sokoban_generator.py's own
+Only pushes count as a "move" here (see box_pusher_generator.py's own
 docstring on why difficulty is measured in pushes, not steps) -- walking
 into an empty cell is free, exactly like walking between pushes is free in
 the underlying solver's own macro-move BFS.
@@ -29,11 +29,11 @@ import i18n
 import settings
 from game_screen import GameScreen
 from progress import Progress
-from sokoban_generator import generate_level
-from sokoban_solver import Cell, is_solved
+from box_pusher_generator import generate_level
+from box_pusher_solver import Cell, is_solved
 from tutorial import TutorialStep
 
-MODE_KEY = "sokoban"
+MODE_KEY = "box_pusher"
 _MECHANIC_KEY = "classic"
 
 _CELL = 64
@@ -55,7 +55,7 @@ _BOX_ON_TARGET_COLOR = (110, 224, 158)
 _PLAYER_COLOR = (94, 170, 224)
 
 
-class SokobanBoard(GameScreen):
+class BoxPusherBoard(GameScreen):
     MODE_KEY = MODE_KEY
 
     def __init__(self, on_menu: Callable[[], None] | None = None, progress: Progress | None = None) -> None:
@@ -85,19 +85,19 @@ class SokobanBoard(GameScreen):
         self._shake_t = 0.0
 
     def _level_name(self) -> str:
-        return i18n.t("sokoban_box_count_name", count=len(self.targets))
+        return i18n.t("box_pusher_box_count_name", count=len(self.targets))
 
     def _goal_text(self) -> str:
-        return i18n.t("goal_sokoban")
+        return i18n.t("goal_box_pusher")
 
     def _hint_text(self) -> str:
-        return i18n.t("hint_sokoban")
+        return i18n.t("hint_box_pusher")
 
     def _tutorial_steps(self) -> list[TutorialStep]:
         target_point = self._cell_center(next(iter(self.targets)))
         return [
-            TutorialStep(self._cell_center(self.player), "sokoban_tutorial_move"),
-            TutorialStep(target_point, "sokoban_tutorial_goal"),
+            TutorialStep(self._cell_center(self.player), "box_pusher_tutorial_move"),
+            TutorialStep(target_point, "box_pusher_tutorial_goal"),
         ]
 
     def _check_solved(self) -> None:

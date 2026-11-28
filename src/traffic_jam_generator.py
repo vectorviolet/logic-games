@@ -1,9 +1,9 @@
-"""Rush Hour boards: a 6x6 grid, a fixed horizontal target vehicle that
+"""Traffic Jam boards: a 6x6 grid, a fixed horizontal target vehicle that
 must drive at least halfway through the exit on the right, and a growing
 handful of other cars/trucks placed around it.
 
 CURATED_LEVELS are hand-picked from a one-time offline search
-(scripts/find_rush_hour_boards.py) spanning depths 1 through 11 real
+(scripts/find_traffic_jam_boards.py) spanning depths 1 through 11 real
 moves. On-the-fly generation (generate_level(), past CURATED_LEVELS) can't
 reliably do the same, for a structural reason worth spelling out since it
 took real trial and error to pin down: is_solved() only checks the
@@ -17,7 +17,7 @@ difficulty measure -- see min_moves_to_solved()'s own docstring for what
 specific-solved-state), true minimum-moves-to-win essentially never
 exceeded 4-5. Reaching depths like 9 or 11 (the hardest CURATED_LEVELS)
 took searching 2750 placements once, offline, with no time limit --
-exactly the kind of one-off investment scripts/find_rush_hour_boards.py
+exactly the kind of one-off investment scripts/find_traffic_jam_boards.py
 exists to make, and exactly what generate_level() itself can't afford to
 redo on every level load. Past CURATED_LEVELS, generation still searches
 for the best depth it can find in real time (typically 1-5), and vehicle
@@ -27,7 +27,7 @@ escalating" one.
 Generation is deterministic in the level index (random.Random(index)), so
 revisiting a level always regenerates the exact same board, mirroring
 level_generator.py for Water Jug. Unlike Hanoi's exact 2^n-1, there's no
-"optimal moves" claim in Rush Hour's own goal text -- true difficulty for
+"optimal moves" claim in Traffic Jam's own goal text -- true difficulty for
 a generated (non-curated) board is a *search target*, not a guarantee
 about the specific board handed back -- but the per-level best-move
 tracking in progress.py doesn't need to know a true optimum to work, and
@@ -39,13 +39,13 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass
 
-from rush_hour_solver import Position, State, Vehicle, min_moves_to_solved, occupied_cells, reachable_states
+from traffic_jam_solver import Position, State, Vehicle, min_moves_to_solved, occupied_cells, reachable_states
 
 GRID_SIZE = 6
 TARGET_ROW = 2
 TARGET_LENGTH = 2
 #: cells the target must drive past the wall to actually win -- see
-#: rush_hour_solver.is_solved(); reaching the wall flush isn't enough
+#: traffic_jam_solver.is_solved(); reaching the wall flush isn't enough
 TARGET_EXIT_BONUS = (TARGET_LENGTH + 1) // 2  # ceil(length / 2)
 #: target's column at the true win state (flush, then TARGET_EXIT_BONUS more)
 _SOLVED_COL = GRID_SIZE - TARGET_LENGTH + TARGET_EXIT_BONUS
@@ -90,46 +90,46 @@ _CORRECTION_SECONDS = _SECONDS_PER_ATTEMPT / 2
 
 
 @dataclass(frozen=True)
-class RushHourLevel:
+class TrafficJamLevel:
     vehicles: tuple[Vehicle, ...]
     start: State
 
 
-# Hand-picked from scripts/find_rush_hour_boards.py -- see the module
+# Hand-picked from scripts/find_traffic_jam_boards.py -- see the module
 # docstring. Each level's true minimum move count was verified by that
 # same script's use of min_moves_to_solved(), the correct (not merely
 # distance-to-one-arrangement) difficulty measure.
-CURATED_LEVELS: tuple[RushHourLevel, ...] = (
+CURATED_LEVELS: tuple[TrafficJamLevel, ...] = (
     # true minimum: 1 move, 4 vehicles
-    RushHourLevel((Vehicle("H", 2), Vehicle("H", 3), Vehicle("H", 2), Vehicle("H", 2)),
+    TrafficJamLevel((Vehicle("H", 2), Vehicle("H", 3), Vehicle("H", 2), Vehicle("H", 2)),
                   ((2, 0), (5, 0), (4, 2), (5, 3))),
     # true minimum: 2 moves, 4 vehicles
-    RushHourLevel((Vehicle("H", 2), Vehicle("V", 3), Vehicle("V", 2), Vehicle("H", 3)),
+    TrafficJamLevel((Vehicle("H", 2), Vehicle("V", 3), Vehicle("V", 2), Vehicle("H", 3)),
                   ((2, 0), (2, 2), (3, 1), (1, 2))),
     # true minimum: 3 moves, 4 vehicles
-    RushHourLevel((Vehicle("H", 2), Vehicle("V", 2), Vehicle("V", 2), Vehicle("V", 2)),
+    TrafficJamLevel((Vehicle("H", 2), Vehicle("V", 2), Vehicle("V", 2), Vehicle("V", 2)),
                   ((2, 0), (2, 3), (1, 2), (0, 3))),
     # true minimum: 4 moves, 4 vehicles
-    RushHourLevel((Vehicle("H", 2), Vehicle("H", 2), Vehicle("V", 3), Vehicle("H", 3)),
+    TrafficJamLevel((Vehicle("H", 2), Vehicle("H", 2), Vehicle("V", 3), Vehicle("H", 3)),
                   ((2, 0), (4, 3), (0, 4), (3, 2))),
     # true minimum: 5 moves, 4 vehicles
-    RushHourLevel((Vehicle("H", 2), Vehicle("H", 3), Vehicle("V", 3), Vehicle("V", 3)),
+    TrafficJamLevel((Vehicle("H", 2), Vehicle("H", 3), Vehicle("V", 3), Vehicle("V", 3)),
                   ((2, 0), (5, 2), (3, 1), (0, 4))),
     # true minimum: 6 moves, 4 vehicles
-    RushHourLevel((Vehicle("H", 2), Vehicle("V", 3), Vehicle("V", 3), Vehicle("H", 2)),
+    TrafficJamLevel((Vehicle("H", 2), Vehicle("V", 3), Vehicle("V", 3), Vehicle("H", 2)),
                   ((2, 2), (0, 4), (3, 3), (4, 4))),
     # true minimum: 7 moves, 5 vehicles
-    RushHourLevel((Vehicle("H", 2), Vehicle("V", 3), Vehicle("V", 3), Vehicle("H", 2), Vehicle("H", 2)),
+    TrafficJamLevel((Vehicle("H", 2), Vehicle("V", 3), Vehicle("V", 3), Vehicle("H", 2), Vehicle("H", 2)),
                   ((2, 1), (3, 2), (0, 4), (5, 3), (4, 3))),
     # true minimum: 8 moves, 5 vehicles
-    RushHourLevel((Vehicle("H", 2), Vehicle("V", 2), Vehicle("H", 3), Vehicle("V", 3), Vehicle("H", 3)),
+    TrafficJamLevel((Vehicle("H", 2), Vehicle("V", 2), Vehicle("H", 3), Vehicle("V", 3), Vehicle("H", 3)),
                   ((2, 0), (4, 0), (5, 1), (1, 3), (3, 0))),
     # true minimum: 9 moves, 8 vehicles
-    RushHourLevel((Vehicle("H", 2), Vehicle("V", 2), Vehicle("V", 2), Vehicle("H", 2), Vehicle("V", 3),
+    TrafficJamLevel((Vehicle("H", 2), Vehicle("V", 2), Vehicle("V", 2), Vehicle("H", 2), Vehicle("V", 3),
                    Vehicle("V", 2), Vehicle("H", 2), Vehicle("V", 3)),
                   ((2, 1), (2, 3), (4, 3), (5, 4), (3, 2), (0, 2), (1, 3), (2, 4))),
     # true minimum: 11 moves, 8 vehicles
-    RushHourLevel((Vehicle("H", 2), Vehicle("V", 3), Vehicle("V", 2), Vehicle("H", 3), Vehicle("V", 2),
+    TrafficJamLevel((Vehicle("H", 2), Vehicle("V", 3), Vehicle("V", 2), Vehicle("H", 3), Vehicle("V", 2),
                    Vehicle("V", 3), Vehicle("H", 2), Vehicle("H", 2)),
                   ((2, 1), (1, 4), (4, 1), (3, 1), (1, 0), (3, 0), (5, 2), (5, 4))),
 )
@@ -175,7 +175,7 @@ def _place_vehicles_solved(rng: random.Random, extra_count: int) -> tuple[tuple[
     return tuple(vehicles), tuple(positions)
 
 
-def _generate_procedural(index: int) -> RushHourLevel:
+def _generate_procedural(index: int) -> TrafficJamLevel:
     rng = random.Random(index)
     generated_index = max(0, index - len(CURATED_LEVELS))
     extra_count = _extra_vehicle_count(generated_index)
@@ -212,13 +212,13 @@ def _generate_procedural(index: int) -> RushHourLevel:
         # exceedingly unlikely -- every attempt's target came out boxed in
         # place immediately. Fall back to the target alone, always free to
         # slide the full width of the board.
-        return RushHourLevel((Vehicle("H", TARGET_LENGTH),), ((TARGET_ROW, 0),))
+        return TrafficJamLevel((Vehicle("H", TARGET_LENGTH),), ((TARGET_ROW, 0),))
 
     vehicles, start, _depth = best
-    return RushHourLevel(vehicles, start)
+    return TrafficJamLevel(vehicles, start)
 
 
-def generate_level(index: int) -> RushHourLevel:
+def generate_level(index: int) -> TrafficJamLevel:
     if index < len(CURATED_LEVELS):
         return CURATED_LEVELS[index]
     return _generate_procedural(index)

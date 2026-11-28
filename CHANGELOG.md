@@ -5,6 +5,15 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project aims to
 follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Renamed the three puzzles whose names are trademarks: Rush Hour is now Traffic Jam, Mastermind is
+  now Code Breaker and Sokoban is now Box Pusher (Turkish: Trafik Sıkışıklığı, Şifre Kırıcı, Kutu
+  İtici). Mechanics and levels are unchanged. Saves from 0.1.0 carry over: best moves, unlocked
+  levels and seen tutorials migrate to the new names on first load.
+
 ## [0.1.0] – 2026-10-24
 
 Initial release. A bundle of five logic puzzles behind one hub: Water Jug Puzzle, Tower of Hanoi,

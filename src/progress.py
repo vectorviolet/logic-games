@@ -20,11 +20,56 @@ _DEFAULT_DIRECTORY = "saves"
 #: `_combo_key()` result (always "mode:mechanic", always containing a
 #: colon), so it can never collide with one
 _TUTORIALS_KEY = "_tutorials_seen"
+#: game ids renamed in 0.2.0 (the original names are trademarks); saves written
+#: by 0.1.0 still use the old ids and are migrated to the new ones on load
+_RENAMED_GAME_IDS = {
+    "rush_hour": "traffic_jam",
+    "mastermind": "code_breaker",
+    "sokoban": "box_pusher",
+}
+
+
+def _merge_entries(old: dict, new: dict) -> dict:
+    """Combine two progress entries for the same level list, keeping the
+    better of each value: more levels unlocked, fewer moves per level."""
+    merged = {**old, **new}
+    merged["unlocked"] = max(int(old.get("unlocked", 1)), int(new.get("unlocked", 1)))
+    best_moves = dict(old.get("best_moves", {}))
+    for level, moves in new.get("best_moves", {}).items():
+        best_moves[level] = min(moves, best_moves.get(level, moves))
+    merged["best_moves"] = best_moves
+    return merged
+
+
+def migrate_renamed_games(data: dict) -> dict:
+    """Return `data` with every old game id (see _RENAMED_GAME_IDS) mapped
+    to its new id: "rush_hour:classic" -> "traffic_jam:classic" and the
+    tutorials-seen entries. When both an old and a new entry exist, the
+    better progress of the two is kept."""
+    migrated = {}
+    for key, value in data.items():
+        if key == _TUTORIALS_KEY:
+            continue
+        game_id, separator, mechanic = key.partition(":")
+        new_key = _RENAMED_GAME_IDS.get(game_id, game_id) + separator + mechanic
+        if new_key in migrated:
+            value = _merge_entries(migrated[new_key], value)
+        migrated[new_key] = value
+    if _TUTORIALS_KEY in data:
+        seen = {}
+        for game_id, flag in data[_TUTORIALS_KEY].items():
+            new_id = _RENAMED_GAME_IDS.get(game_id, game_id)
+            seen[new_id] = bool(flag) or seen.get(new_id, False)
+        migrated[_TUTORIALS_KEY] = seen
+    return migrated
 
 
 class Progress:
     def __init__(self, store: SaveStore | None = None) -> None:
         self._store = store if store is not None else SaveStore("save", directory=_DEFAULT_DIRECTORY)
+
+    def _load(self) -> dict:
+        return migrate_renamed_games(self._store.load())
 
     @staticmethod
     def _combo_key(mode_key: str, mechanic_key: str) -> str:
@@ -33,11 +78,11 @@ class Progress:
     def unlocked_count(self, mode_key: str, mechanic_key: str, total_levels: int) -> int:
         """How many levels (from index 0) are currently playable. Always
         at least 1 -- the first level is never locked."""
-        entry = self._store.load().get(self._combo_key(mode_key, mechanic_key), {})
+        entry = self._load().get(self._combo_key(mode_key, mechanic_key), {})
         return max(1, min(int(entry.get("unlocked", 1)), total_levels))
 
     def best_moves(self, mode_key: str, mechanic_key: str, level_index: int) -> int | None:
-        entry = self._store.load().get(self._combo_key(mode_key, mechanic_key), {})
+        entry = self._load().get(self._combo_key(mode_key, mechanic_key), {})
         value = entry.get("best_moves", {}).get(str(level_index))
         return int(value) if value is not None else None
 
@@ -46,7 +91,7 @@ class Progress:
         """Unlock the next level (if any) and record `moves` as this
         level's best if it beats (or is) the first recorded attempt.
         Returns True if this call set a new best."""
-        data = self._store.load()
+        data = self._load()
         key = self._combo_key(mode_key, mechanic_key)
         entry = data.setdefault(key, {"unlocked": 1, "best_moves": {}})
         entry["unlocked"] = min(max(int(entry.get("unlocked", 1)), level_index + 2), total_levels)
@@ -65,9 +110,9 @@ class Progress:
         Water Jug's Pour Only and Faucet & Drain doesn't warrant a second
         onboarding pass once the player has already seen one for that
         game."""
-        return bool(self._store.load().get(_TUTORIALS_KEY, {}).get(mode_key, False))
+        return bool(self._load().get(_TUTORIALS_KEY, {}).get(mode_key, False))
 
     def mark_tutorial_seen(self, mode_key: str) -> None:
-        data = self._store.load()
+        data = self._load()
         data.setdefault(_TUTORIALS_KEY, {})[mode_key] = True
         self._store.save(data)
