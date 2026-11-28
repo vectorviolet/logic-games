@@ -17,7 +17,9 @@ def game():
 def click(screen, card_key, mouse_setter):
     card = next(c for c in screen._cards if c.key == card_key)
     mouse_setter(card.rect.center)
-    screen.handle_event(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1), card.rect.center)
+    screen.handle_event(
+        pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1), card.rect.center
+    )
 
 
 def test_starts_on_the_hub(game):
@@ -56,8 +58,12 @@ def test_choosing_a_target_advances_to_the_mechanic_menu(game):
     assert game.puzzle is None
 
 
-@pytest.mark.parametrize("target_key, puzzle_cls", [("classic", ClassicPuzzle), ("exact", ExactPuzzle)])
-@pytest.mark.parametrize("mechanic_key, expected_fill_drain", [("pour", False), ("fill_drain", True)])
+@pytest.mark.parametrize(
+    "target_key, puzzle_cls", [("classic", ClassicPuzzle), ("exact", ExactPuzzle)]
+)
+@pytest.mark.parametrize(
+    "mechanic_key, expected_fill_drain", [("pour", False), ("fill_drain", True)]
+)
 def test_every_combination_of_target_and_mechanic_builds_the_right_puzzle(
     game, target_key, puzzle_cls, mechanic_key, expected_fill_drain
 ):

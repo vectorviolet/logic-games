@@ -58,7 +58,11 @@ _PLAYER_COLOR = (94, 170, 224)
 class BoxPusherBoard(GameScreen):
     MODE_KEY = MODE_KEY
 
-    def __init__(self, on_menu: Callable[[], None] | None = None, progress: Progress | None = None) -> None:
+    def __init__(
+        self,
+        on_menu: Callable[[], None] | None = None,
+        progress: Progress | None = None,
+    ) -> None:
         self.width = 0
         self.height = 0
         self.walls: frozenset[Cell] = frozenset()
@@ -143,8 +147,11 @@ class BoxPusherBoard(GameScreen):
             self.boxes = frozenset((self.boxes - {dest}) | {beyond})
             self.player = dest
             self.moves += 1
-            self._particles.burst(pygame.Vector2(*origin_px), pygame.Vector2(*self._cell_center(beyond)),
-                                   settings.DROPLET)
+            self._particles.burst(
+                pygame.Vector2(*origin_px),
+                pygame.Vector2(*self._cell_center(beyond)),
+                settings.DROPLET,
+            )
             audio.play("click")
         else:
             self.player = dest
@@ -188,7 +195,9 @@ class BoxPusherBoard(GameScreen):
 
     def _spawn_win_fountain(self) -> None:
         for cell in self.targets:
-            self._particles.fountain(pygame.Vector2(*self._cell_center(cell)), settings.WATER_SOLVED)
+            self._particles.fountain(
+                pygame.Vector2(*self._cell_center(cell)), settings.WATER_SOLVED
+            )
 
     # -- drawing ------------------------------------------------------------
 
@@ -202,7 +211,9 @@ class BoxPusherBoard(GameScreen):
                 else:
                     pygame.draw.rect(surface, _FLOOR_COLOR, rect)
                     if cell in self.targets:
-                        pygame.draw.circle(surface, _TARGET_COLOR, rect.center, _CELL // 6, 3)
+                        pygame.draw.circle(
+                            surface, _TARGET_COLOR, rect.center, _CELL // 6, 3
+                        )
                 pygame.draw.rect(surface, settings.JUG_SLOT, rect, 1)
 
         for box in self.boxes:

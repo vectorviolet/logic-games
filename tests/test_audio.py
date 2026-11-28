@@ -28,7 +28,9 @@ def up(puzzle, pos):
 
 def test_every_named_sound_file_exists_and_loads():
     for name in audio._FILES:
-        audio.play(name)  # must not raise -- confirms the file is present and a valid sound file
+        audio.play(
+            name
+        )  # must not raise -- confirms the file is present and a valid sound file
 
 
 def test_unknown_sound_name_raises():
@@ -69,7 +71,9 @@ def test_releasing_over_open_space_plays_no_pour_or_error_sound(sounds):
     down(puzzle, puzzle.jugs[0].home_rect.center)
     puzzle.update(0.1, (settings.VIRTUAL_W - 5, 5))
     up(puzzle, (settings.VIRTUAL_W - 5, 5))
-    assert sounds == ["clink"]  # just the pickup, no pour/error for a plain cancelled drag
+    assert sounds == [
+        "clink"
+    ]  # just the pickup, no pour/error for a plain cancelled drag
 
 
 def test_filling_from_the_faucet_plays_pour(sounds):

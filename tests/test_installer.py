@@ -9,7 +9,13 @@ ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = (ROOT / "packaging" / "logic-games.iss").read_text(encoding="utf-8")
 RELEASE = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
 CI = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
-PUBLISH_JOBS = ("release", "publish-itch", "publish-web", "attach-web", "attach-installer")
+PUBLISH_JOBS = (
+    "release",
+    "publish-itch",
+    "publish-web",
+    "attach-web",
+    "attach-installer",
+)
 
 # Inno Setup's bundled message files, by the language code the game uses.
 INNO_LANGUAGES = {"en": "compiler:Default.isl", "tr": "compiler:Languages\\Turkish.isl"}
@@ -17,7 +23,9 @@ INNO_LANGUAGES = {"en": "compiler:Default.isl", "tr": "compiler:Languages\\Turki
 
 def _job(name: str) -> str:
     """The text of one top-level job of release.yml."""
-    match = re.search(rf"^  {re.escape(name)}:\r?\n(.*?)(?=^  [\w-]+:\r?\n|\Z)", RELEASE, re.M | re.S)
+    match = re.search(
+        rf"^  {re.escape(name)}:\r?\n(.*?)(?=^  [\w-]+:\r?\n|\Z)", RELEASE, re.M | re.S
+    )
     assert match, name
     return match[1]
 

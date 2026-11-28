@@ -26,8 +26,15 @@ def test_generated_boards_do_not_start_already_solved(sample_levels):
 
 def test_generated_boards_are_solvable(sample_levels):
     for index, level in sample_levels.items():
-        result = min_pushes_to_solve(level.walls, level.targets, level.width, level.height,
-                                      level.boxes, level.player, max_seconds=2.0)
+        result = min_pushes_to_solve(
+            level.walls,
+            level.targets,
+            level.width,
+            level.height,
+            level.boxes,
+            level.player,
+            max_seconds=2.0,
+        )
         assert result is not None and result > 0, index
 
 

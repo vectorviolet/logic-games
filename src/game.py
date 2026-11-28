@@ -67,11 +67,23 @@ class Game(Application):
         self.state = self.STATE_HUB
         self._notice_language = i18n.get_language()
         self._target_key: str | None = None
-        self.hub_screen = ChoiceScreen("app_title", "hub_subtitle", HUB_OPTIONS, self._choose_game)
-        self.target_screen = ChoiceScreen("water_jug_title", "choose_target_subtitle",
-                                           TARGET_OPTIONS, self._choose_target, on_back=self._back_to_hub)
-        self.mechanic_screen = ChoiceScreen("water_jug_title", "choose_mechanic_subtitle",
-                                             MECHANIC_OPTIONS, self._choose_mechanic, on_back=self._back_to_target)
+        self.hub_screen = ChoiceScreen(
+            "app_title", "hub_subtitle", HUB_OPTIONS, self._choose_game
+        )
+        self.target_screen = ChoiceScreen(
+            "water_jug_title",
+            "choose_target_subtitle",
+            TARGET_OPTIONS,
+            self._choose_target,
+            on_back=self._back_to_hub,
+        )
+        self.mechanic_screen = ChoiceScreen(
+            "water_jug_title",
+            "choose_mechanic_subtitle",
+            MECHANIC_OPTIONS,
+            self._choose_mechanic,
+            on_back=self._back_to_target,
+        )
         self.puzzle = None
 
     # -- game wizard --------------------------------------------------------
@@ -95,7 +107,9 @@ class Game(Application):
 
     def _choose_mechanic(self, key: str) -> None:
         puzzle_cls = TARGET_MODES[self._target_key]
-        self.puzzle = puzzle_cls(allow_fill_drain=(key == "fill_drain"), on_menu=self._return_to_hub)
+        self.puzzle = puzzle_cls(
+            allow_fill_drain=(key == "fill_drain"), on_menu=self._return_to_hub
+        )
         self.state = self.STATE_PLAY
 
     def _return_to_hub(self) -> None:

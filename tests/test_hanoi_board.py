@@ -187,6 +187,7 @@ def test_progress_is_tracked_separately_from_water_jug_modes(tmp_path):
 
 def test_draw_runs_without_error_headless():
     import settings
+
     board = HanoiBoard()
     surface = pygame.Surface((settings.VIRTUAL_W, settings.VIRTUAL_H))
     board.update(0.016, (0, 0))
@@ -195,6 +196,7 @@ def test_draw_runs_without_error_headless():
 
 def test_draw_runs_without_error_mid_drag():
     import settings
+
     board = HanoiBoard()
     down(board, board._disk_center(0, len(board.pegs[0]) - 1))
     surface = pygame.Surface((settings.VIRTUAL_W, settings.VIRTUAL_H))

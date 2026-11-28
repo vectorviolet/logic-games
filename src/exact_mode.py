@@ -22,7 +22,9 @@ class ExactPuzzle(PuzzleBoard):
         return generate_exact_level(index, len(self.LEVELS))
 
     def _check_solved(self) -> None:
-        self.solved = all(jug.amount == self.level.targets[jug.index] for jug in self.jugs)
+        self.solved = all(
+            jug.amount == self.level.targets[jug.index] for jug in self.jugs
+        )
 
     def _target_for(self, jug: Jug) -> int | None:
         return self.level.targets[jug.index]

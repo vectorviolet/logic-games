@@ -13,15 +13,21 @@ def test_every_language_defines_exactly_the_same_keys():
     key_sets = {lang: set(i18n._STRINGS[lang].keys()) for lang in i18n.LANGUAGES}
     english = key_sets["en"]
     for lang, keys in key_sets.items():
-        assert keys == english, f"{lang} is missing {english - keys} and has extra {keys - english}"
+        assert keys == english, (
+            f"{lang} is missing {english - keys} and has extra {keys - english}"
+        )
 
 
 def test_every_translation_of_a_key_uses_the_same_format_placeholders():
     for key in i18n._STRINGS["en"]:
-        placeholder_sets = {lang: _placeholders(i18n._STRINGS[lang][key]) for lang in i18n.LANGUAGES}
+        placeholder_sets = {
+            lang: _placeholders(i18n._STRINGS[lang][key]) for lang in i18n.LANGUAGES
+        }
         english = placeholder_sets["en"]
         for lang, placeholders in placeholder_sets.items():
-            assert placeholders == english, f"{lang}.{key} placeholders {placeholders} != en's {english}"
+            assert placeholders == english, (
+                f"{lang}.{key} placeholders {placeholders} != en's {english}"
+            )
 
 
 def test_get_language_defaults_to_english():

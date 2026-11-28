@@ -37,7 +37,9 @@ def _ease_out_back(t: float) -> float:
     return 1 + _BACK_C3 * (t - 1) ** 3 + _BACK_C1 * (t - 1) ** 2
 
 
-def _press_scale(started_ms: int | None, duration_ms: int = 140, dip: float = 0.88) -> float:
+def _press_scale(
+    started_ms: int | None, duration_ms: int = 140, dip: float = 0.88
+) -> float:
     """1.0 normally; dips to `dip` the instant a button is pressed and
     springs back to 1.0 over `duration_ms` -- there's no separate "release"
     trigger since these buttons act on mouse-down, not a held press."""
@@ -69,8 +71,12 @@ class GameScreen:
     #: (Water Jug generates past its curated list, Hanoi just adds a disk)
     _UNBOUNDED_LEVEL_COUNT = 1_000_000
 
-    def __init__(self, mechanic_key: str, on_menu: Callable[[], None] | None = None,
-                 progress: Progress | None = None) -> None:
+    def __init__(
+        self,
+        mechanic_key: str,
+        on_menu: Callable[[], None] | None = None,
+        progress: Progress | None = None,
+    ) -> None:
         self.mechanic_key = mechanic_key
         self.on_menu = on_menu
         self.progress = progress if progress is not None else Progress()
@@ -91,9 +97,13 @@ class GameScreen:
         self._win_started_ms: int | None = None
         self._press_key: str | None = None
         self._press_started_ms: int | None = None
-        self._particles: ParticleSystem = ParticleSystem()  # replaced fresh by _load_level()
+        self._particles: ParticleSystem = (
+            ParticleSystem()
+        )  # replaced fresh by _load_level()
         self._current_level = None  # set for real by _setup_level_content()
-        self._language_toggle = LanguageToggle(pygame.Rect(settings.VIRTUAL_W - 28 - 90, 66, 90, 36))
+        self._language_toggle = LanguageToggle(
+            pygame.Rect(settings.VIRTUAL_W - 28 - 90, 66, 90, 36)
+        )
         self._load_level(0)
         self._tutorial = self._build_tutorial_if_due()
 
@@ -172,7 +182,8 @@ class GameScreen:
 
     def _load_level(self, index: int) -> None:
         self._unlocked_count = self.progress.unlocked_count(
-            self.MODE_KEY, self.mechanic_key, self._UNBOUNDED_LEVEL_COUNT)
+            self.MODE_KEY, self.mechanic_key, self._UNBOUNDED_LEVEL_COUNT
+        )
         # clamped (not wrapped) against what's unlocked -- Prev stops at 0,
         # Next stops at the last unlocked level, so no input path (keyboard
         # included) can ever land on a locked one
@@ -180,23 +191,32 @@ class GameScreen:
         self.moves = 0
         self.solved = False
         self._is_new_best = False
-        self._best_moves_for_level = self.progress.best_moves(self.MODE_KEY, self.mechanic_key, self.level_index)
+        self._best_moves_for_level = self.progress.best_moves(
+            self.MODE_KEY, self.mechanic_key, self.level_index
+        )
         self._win_started_ms = None
         self._particles = ParticleSystem()
         self._setup_level_content()
 
     def _record_win(self) -> None:
         total = self._UNBOUNDED_LEVEL_COUNT
-        self._is_new_best = self.progress.record_solve(self.MODE_KEY, self.mechanic_key,
-                                                         self.level_index, self.moves, total)
-        self._unlocked_count = self.progress.unlocked_count(self.MODE_KEY, self.mechanic_key, total)
-        self._best_moves_for_level = self.progress.best_moves(self.MODE_KEY, self.mechanic_key, self.level_index)
+        self._is_new_best = self.progress.record_solve(
+            self.MODE_KEY, self.mechanic_key, self.level_index, self.moves, total
+        )
+        self._unlocked_count = self.progress.unlocked_count(
+            self.MODE_KEY, self.mechanic_key, total
+        )
+        self._best_moves_for_level = self.progress.best_moves(
+            self.MODE_KEY, self.mechanic_key, self.level_index
+        )
         self._win_started_ms = pygame.time.get_ticks()
         self._spawn_win_fountain()
 
     # -- input ------------------------------------------------------------------
 
-    def handle_event(self, event: pygame.event.Event, mouse_pos: tuple[float, float]) -> None:
+    def handle_event(
+        self, event: pygame.event.Event, mouse_pos: tuple[float, float]
+    ) -> None:
         if self._tutorial is not None and self._tutorial.active:
             self._tutorial.handle_event(event)
             if not self._tutorial.active:
@@ -256,8 +276,13 @@ class GameScreen:
 
     def draw(self, surface: pygame.Surface, mouse_pos: tuple[float, float]) -> None:
         surface.blit(build_gradient(), (0, 0))
-        pygame.draw.line(surface, settings.JUG_SLOT, (0, settings.BASELINE_Y + 2),
-                          (settings.VIRTUAL_W, settings.BASELINE_Y + 2), 2)
+        pygame.draw.line(
+            surface,
+            settings.JUG_SLOT,
+            (0, settings.BASELINE_Y + 2),
+            (settings.VIRTUAL_W, settings.BASELINE_Y + 2),
+            2,
+        )
         self._draw_hud(surface)
         self._draw_playfield(surface)
 
@@ -279,21 +304,31 @@ class GameScreen:
     def _draw_hud(self, surface: pygame.Surface) -> None:
         # "total" is always shown as infinite -- every bundled game's levels
         # are unbounded, so there's never a fixed count to report
-        title_text = i18n.t("level_title", index=self.level_index + 1, total="∞", name=self._level_name())
+        title_text = i18n.t(
+            "level_title",
+            index=self.level_index + 1,
+            total="∞",
+            name=self._level_name(),
+        )
         title = self.font_big.render(title_text, True, settings.TEXT)
         surface.blit(title, title.get_rect(midtop=(settings.VIRTUAL_W // 2, 28)))
 
         goal = self.font.render(self._goal_text(), True, settings.TEXT_MUTED)
         surface.blit(goal, goal.get_rect(midtop=(settings.VIRTUAL_W // 2, 78)))
 
-        moves = self.font.render(i18n.t("moves_label", count=self.moves), True, settings.TEXT)
+        moves = self.font.render(
+            i18n.t("moves_label", count=self.moves), True, settings.TEXT
+        )
         surface.blit(moves, moves.get_rect(topright=(settings.VIRTUAL_W - 28, 28)))
 
         hint_text = self._hint_text()
         if self._next_is_locked():
             hint_text += "  •  " + i18n.t("unlock_hint")
         hint = self.font_small.render(hint_text, True, settings.TEXT_MUTED)
-        surface.blit(hint, hint.get_rect(midbottom=(settings.VIRTUAL_W // 2, settings.VIRTUAL_H - 16)))
+        surface.blit(
+            hint,
+            hint.get_rect(midbottom=(settings.VIRTUAL_W // 2, settings.VIRTUAL_H - 16)),
+        )
 
     # -- buttons ------------------------------------------------------------
 
@@ -313,11 +348,23 @@ class GameScreen:
         y = settings.VIRTUAL_H - 78
         cx = settings.VIRTUAL_W // 2
         return [
-            _Button(pygame.Rect(cx - 195, y, w, h), "prev_button", lambda: self._load_level(self.level_index - 1),
-                    disabled=self._prev_is_disabled()),
-            _Button(pygame.Rect(cx - 65, y, w, h), "reset_button", lambda: self._load_level(self.level_index)),
-            _Button(pygame.Rect(cx + 65, y, w, h), "next_button", lambda: self._load_level(self.level_index + 1),
-                    disabled=self._next_is_locked()),
+            _Button(
+                pygame.Rect(cx - 195, y, w, h),
+                "prev_button",
+                lambda: self._load_level(self.level_index - 1),
+                disabled=self._prev_is_disabled(),
+            ),
+            _Button(
+                pygame.Rect(cx - 65, y, w, h),
+                "reset_button",
+                lambda: self._load_level(self.level_index),
+            ),
+            _Button(
+                pygame.Rect(cx + 65, y, w, h),
+                "next_button",
+                lambda: self._load_level(self.level_index + 1),
+                disabled=self._next_is_locked(),
+            ),
         ]
 
     def _overlay_buttons(self) -> list[_Button]:
@@ -325,42 +372,76 @@ class GameScreen:
         cx, cy = settings.VIRTUAL_W // 2, settings.VIRTUAL_H // 2
         y = cy + 70
         return [
-            _Button(pygame.Rect(cx - w - 12, y, w, h), "restart_button",
-                    lambda: self._load_level(self.level_index)),
-            _Button(pygame.Rect(cx + 12, y, w, h), "next_level_button",
-                    lambda: self._load_level(self.level_index + 1)),
+            _Button(
+                pygame.Rect(cx - w - 12, y, w, h),
+                "restart_button",
+                lambda: self._load_level(self.level_index),
+            ),
+            _Button(
+                pygame.Rect(cx + 12, y, w, h),
+                "next_level_button",
+                lambda: self._load_level(self.level_index + 1),
+            ),
         ]
 
     @staticmethod
     def _menu_button_rect() -> pygame.Rect:
         return pygame.Rect(28, 24, 112, 40)
 
-    def _draw_menu_button(self, surface: pygame.Surface, mouse_pos: tuple[float, float]) -> None:
-        self._draw_button(surface, _Button(self._menu_button_rect(), "menu_button", lambda: None), mouse_pos)
+    def _draw_menu_button(
+        self, surface: pygame.Surface, mouse_pos: tuple[float, float]
+    ) -> None:
+        self._draw_button(
+            surface,
+            _Button(self._menu_button_rect(), "menu_button", lambda: None),
+            mouse_pos,
+        )
 
-    def _draw_button(self, surface: pygame.Surface, button: _Button, mouse_pos: tuple[float, float]) -> None:
+    def _draw_button(
+        self, surface: pygame.Surface, button: _Button, mouse_pos: tuple[float, float]
+    ) -> None:
         if button.disabled:
             bg = settings.BUTTON_BG
             text_color = settings.TEXT_MUTED
         else:
-            bg = settings.BUTTON_BG_HOVER if button.rect.collidepoint(mouse_pos) else settings.BUTTON_BG
+            bg = (
+                settings.BUTTON_BG_HOVER
+                if button.rect.collidepoint(mouse_pos)
+                else settings.BUTTON_BG
+            )
             text_color = settings.TEXT
 
         # only the chrome (background/border) scales with the press-punch --
         # the label stays put at full size so the text never blurs/resamples
-        scale = 1.0 if button.label_key != self._press_key else _press_scale(self._press_started_ms)
+        scale = (
+            1.0
+            if button.label_key != self._press_key
+            else _press_scale(self._press_started_ms)
+        )
         chrome_rect = button.rect
         if scale != 1.0:
-            chrome_rect = pygame.Rect(0, 0, round(button.rect.width * scale), round(button.rect.height * scale))
+            chrome_rect = pygame.Rect(
+                0,
+                0,
+                round(button.rect.width * scale),
+                round(button.rect.height * scale),
+            )
             chrome_rect.center = button.rect.center
 
         pygame.draw.rect(surface, bg, chrome_rect, border_radius=10)
-        pygame.draw.rect(surface, settings.JUG_SLOT if button.disabled else settings.BUTTON_BORDER,
-                          chrome_rect, 2, border_radius=10)
+        pygame.draw.rect(
+            surface,
+            settings.JUG_SLOT if button.disabled else settings.BUTTON_BORDER,
+            chrome_rect,
+            2,
+            border_radius=10,
+        )
         label = self.font.render(i18n.t(button.label_key), True, text_color)
         surface.blit(label, label.get_rect(center=button.rect.center))
 
-    def _draw_win_overlay(self, surface: pygame.Surface, mouse_pos: tuple[float, float]) -> None:
+    def _draw_win_overlay(
+        self, surface: pygame.Surface, mouse_pos: tuple[float, float]
+    ) -> None:
         veil = pygame.Surface((settings.VIRTUAL_W, settings.VIRTUAL_H), pygame.SRCALPHA)
         veil.fill(settings.OVERLAY)
         surface.blit(veil, (0, 0))
@@ -369,13 +450,17 @@ class GameScreen:
         title = self.font_big.render(i18n.t("solved_title"), True, settings.TEXT_GOOD)
         title = self._pop_in(title)
         surface.blit(title, title.get_rect(center=(cx, cy - 40)))
-        sub = self.font.render(i18n.t_count("moves_count", self.moves), True, settings.TEXT)
+        sub = self.font.render(
+            i18n.t_count("moves_count", self.moves), True, settings.TEXT
+        )
         surface.blit(sub, sub.get_rect(center=(cx, cy)))
 
         if self._is_new_best:
             best_text, best_color = i18n.t("new_best_label"), settings.TEXT_GOOD
         else:
-            best_text = i18n.t_count("best_moves", self._best_moves_for_level or self.moves)
+            best_text = i18n.t_count(
+                "best_moves", self._best_moves_for_level or self.moves
+            )
             best_color = settings.TEXT_MUTED
         best = self.font_small.render(best_text, True, best_color)
         surface.blit(best, best.get_rect(center=(cx, cy + 30)))

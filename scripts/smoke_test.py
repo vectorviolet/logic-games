@@ -7,6 +7,7 @@ reach. Run locally with:
 
 Requires cwd = repo root (matches how __main__.py and CI both invoke it).
 """
+
 import sys
 
 sys.path.insert(0, "src")

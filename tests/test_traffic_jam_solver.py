@@ -1,4 +1,11 @@
-from traffic_jam_solver import Vehicle, is_solved, movable_range, moves_for_vehicle, occupied_cells, reachable_states
+from traffic_jam_solver import (
+    Vehicle,
+    is_solved,
+    movable_range,
+    moves_for_vehicle,
+    occupied_cells,
+    reachable_states,
+)
 
 GRID = 6
 

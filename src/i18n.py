@@ -38,13 +38,13 @@ _STRINGS: dict[str, dict[str, str]] = {
         "code_breaker_level_name": "{length}-Peg, {colors}-Color",
         "goal_code_breaker": "Goal: crack the secret {length}-peg, {colors}-color code",
         "hint_code_breaker": "Drag a color onto a slot to guess -- black peg = right color & spot, "
-                             "white peg = right color, wrong spot  •  R reset  •  Esc menu",
+        "white peg = right color, wrong spot  •  R reset  •  Esc menu",
         "hub_box_pusher_name": "Box Pusher",
         "hub_box_pusher_desc": "Push boxes onto their targets, one careful step at a time.",
         "box_pusher_box_count_name": "{count} Boxes",
         "goal_box_pusher": "Goal: push every box onto its target",
         "hint_box_pusher": "WASD to move, walk into a box to push it  •  click an adjacent cell to step  "
-                           "•  R reset  •  Esc menu",
+        "•  R reset  •  Esc menu",
         "choose_target_subtitle": "Choose a target mode",
         "choose_mechanic_subtitle": "Choose how you can move water",
         "target_classic_name": "Free Target",
@@ -68,7 +68,7 @@ _STRINGS: dict[str, dict[str, str]] = {
         "moves_label": "Moves: {count}",
         "hint_pour_only": "Drag a jug onto another to pour  •  R reset  •  Esc menu",
         "hint_fill_drain": "Drag a jug onto another to pour, the faucet to fill, or the drain to empty  "
-                            "•  R reset  •  Esc menu",
+        "•  R reset  •  Esc menu",
         "solved_title": "Solved!",
         "moves_count_one": "{count} move",
         "moves_count_other": "{count} moves",
@@ -84,14 +84,14 @@ _STRINGS: dict[str, dict[str, str]] = {
         "water_jug_tutorial_pour": "Drag a jug with water onto another jug to pour between them.",
         "water_jug_tutorial_goal": "Reach the goal shown here to solve the level.",
         "water_jug_tutorial_fill_drain": "You can also drag a jug onto the faucet to fill it, or the drain to "
-                                          "empty it.",
+        "empty it.",
         "hanoi_tutorial_drag": "Drag the top disk of a peg onto another peg.",
         "hanoi_tutorial_goal": "Move every disk here, one at a time -- never a bigger disk onto a smaller one.",
         "traffic_jam_tutorial_drag": "Drag the red car left or right along its row.",
         "traffic_jam_tutorial_exit": "Drive it all the way through the exit on the right to win.",
         "code_breaker_tutorial_drag": "Drag a color onto a slot to place your guess.",
         "code_breaker_tutorial_feedback": "Once a guess is complete: black peg = right color & spot, "
-                                          "white peg = right color, wrong spot.",
+        "white peg = right color, wrong spot.",
         "box_pusher_tutorial_move": "Use WASD to move -- walk into a box to push it.",
         "box_pusher_tutorial_goal": "Push every box onto a target cell like this one to win.",
     },
@@ -106,7 +106,7 @@ _STRINGS: dict[str, dict[str, str]] = {
         "hanoi_disk_count_name": "{count} Disk",
         "goal_hanoi": "Hedef: tüm diskleri son çubuğa taşıyın  •  en iyi: {optimal} hamle",
         "hint_hanoi": "Bir diski başka bir çubuğa sürükleyin -- büyük diski asla küçüğün üstüne koymayın  "
-                      "•  R sıfırla  •  Esc menü",
+        "•  R sıfırla  •  Esc menü",
         "hub_traffic_jam_name": "Trafik Sıkışıklığı",
         "hub_traffic_jam_desc": "Kırmızı arabayı çıkışa sürmek için diğer araçları yoldan çekin.",
         "traffic_jam_vehicle_count_name": "{count} Araç",
@@ -117,13 +117,13 @@ _STRINGS: dict[str, dict[str, str]] = {
         "code_breaker_level_name": "{length} Hane, {colors} Renk",
         "goal_code_breaker": "Hedef: gizli {length} haneli, {colors} renkli kodu bulun",
         "hint_code_breaker": "Bir rengi bir yuvaya sürükleyerek tahmin edin -- siyah boncuk = doğru renk ve konum, "
-                             "beyaz boncuk = doğru renk, yanlış konum  •  R sıfırla  •  Esc menü",
+        "beyaz boncuk = doğru renk, yanlış konum  •  R sıfırla  •  Esc menü",
         "hub_box_pusher_name": "Kutu İtici",
         "hub_box_pusher_desc": "Kutuları tek tek dikkatlice hedeflerine itin.",
         "box_pusher_box_count_name": "{count} Kutu",
         "goal_box_pusher": "Hedef: her kutuyu kendi hedefine itin",
         "hint_box_pusher": "Hareket için WASD, bir kutuya doğru yürüyerek onu itin  •  bitişik bir hücreye "
-                           "tıklayarak adım atın  •  R sıfırla  •  Esc menü",
+        "tıklayarak adım atın  •  R sıfırla  •  Esc menü",
         "choose_target_subtitle": "Bir hedef modu seçin",
         "choose_mechanic_subtitle": "Suyu nasıl taşıyacağınızı seçin",
         "target_classic_name": "Serbest Hedef",
@@ -147,7 +147,7 @@ _STRINGS: dict[str, dict[str, str]] = {
         "moves_label": "Hamle: {count}",
         "hint_pour_only": "Aktarmak için bir testiyi diğerine sürükleyin  •  R sıfırla  •  Esc menü",
         "hint_fill_drain": "Aktarmak için bir testiyi diğerine, doldurmak için musluğa, boşaltmak için gidere "
-                            "sürükleyin  •  R sıfırla  •  Esc menü",
+        "sürükleyin  •  R sıfırla  •  Esc menü",
         "solved_title": "Çözüldü!",
         "moves_count_one": "{count} hamle",
         "moves_count_other": "{count} hamle",
@@ -163,14 +163,14 @@ _STRINGS: dict[str, dict[str, str]] = {
         "water_jug_tutorial_pour": "Su dolu bir testiyi başka bir testinin üzerine sürükleyerek aktarın.",
         "water_jug_tutorial_goal": "Bölümü çözmek için burada gösterilen hedefe ulaşın.",
         "water_jug_tutorial_fill_drain": "Ayrıca bir testiyi doldurmak için musluğa, boşaltmak için gidere de "
-                                          "sürükleyebilirsiniz.",
+        "sürükleyebilirsiniz.",
         "hanoi_tutorial_drag": "Bir çubuğun en üstteki diskini başka bir çubuğun üzerine sürükleyin.",
         "hanoi_tutorial_goal": "Tüm diskleri buraya, tek tek taşıyın -- büyük diski asla küçüğün üstüne koymayın.",
         "traffic_jam_tutorial_drag": "Kırmızı arabayı satırı boyunca sola veya sağa sürükleyin.",
         "traffic_jam_tutorial_exit": "Kazanmak için onu sağdaki çıkıştan tamamen dışarı sürün.",
         "code_breaker_tutorial_drag": "Tahmininizi oluşturmak için bir rengi bir yuvaya sürükleyin.",
         "code_breaker_tutorial_feedback": "Bir tahmin tamamlandığında: siyah boncuk = doğru renk ve konum, "
-                                          "beyaz boncuk = doğru renk, yanlış konum.",
+        "beyaz boncuk = doğru renk, yanlış konum.",
         "box_pusher_tutorial_move": "Hareket için WASD kullanın -- bir kutuya doğru yürüyerek onu itin.",
         "box_pusher_tutorial_goal": "Kazanmak için her kutuyu bunun gibi bir hedef hücreye itin.",
     },

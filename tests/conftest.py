@@ -41,7 +41,9 @@ def _skip_tutorials_by_default(monkeypatch):
     whole suite -- tests/test_tutorial.py is the one place that restores
     the real GameScreen._build_tutorial_if_due (captured there before any
     test patches it) to test the feature itself."""
-    monkeypatch.setattr(game_screen.GameScreen, "_build_tutorial_if_due", lambda self: None)
+    monkeypatch.setattr(
+        game_screen.GameScreen, "_build_tutorial_if_due", lambda self: None
+    )
 
 
 @pytest.fixture(autouse=True)
@@ -84,7 +86,9 @@ def browser(monkeypatch):
     """The page (`platform.window`), with the process pretending to run in it."""
     notice = SimpleNamespace(textContent="")
     document = SimpleNamespace(getElementById=lambda name: notice)
-    window = SimpleNamespace(localStorage=FakeStorage(), document=document, notice=notice)
+    window = SimpleNamespace(
+        localStorage=FakeStorage(), document=document, notice=notice
+    )
     monkeypatch.setattr(platform, "window", window, raising=False)
     monkeypatch.setattr(sys, "platform", "emscripten")
     return window

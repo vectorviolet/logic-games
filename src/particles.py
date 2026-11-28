@@ -30,31 +30,57 @@ class ParticleSystem:
     def __len__(self) -> int:
         return len(self._particles)
 
-    def burst(self, origin: tuple[float, float], target: tuple[float, float],
-              color: tuple[int, int, int], count: int = 10, speed: float = 260.0) -> None:
+    def burst(
+        self,
+        origin: tuple[float, float],
+        target: tuple[float, float],
+        color: tuple[int, int, int],
+        count: int = 10,
+        speed: float = 260.0,
+    ) -> None:
         """Spray `count` droplets from `origin` roughly toward `target`."""
         direction = pygame.Vector2(target) - pygame.Vector2(origin)
-        direction = direction.normalize() if direction.length_squared() > 0 else pygame.Vector2(0, -1)
+        direction = (
+            direction.normalize()
+            if direction.length_squared() > 0
+            else pygame.Vector2(0, -1)
+        )
         for _ in range(count):
-            vel = direction.rotate(random.uniform(-35, 35)) * random.uniform(speed * 0.5, speed)
+            vel = direction.rotate(random.uniform(-35, 35)) * random.uniform(
+                speed * 0.5, speed
+            )
             life = random.uniform(0.35, 0.6)
             jitter = pygame.Vector2(random.uniform(-6, 6), random.uniform(-6, 6))
-            self._particles.append(_Particle(
-                pos=pygame.Vector2(origin) + jitter, vel=vel,
-                life=life, max_life=life, color=color, radius=random.uniform(2.5, 4.5),
-            ))
+            self._particles.append(
+                _Particle(
+                    pos=pygame.Vector2(origin) + jitter,
+                    vel=vel,
+                    life=life,
+                    max_life=life,
+                    color=color,
+                    radius=random.uniform(2.5, 4.5),
+                )
+            )
 
-    def fountain(self, origin: tuple[float, float], color: tuple[int, int, int], count: int = 14) -> None:
+    def fountain(
+        self, origin: tuple[float, float], color: tuple[int, int, int], count: int = 14
+    ) -> None:
         """An upward, all-directions pop -- used for the level-solved celebration."""
         for _ in range(count):
             angle = random.uniform(0, 360)
             speed = random.uniform(120, 300)
             vel = pygame.Vector2(0, -1).rotate(angle) * speed
             life = random.uniform(0.4, 0.8)
-            self._particles.append(_Particle(
-                pos=pygame.Vector2(origin), vel=vel,
-                life=life, max_life=life, color=color, radius=random.uniform(2.5, 5),
-            ))
+            self._particles.append(
+                _Particle(
+                    pos=pygame.Vector2(origin),
+                    vel=vel,
+                    life=life,
+                    max_life=life,
+                    color=color,
+                    radius=random.uniform(2.5, 5),
+                )
+            )
 
     def update(self, dt: float) -> None:
         for p in self._particles:

@@ -52,7 +52,11 @@ class Jug:
 
     @property
     def fill_ratio(self) -> float:
-        return 0.0 if self.capacity == 0 else max(0.0, min(1.0, self.display_amount / self.capacity))
+        return (
+            0.0
+            if self.capacity == 0
+            else max(0.0, min(1.0, self.display_amount / self.capacity))
+        )
 
     @property
     def top_pos(self) -> tuple[float, float]:
@@ -93,8 +97,13 @@ class Jug:
             diagonal = math.hypot(self.home_rect.width, self.home_rect.height)
             min_y = settings.DRAG_TOP_MARGIN + diagonal / 2
             target = pygame.Vector2(mouse_pos[0], max(lifted_y, min_y))
-            tilt_target = max(-settings.MAX_TILT_DEG, min(settings.MAX_TILT_DEG,
-                               (mouse_pos[0] - self.home_rect.centerx) * settings.TILT_PER_PIXEL))
+            tilt_target = max(
+                -settings.MAX_TILT_DEG,
+                min(
+                    settings.MAX_TILT_DEG,
+                    (mouse_pos[0] - self.home_rect.centerx) * settings.TILT_PER_PIXEL,
+                ),
+            )
         else:
             target = pygame.Vector2(self.home_rect.center)
             tilt_target = 0.0
@@ -104,8 +113,13 @@ class Jug:
 
     # -- drawing --------------------------------------------------------------
 
-    def draw(self, surface: pygame.Surface, font: pygame.font.Font, outline_color,
-              target_liters: int | None = None) -> None:
+    def draw(
+        self,
+        surface: pygame.Surface,
+        font: pygame.font.Font,
+        outline_color,
+        target_liters: int | None = None,
+    ) -> None:
         if self.dragging:
             self._draw_empty_slot(surface)
         body = self._render_body(outline_color, target_liters)
@@ -118,7 +132,9 @@ class Jug:
 
         # Drawn separately (never rotated) so the reading stays legible even
         # while the jug is tilted mid-pour.
-        label = font.render(f"{round(self.display_amount)} / {self.capacity} L", True, settings.TEXT)
+        label = font.render(
+            f"{round(self.display_amount)} / {self.capacity} L", True, settings.TEXT
+        )
         if self.dragging:
             label_rect = label.get_rect(midbottom=(round(self.pos.x), rect.top - 8))
         else:
@@ -131,14 +147,30 @@ class Jug:
         x = dashed.left
         while x < dashed.right:
             seg = min(step * 0.6, dashed.right - x)
-            pygame.draw.line(surface, settings.JUG_SLOT, (x, dashed.top), (x + seg, dashed.top), 2)
-            pygame.draw.line(surface, settings.JUG_SLOT, (x, dashed.bottom), (x + seg, dashed.bottom), 2)
+            pygame.draw.line(
+                surface, settings.JUG_SLOT, (x, dashed.top), (x + seg, dashed.top), 2
+            )
+            pygame.draw.line(
+                surface,
+                settings.JUG_SLOT,
+                (x, dashed.bottom),
+                (x + seg, dashed.bottom),
+                2,
+            )
             x += step
         y = dashed.top
         while y < dashed.bottom:
             seg = min(step * 0.6, dashed.bottom - y)
-            pygame.draw.line(surface, settings.JUG_SLOT, (dashed.left, y), (dashed.left, y + seg), 2)
-            pygame.draw.line(surface, settings.JUG_SLOT, (dashed.right, y), (dashed.right, y + seg), 2)
+            pygame.draw.line(
+                surface, settings.JUG_SLOT, (dashed.left, y), (dashed.left, y + seg), 2
+            )
+            pygame.draw.line(
+                surface,
+                settings.JUG_SLOT,
+                (dashed.right, y),
+                (dashed.right, y + seg),
+                2,
+            )
             y += step
 
     def _render_body(self, outline_color, target_liters: int | None) -> pygame.Surface:
@@ -152,10 +184,14 @@ class Jug:
         body = pygame.Rect(0, 0, round(w * (1 + squash)), round(h * (1 - squash)))
         body.midbottom = (pad + w / 2, pad + h)
 
-        water_color = settings.WATER_SOLVED if self.amount == target_liters else settings.WATER
+        water_color = (
+            settings.WATER_SOLVED if self.amount == target_liters else settings.WATER
+        )
         fill_h = round(body.height * self.fill_ratio)
         if fill_h > 0:
-            water_rect = pygame.Rect(body.left, body.bottom - fill_h, body.width, fill_h)
+            water_rect = pygame.Rect(
+                body.left, body.bottom - fill_h, body.width, fill_h
+            )
             radius = min(settings.JUG_RADIUS, water_rect.width // 2, water_rect.height)
             # Only round the top corners once the water reaches the very top --
             # otherwise its flat top edge is just the water surface partway up
@@ -164,17 +200,33 @@ class Jug:
             # rounded corner whenever the jug was full.
             at_brim = fill_h >= body.height - 1
             top_radius = radius if at_brim else 0
-            pygame.draw.rect(surf, water_color, water_rect,
-                              border_bottom_left_radius=radius, border_bottom_right_radius=radius,
-                              border_top_left_radius=top_radius, border_top_right_radius=top_radius)
+            pygame.draw.rect(
+                surf,
+                water_color,
+                water_rect,
+                border_bottom_left_radius=radius,
+                border_bottom_right_radius=radius,
+                border_top_left_radius=top_radius,
+                border_top_right_radius=top_radius,
+            )
             # The highlight line stands in for a visible water surface below
             # the rim -- at the brim there's no gap left to show one, and
             # the flat, unrounded line just looked like a stray bar sitting
             # on top of the jug's own rounded top edge.
             if fill_h > 4 and not at_brim:
-                pygame.draw.line(surf, settings.WATER_SURFACE,
-                                  (water_rect.left + 2, water_rect.top),
-                                  (water_rect.right - 2, water_rect.top), 3)
+                pygame.draw.line(
+                    surf,
+                    settings.WATER_SURFACE,
+                    (water_rect.left + 2, water_rect.top),
+                    (water_rect.right - 2, water_rect.top),
+                    3,
+                )
 
-        pygame.draw.rect(surf, outline_color, body, settings.OUTLINE_WIDTH, border_radius=settings.JUG_RADIUS)
+        pygame.draw.rect(
+            surf,
+            outline_color,
+            body,
+            settings.OUTLINE_WIDTH,
+            border_radius=settings.JUG_RADIUS,
+        )
         return surf

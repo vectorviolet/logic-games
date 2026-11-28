@@ -160,7 +160,9 @@ def test_progress_is_tracked_under_its_own_mode_key(tmp_path):
     progress = isolated_progress(tmp_path)
     board = TrafficJamBoard(progress=progress)
     assert board.MODE_KEY == "traffic_jam"
-    assert progress.unlocked_count("traffic_jam", "classic", total_levels=1_000_000) == 1
+    assert (
+        progress.unlocked_count("traffic_jam", "classic", total_levels=1_000_000) == 1
+    )
     assert progress.unlocked_count("classic", "pour", total_levels=1_000_000) == 1
 
 
@@ -210,6 +212,7 @@ def test_draw_runs_without_error_mid_drag():
 # multi-cell vehicle's center silently draws (and drags) it shifted by
 # half its own length, which can visually overlap a neighboring, logically
 # non-overlapping vehicle or cell.
+
 
 def test_vehicle_center_of_a_single_cell_vehicle_matches_cell_center():
     assert _vehicle_center(Vehicle("H", 1), (2, 3)) == _cell_center(2, 3)
@@ -267,4 +270,6 @@ def test_dragged_vehicle_visual_tracks_the_cursor_accounting_for_its_length():
     for _ in range(30):  # let the (eased) drag settle
         board.update(0.05, mouse)
 
-    assert board.visual[0].x == pytest.approx(_vehicle_center(Vehicle("H", 2), (2, 2)).x, abs=1.0)
+    assert board.visual[0].x == pytest.approx(
+        _vehicle_center(Vehicle("H", 2), (2, 2)).x, abs=1.0
+    )

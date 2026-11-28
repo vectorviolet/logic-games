@@ -103,11 +103,17 @@ def _border_walls(width: int, height: int) -> frozenset[Cell]:
 
 
 def _floor_cells(width: int, height: int, walls: frozenset[Cell]) -> list[Cell]:
-    return [(row, col) for row in range(height) for col in range(width) if (row, col) not in walls]
+    return [
+        (row, col)
+        for row in range(height)
+        for col in range(width)
+        if (row, col) not in walls
+    ]
 
 
-def _place_solved(rng: random.Random, width: int, height: int, box_count: int
-                   ) -> tuple[frozenset[Cell], frozenset[Cell], Cell]:
+def _place_solved(
+    rng: random.Random, width: int, height: int, box_count: int
+) -> tuple[frozenset[Cell], frozenset[Cell], Cell]:
     """Boxes start exactly on their targets -- the solved arrangement every
     generated board's difficulty is measured outward from -- with the
     player dropped on any other free floor cell."""
@@ -119,8 +125,15 @@ def _place_solved(rng: random.Random, width: int, height: int, box_count: int
     return walls, targets, player
 
 
-def _random_walk(rng: random.Random, walls: frozenset[Cell], boxes: frozenset[Cell], player: Cell,
-                  width: int, height: int, steps: int) -> tuple[frozenset[Cell], Cell]:
+def _random_walk(
+    rng: random.Random,
+    walls: frozenset[Cell],
+    boxes: frozenset[Cell],
+    player: Cell,
+    width: int,
+    height: int,
+    steps: int,
+) -> tuple[frozenset[Cell], Cell]:
     """Takes a random legal pull at each step, up to `steps` times (fewer
     if the walk dead-ends with no legal pull left). A plain BFS would find
     the *shallowest* board at each depth, which for Box Pusher tends to be a
@@ -157,14 +170,25 @@ def _generate_procedural(index: int) -> BoxPusherLevel:
 
         best: tuple[frozenset[Cell], Cell, int] | None = None
         for _ in range(_ATTEMPTS):
-            boxes, player = _random_walk(rng, walls, targets, start_player, width, height, desired_pushes)
+            boxes, player = _random_walk(
+                rng, walls, targets, start_player, width, height, desired_pushes
+            )
             if boxes == targets:
                 continue  # walked itself right back to solved -- not a real start
-            true_pushes = min_pushes_to_solve(walls, targets, width, height, boxes, player,
-                                               max_seconds=_VERIFY_SECONDS)
+            true_pushes = min_pushes_to_solve(
+                walls,
+                targets,
+                width,
+                height,
+                boxes,
+                player,
+                max_seconds=_VERIFY_SECONDS,
+            )
             if not true_pushes:
                 continue
-            if best is None or abs(true_pushes - desired_pushes) < abs(best[2] - desired_pushes):
+            if best is None or abs(true_pushes - desired_pushes) < abs(
+                best[2] - desired_pushes
+            ):
                 best = (boxes, player, true_pushes)
             if true_pushes >= desired_pushes:
                 break
@@ -185,7 +209,9 @@ def _generate_procedural(index: int) -> BoxPusherLevel:
 def _trivial_level(width: int, height: int) -> BoxPusherLevel:
     walls = _border_walls(width, height)
     target, box, player = _floor_cells(width, height, walls)[:3]
-    return BoxPusherLevel(width, height, walls, frozenset({target}), frozenset({box}), player)
+    return BoxPusherLevel(
+        width, height, walls, frozenset({target}), frozenset({box}), player
+    )
 
 
 def generate_level(index: int) -> BoxPusherLevel:

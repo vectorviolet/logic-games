@@ -82,7 +82,12 @@ class Tutorial:
 
     # -- drawing ------------------------------------------------------------
 
-    def draw(self, surface: pygame.Surface, font: pygame.font.Font, font_small: pygame.font.Font) -> None:
+    def draw(
+        self,
+        surface: pygame.Surface,
+        font: pygame.font.Font,
+        font_small: pygame.font.Font,
+    ) -> None:
         if not self.active:
             return
         step = self.steps[self.index]
@@ -90,14 +95,23 @@ class Tutorial:
         self._draw_box(surface, font, font_small, step)
 
     def _draw_ring(self, surface: pygame.Surface, point: tuple[float, float]) -> None:
-        radius = round(_RING_RADIUS + math.sin(self._t * _RING_PULSE_SPEED) * _RING_PULSE)
+        radius = round(
+            _RING_RADIUS + math.sin(self._t * _RING_PULSE_SPEED) * _RING_PULSE
+        )
         pygame.draw.circle(surface, _RING_COLOR, point, radius, 3)
         pygame.draw.circle(surface, _RING_COLOR, point, 5)
 
-    def _draw_box(self, surface: pygame.Surface, font: pygame.font.Font, font_small: pygame.font.Font,
-                  step: TutorialStep) -> None:
+    def _draw_box(
+        self,
+        surface: pygame.Surface,
+        font: pygame.font.Font,
+        font_small: pygame.font.Font,
+        step: TutorialStep,
+    ) -> None:
         lines = wrap_text(i18n.t(step.text_key), _BOX_MAX_WIDTH - _BOX_PAD * 2, font)
-        footer = i18n.t("tutorial_step_progress", index=self.index + 1, total=len(self.steps))
+        footer = i18n.t(
+            "tutorial_step_progress", index=self.index + 1, total=len(self.steps)
+        )
         line_h = font.get_linesize()
 
         content_h = len(lines) * line_h + 10 + font_small.get_height()
@@ -109,8 +123,14 @@ class Tutorial:
         else:
             box.right = round(px - _BOX_GAP)
         box.centery = round(py)
-        box.clamp_ip(pygame.Rect(_SCREEN_MARGIN, _SCREEN_MARGIN,
-                                  settings.VIRTUAL_W - _SCREEN_MARGIN * 2, settings.VIRTUAL_H - _SCREEN_MARGIN * 2))
+        box.clamp_ip(
+            pygame.Rect(
+                _SCREEN_MARGIN,
+                _SCREEN_MARGIN,
+                settings.VIRTUAL_W - _SCREEN_MARGIN * 2,
+                settings.VIRTUAL_H - _SCREEN_MARGIN * 2,
+            )
+        )
 
         panel = pygame.Surface(box.size, pygame.SRCALPHA)
         pygame.draw.rect(panel, _BOX_BG, panel.get_rect(), border_radius=12)

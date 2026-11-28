@@ -27,7 +27,9 @@ def test_update_moves_particles_and_ages_them_toward_expiry():
     positions_after = [(p.pos.x, p.pos.y) for p in ps._particles]
     lives_after = [p.life for p in ps._particles]
     assert positions_after != positions_before
-    assert all(after < before for before, after in zip(lives_before, lives_after, strict=True))
+    assert all(
+        after < before for before, after in zip(lives_before, lives_after, strict=True)
+    )
 
 
 def test_particles_are_removed_once_their_life_runs_out():

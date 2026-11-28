@@ -15,6 +15,7 @@ OUT_DIR defaults to docs/. SCREENS maps each file name to the function that
 builds the screen; tests/test_capture_screenshots.py checks it covers every
 image the README references.
 """
+
 from __future__ import annotations
 
 import os
@@ -48,6 +49,7 @@ _ALL_MODES = ("classic", "exact", "hanoi", "traffic_jam", "code_breaker", "box_p
 
 # -- plumbing -----------------------------------------------------------------
 
+
 class Session:
     """One fresh Game() on a fresh temporary save."""
 
@@ -75,11 +77,15 @@ class Session:
 
     def press(self, pos: tuple[float, float]) -> None:
         self.pos = pos
-        self.puzzle.handle_event(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1), pos)
+        self.puzzle.handle_event(
+            pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1), pos
+        )
 
     def release(self, pos: tuple[float, float]) -> None:
         self.pos = pos
-        self.puzzle.handle_event(pygame.event.Event(pygame.MOUSEBUTTONUP, button=1), pos)
+        self.puzzle.handle_event(
+            pygame.event.Event(pygame.MOUSEBUTTONUP, button=1), pos
+        )
 
     def hover(self, pos: tuple[float, float], seconds: float = 0.5) -> None:
         """Moves the mouse (a held drag follows it) and lets animations settle."""
@@ -114,6 +120,7 @@ def _start(session: Session, game: str, *wizard: str, tutorial: bool = False) ->
 
 
 # -- screens ------------------------------------------------------------------
+
 
 def hub(s: Session) -> pygame.Surface:
     return s.shot()
@@ -170,7 +177,9 @@ def locked_next(s: Session) -> pygame.Surface:
 def _pour_plan(capacities: tuple[int, ...], target: int) -> list[tuple[int, int]]:
     """Shortest list of (source, destination) pours leaving `target` in some jug."""
     start = (capacities[0],) + (0,) * (len(capacities) - 1)
-    came_from: dict[tuple[int, ...], tuple[tuple[int, ...], tuple[int, int]] | None] = {start: None}
+    came_from: dict[tuple[int, ...], tuple[tuple[int, ...], tuple[int, int]] | None] = {
+        start: None
+    }
     queue = deque([start])
     while queue:
         state = queue.popleft()
@@ -182,7 +191,9 @@ def _pour_plan(capacities: tuple[int, ...], target: int) -> list[tuple[int, int]
             return plan[::-1]
         for src in range(len(state)):
             for dst in range(len(state)):
-                amount = min(state[src], capacities[dst] - state[dst]) if src != dst else 0
+                amount = (
+                    min(state[src], capacities[dst] - state[dst]) if src != dst else 0
+                )
                 if amount:
                     nxt = list(state)
                     nxt[src] -= amount
@@ -236,6 +247,7 @@ def traffic_jam_drag(s: Session) -> pygame.Surface:
     board = s.puzzle
     board._load_level(4)
     from traffic_jam_board import _vehicle_center  # same geometry the board draws with
+
     s.press(tuple(_vehicle_center(board.vehicles[0], board.positions[0])))
     s.hover((settings.VIRTUAL_W - 20, s.pos[1]))
     return s.shot()
@@ -283,14 +295,21 @@ def box_pusher_static(s: Session) -> pygame.Surface:
     return s.shot()
 
 
-_KEYS = {(-1, 0): pygame.K_w, (1, 0): pygame.K_s, (0, -1): pygame.K_a, (0, 1): pygame.K_d}
+_KEYS = {
+    (-1, 0): pygame.K_w,
+    (1, 0): pygame.K_s,
+    (0, -1): pygame.K_a,
+    (0, 1): pygame.K_d,
+}
 
 
 def _walk_to(s: Session, goal: tuple[int, int]) -> None:
     """Walks the player to `goal` with real key presses, never pushing a box."""
     board = s.puzzle
     queue = deque([board.player])
-    came_from: dict[tuple[int, int], tuple[tuple[int, int], tuple[int, int]] | None] = {board.player: None}
+    came_from: dict[tuple[int, int], tuple[tuple[int, int], tuple[int, int]] | None] = {
+        board.player: None
+    }
     while queue:
         cell = queue.popleft()
         for delta in _KEYS:
@@ -365,7 +384,9 @@ def main(out_dir: Path) -> None:
                 print(f"  {name}")
     finally:
         audio.play, progress._DEFAULT_DIRECTORY = real_play, real_directory
-    print(f"Saved {len(SCREENS)} screenshots at {OUTPUT_SIZE[0]}x{OUTPUT_SIZE[1]} to {out_dir}")
+    print(
+        f"Saved {len(SCREENS)} screenshots at {OUTPUT_SIZE[0]}x{OUTPUT_SIZE[1]} to {out_dir}"
+    )
 
 
 if __name__ == "__main__":
