@@ -55,5 +55,4 @@ def test_ci_stages_the_web_bundle_without_pygbag():
 
 
 def test_ci_workflow_declares_read_only_permissions():
-    assert re.search(r"^permissions:?
-  contents: read?$", CI, re.M)
+    assert re.search(r"^permissions:\r?\n  contents: read\r?$", CI, re.M)
