@@ -24,6 +24,8 @@ Thank you to everyone who makes their work freely available.
 - [Triple_Ping_Notification_Sound_Mobile_Optimized](https://freesound.org/people/PiesHelpfulOven/sounds/842513/) by PiesHelpfulOven (Freesound #842513, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/))
 - [Water Swish](https://freesound.org/people/dslrguide/sounds/321489/) by dslrguide (Freesound #321489, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/))
 
+AI-generated for this game by its developer with OpenAI Codex (image generation), not CC0: icon_64.png (in assets/images/icon).
+
 CC0 assets need no attribution; they are credited here anyway. Each pack's own
 license text ships with the game: `licenses/assets/freesound-cc0.txt`, `licenses/assets/kenney-ui-pack.txt`, `licenses/assets/microsoft-selawik.txt`.
 [assets/SOURCES.yaml](https://github.com/vectorviolet/logic-games/blob/main/assets/SOURCES.yaml) in the source repository lists every asset

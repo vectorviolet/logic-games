@@ -1,10 +1,16 @@
-# Design masters (draft: candidates, not picked yet)
+# Design masters
 
-Master art that the game does not load at runtime. This is the phase-1 style note for
-[issue #15](https://github.com/vectorviolet/logic-games/issues/15); the candidates live in
-`candidates/` and are compared in [the devlog entry](../devlog/2026-11-29-game-art.md).
-After the owner's pick, the winners are renamed to `icon.png`, `banner.png` and
-`social-preview.png` here and `docs/store/cover.png`.
+Master art that the game does not load at runtime, from
+[issue #15](https://github.com/vectorviolet/logic-games/issues/15). The decisions and the
+alternatives are in [the devlog entry](../devlog/2026-11-29-game-art.md).
+
+- `icon.png`: the 1024 px game icon (Tower of Hanoi disks). `scripts/make_icon.py` builds
+  `packaging/icon.ico` (16-256 px; a build input read by `logic-games.spec` and the installer
+  script, not bundled as an asset) and `assets/images/icon/icon_64.png` (the window icon and the
+  web favicon) from it.
+- `candidates/*-final-proposal.png`: the cover (630x500), banner (1920x600) and social preview
+  (1280x640), built by `scripts/make_game_art.py`. They wait for the owner's OK before they move
+  to their final paths.
 
 ## Style note
 
@@ -21,8 +27,8 @@ Taken from the game itself (`src/settings.py`, `assets/fonts/`, the hub and puzz
   `#966EE6`; water blue `#3A96DE`; success and exit green `#6EE09E`.
 - **Fonts:** Selawik Bold for the title and headings, Selawik Light for the tagline and small
   text (both OFL, in `assets/fonts/`). The tagline is upper case with wide letter spacing.
-- **Title and tagline:** "Logic Games" and "FIVE LOGIC PUZZLES" (Water Jug, Tower of Hanoi,
-  Traffic Jam, Code Breaker, Box Pusher).
+- **Title and tagline:** "Logic Games" and "LOGIC PUZZLES". The tagline has no puzzle count, because
+  the set of puzzles may change.
 - **Originality:** no trademarked puzzle names or brands, and nothing that imitates another
   game's look. The pieces are generic shapes (bars, disks, circles, crates).
 
@@ -35,10 +41,9 @@ Taken from the game itself (`src/settings.py`, `assets/fonts/`, the hub and puzz
 | `banner.png` | 1920x600 | itch.io banner (like highrise) |
 | `social-preview.png` | 1280x640 | GitHub social preview |
 
-## Candidates
+## Provenance
 
-`scripts/make_game_art.py` builds the code-built icon, the floating pieces and every cover,
-banner and social-preview candidate from the game's own screenshots in `docs/`. The two Codex
-icons (A and B) were generated with OpenAI Codex's image generation and then squared and rounded
-by the script; if picked, they are AI-generated and not CC0 (see the issue's phase 2 for the
-`assets/SOURCES.yaml` entry).
+The icon is the only AI-generated graphic: the owner generated it with OpenAI Codex (image
+generation) from a text prompt and approved shipping it. Not CC0 (see `assets/SOURCES.yaml`). The
+cover, banner and social preview are drawn by `scripts/make_game_art.py` from the game's own
+palette and fonts, with no AI art in them.

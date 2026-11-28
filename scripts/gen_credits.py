@@ -66,7 +66,15 @@ def render(data: dict) -> str:
             f"(Freesound #{e['freesound_id']}, {LICENSE_LINKS.get(e['license'], e['license'])})"
             for e in freesound
         ]
-    own = sorted(rel for rel, entry in files.items() if entry["source"] == "own")
+    own_entries = {
+        rel: entry for rel, entry in files.items() if entry["source"] == "own"
+    }
+    own = sorted(
+        rel for rel, entry in own_entries.items() if "generated_with" not in entry
+    )
+    generated = sorted(
+        rel for rel, entry in own_entries.items() if "generated_with" in entry
+    )
     lines += [""]
     if own:
         lines += [
@@ -74,6 +82,16 @@ def render(data: dict) -> str:
             + ", ".join(rel.split("/")[-1] for rel in own)
             + " (in assets/"
             + ", assets/".join(rel.rsplit("/", 1)[0] for rel in own)
+            + ").",
+            "",
+        ]
+    if generated:
+        lines += [
+            "AI-generated for this game by its developer with OpenAI Codex (image generation), "
+            "not CC0: "
+            + ", ".join(rel.split("/")[-1] for rel in generated)
+            + " (in assets/"
+            + ", assets/".join(rel.rsplit("/", 1)[0] for rel in generated)
             + ").",
             "",
         ]

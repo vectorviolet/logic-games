@@ -42,8 +42,12 @@ TEMPLATE = ROOT / TEMPLATE_REL
 BUILD_TIMEOUT_SECONDS = 300
 # Copied whole into the stage.
 COPIED_DIRS = ("assets",)
+# The browser tab's favicon, given to pygbag by path (read from the repo, not from the stage).
+ICON = ROOT / "assets" / "images" / "icon" / "icon_64.png"
 # Paths (relative to the folder named in the comment) the web build never reads.
-EXCLUDED_ASSETS: tuple[str, ...] = ()
+EXCLUDED_ASSETS = (
+    "images/icon",  # the window icon: desktop only; the favicon reaches pygbag via ICON
+)
 EXCLUDED_PYGAMINE = (
     "branding/vectorviolet/splash",  # video frames of the splash screen
     "branding/vectorviolet/splash.ogg",
@@ -120,6 +124,8 @@ def run_pygbag(stage_dir: Path, template: Path = TEMPLATE) -> None:
         f"pygbag=={PYGBAG_VERSION}",
         "--can_close",
         "1",
+        "--icon",
+        str(ICON),
         "--template",
         str(template),
         "--build",
