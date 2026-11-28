@@ -1,11 +1,11 @@
-"""BFS over Rush Hour board states: from a starting arrangement of vehicles
+"""BFS over Traffic Jam board states: from a starting arrangement of vehicles
 (fixed orientation/length, only position varies), find every reachable
 board state by sliding one vehicle at a time to any position currently
 clear along its own axis -- a "macro-move," exactly one drag-and-release in
 the game's own mechanic, the same way solver.py's pours-until-empty/full
-are one move for Water Jug. Shared by rush_hour_generator.py (only ever
+are one move for Water Jug. Shared by traffic_jam_generator.py (only ever
 handing out boards it already proved solvable this same way) and
-rush_hour_board.py (computing how far a vehicle can currently slide, to
+traffic_jam_board.py (computing how far a vehicle can currently slide, to
 clamp a drag -- only one vehicle ever moves at a time, so this is cheap to
 recompute fresh at pickup time rather than caching it).
 """
@@ -51,7 +51,7 @@ def movable_range(vehicles: tuple[Vehicle, ...], state: State, index: int, grid_
 
     `exit_bonus` lets this vehicle slide up to that many cells past the
     grid's far edge (right for horizontal, down for vertical) -- used for
-    Rush Hour's target vehicle, which is allowed to partially drive off the
+    Traffic Jam's target vehicle, which is allowed to partially drive off the
     board through the exit. Every other vehicle passes exit_bonus=0 and
     stays strictly bounded by the grid; no extra collision handling is
     needed for cells past the edge since `occupied` (built from real,
@@ -103,7 +103,7 @@ def reachable_states(vehicles: tuple[Vehicle, ...], start: State, grid_size: int
     it. An open board (few vehicles relative to the grid) can have a
     reachable-state space many times larger than a cramped one regardless of
     vehicle *count*, and -- unlike Water Jug, where the whole point is
-    exhaustively cataloguing every reachable amount -- a Rush Hour level
+    exhaustively cataloguing every reachable amount -- a Traffic Jam level
     generator specifically wants the *deepest* states a board offers, which
     tend to only turn up after exploring deep into a large space. A flat
     `max_states` cap cuts every board off at the same point regardless of
@@ -115,7 +115,7 @@ def reachable_states(vehicles: tuple[Vehicle, ...], start: State, grid_size: int
     dequeued state (not per move) to keep the overhead of asking the clock
     negligible against the search itself. `max_states` still exists for
     ports that want a hard, reproducible cap instead of wall-clock time
-    (rush_hour_board.py's own drag-clamping call never sets either, since a
+    (traffic_jam_board.py's own drag-clamping call never sets either, since a
     single vehicle's reachable stops within one row/column is tiny)."""
     deadline = time.perf_counter() + max_seconds if max_seconds is not None else None
     dist = {start: 0}
@@ -165,7 +165,7 @@ def min_moves_to_solved(vehicles: tuple[Vehicle, ...], states: dict[State, int],
     present in `states`, expanding backward from all of them at once,
     exactly as this does -- a single-source search from one arbitrary
     solved state can't distinguish "far from this specific arrangement"
-    from "genuinely hard to solve," and rush_hour_generator.py's difficulty
+    from "genuinely hard to solve," and traffic_jam_generator.py's difficulty
     search needs the latter.
 
     `max_seconds`, when given, stops expanding once that much time has

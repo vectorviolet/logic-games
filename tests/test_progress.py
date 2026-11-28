@@ -100,10 +100,69 @@ def test_marking_a_tutorial_seen_persists(tmp_path):
 def test_tutorial_seen_is_tracked_independently_per_game(tmp_path):
     progress = make_progress(tmp_path)
     progress.mark_tutorial_seen("hanoi")
-    assert progress.has_seen_tutorial("sokoban") is False
+    assert progress.has_seen_tutorial("box_pusher") is False
 
 
 def test_tutorial_seen_persists_across_separate_progress_instances(tmp_path):
-    make_progress(tmp_path).mark_tutorial_seen("rush_hour")
+    make_progress(tmp_path).mark_tutorial_seen("traffic_jam")
     reloaded = make_progress(tmp_path)
-    assert reloaded.has_seen_tutorial("rush_hour") is True
+    assert reloaded.has_seen_tutorial("traffic_jam") is True
+
+
+# -- saves written before the 0.2.0 puzzle renames ---------------------------
+
+def _write_old_save(tmp_path, data) -> Progress:
+    store = SaveStore("save", directory=str(tmp_path))
+    store.save(data)
+    return Progress(store)
+
+
+def test_old_game_ids_load_under_the_new_ids(tmp_path):
+    progress = _write_old_save(tmp_path, {
+        "rush_hour:classic": {"unlocked": 4, "best_moves": {"0": 7}},
+        "mastermind:classic": {"unlocked": 3, "best_moves": {"1": 5}},
+        "sokoban:classic": {"unlocked": 2, "best_moves": {"0": 12}},
+        "_tutorials_seen": {"rush_hour": True, "sokoban": True, "hanoi": True},
+    })
+    assert progress.unlocked_count("traffic_jam", "classic", total_levels=10) == 4
+    assert progress.best_moves("traffic_jam", "classic", 0) == 7
+    assert progress.unlocked_count("code_breaker", "classic", total_levels=10) == 3
+    assert progress.best_moves("code_breaker", "classic", 1) == 5
+    assert progress.unlocked_count("box_pusher", "classic", total_levels=10) == 2
+    assert progress.best_moves("box_pusher", "classic", 0) == 12
+    assert progress.has_seen_tutorial("traffic_jam")
+    assert progress.has_seen_tutorial("box_pusher")
+    assert progress.has_seen_tutorial("hanoi")
+    assert not progress.has_seen_tutorial("code_breaker")
+
+
+def test_old_progress_is_saved_under_the_new_ids_from_then_on(tmp_path):
+    progress = _write_old_save(tmp_path, {
+        "rush_hour:classic": {"unlocked": 4, "best_moves": {"0": 7}},
+        "_tutorials_seen": {"rush_hour": True},
+    })
+    progress.record_solve("traffic_jam", "classic", level_index=3, moves=9, total_levels=10)
+    saved = SaveStore("save", directory=str(tmp_path)).load()
+    assert "rush_hour:classic" not in saved
+    assert saved["traffic_jam:classic"] == {"unlocked": 5, "best_moves": {"0": 7, "3": 9}}
+    assert saved["_tutorials_seen"] == {"traffic_jam": True}
+
+
+def test_when_old_and_new_entries_both_exist_the_better_values_are_kept(tmp_path):
+    progress = _write_old_save(tmp_path, {
+        "sokoban:classic": {"unlocked": 5, "best_moves": {"0": 10, "1": 20}},
+        "box_pusher:classic": {"unlocked": 3, "best_moves": {"0": 14, "1": 8, "2": 6}},
+        "_tutorials_seen": {"sokoban": True, "box_pusher": False},
+    })
+    assert progress.unlocked_count("box_pusher", "classic", total_levels=10) == 5
+    assert progress.best_moves("box_pusher", "classic", 0) == 10
+    assert progress.best_moves("box_pusher", "classic", 1) == 8
+    assert progress.best_moves("box_pusher", "classic", 2) == 6
+    assert progress.has_seen_tutorial("box_pusher")
+
+
+def test_marking_a_tutorial_seen_migrates_old_tutorial_entries(tmp_path):
+    progress = _write_old_save(tmp_path, {"_tutorials_seen": {"mastermind": True}})
+    progress.mark_tutorial_seen("hanoi")
+    saved = SaveStore("save", directory=str(tmp_path)).load()
+    assert saved["_tutorials_seen"] == {"code_breaker": True, "hanoi": True}

@@ -14,17 +14,17 @@ import pygame
 import pytest
 from pygamine import SaveStore
 
+from box_pusher_board import BoxPusherBoard
+from code_breaker_board import CodeBreakerBoard
 from game_screen import GameScreen
 from hanoi_board import HanoiBoard
-from mastermind_board import MastermindBoard
 from progress import Progress
-from rush_hour_board import RushHourBoard
-from sokoban_board import SokobanBoard
+from traffic_jam_board import TrafficJamBoard
 from tutorial import Tutorial, TutorialStep
 
 _real_build_tutorial_if_due = GameScreen._build_tutorial_if_due
 
-ALL_BOARD_CLASSES = (HanoiBoard, RushHourBoard, MastermindBoard, SokobanBoard)
+ALL_BOARD_CLASSES = (HanoiBoard, TrafficJamBoard, CodeBreakerBoard, BoxPusherBoard)
 
 
 def isolated_progress(tmp_path) -> Progress:

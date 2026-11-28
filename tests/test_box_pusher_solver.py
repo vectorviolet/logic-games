@@ -1,12 +1,12 @@
-"""sokoban_solver.py's own rules, tested against small hand-built grids
-independent of sokoban_generator.py -- mirrors tests/test_rush_hour_solver.py's
-role for Rush Hour.
+"""box_pusher_solver.py's own rules, tested against small hand-built grids
+independent of box_pusher_generator.py -- mirrors tests/test_traffic_jam_solver.py's
+role for Traffic Jam.
 
 Every grid here is a 5-wide, 3-tall room with only an outer wall border, so
 the only floor cells are the single-row corridor (1, 1), (1, 2), (1, 3).
 """
 
-from sokoban_solver import (
+from box_pusher_solver import (
     canonical_player,
     is_solved,
     min_pushes_to_solve,

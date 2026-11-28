@@ -1,6 +1,6 @@
-"""sokoban_generator.py must never hand back an unsolvable or already-solved
+"""box_pusher_generator.py must never hand back an unsolvable or already-solved
 board -- everything here is really in service of that, mirroring
-tests/test_rush_hour_generator.py's role for Rush Hour. Generation is
+tests/test_traffic_jam_generator.py's role for Traffic Jam. Generation is
 slower than the other bundled games' (full push-BFS re-verification per
 attempt, see the module's own docstring), so this samples a modest spread
 of indices, computed once and shared, rather than every index in a range.
@@ -8,8 +8,8 @@ of indices, computed once and shared, rather than every index in a range.
 
 import pytest
 
-from sokoban_generator import _box_count, _room_size, generate_level
-from sokoban_solver import is_solved, min_pushes_to_solve
+from box_pusher_generator import _box_count, _room_size, generate_level
+from box_pusher_solver import is_solved, min_pushes_to_solve
 
 SAMPLE_INDICES = [0, 1, 2, 5, 10, 15, 25]
 

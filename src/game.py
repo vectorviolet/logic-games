@@ -3,13 +3,13 @@ from pygamine import Application
 from pygamine import SplashScreen, standard_splash_media
 
 import settings
+from box_pusher_board import BoxPusherBoard
 from choice_screen import ChoiceScreen
 from classic_mode import ClassicPuzzle
+from code_breaker_board import CodeBreakerBoard
 from exact_mode import ExactPuzzle
 from hanoi_board import HanoiBoard
-from mastermind_board import MastermindBoard
-from rush_hour_board import RushHourBoard
-from sokoban_board import SokobanBoard
+from traffic_jam_board import TrafficJamBoard
 
 TARGET_MODES = {
     "classic": ClassicPuzzle,
@@ -19,9 +19,9 @@ TARGET_MODES = {
 #: hub goes straight to play
 DIRECT_PLAY_GAMES = {
     "hanoi": HanoiBoard,
-    "rush_hour": RushHourBoard,
-    "mastermind": MastermindBoard,
-    "sokoban": SokobanBoard,
+    "traffic_jam": TrafficJamBoard,
+    "code_breaker": CodeBreakerBoard,
+    "box_pusher": BoxPusherBoard,
 }
 TARGET_OPTIONS = (
     ("classic", "target_classic_name", "target_classic_desc"),
@@ -34,9 +34,9 @@ MECHANIC_OPTIONS = (
 HUB_OPTIONS = (
     ("water_jug", "hub_water_jug_name", "hub_water_jug_desc"),
     ("hanoi", "hub_hanoi_name", "hub_hanoi_desc"),
-    ("rush_hour", "hub_rush_hour_name", "hub_rush_hour_desc"),
-    ("mastermind", "hub_mastermind_name", "hub_mastermind_desc"),
-    ("sokoban", "hub_sokoban_name", "hub_sokoban_desc"),
+    ("traffic_jam", "hub_traffic_jam_name", "hub_traffic_jam_desc"),
+    ("code_breaker", "hub_code_breaker_name", "hub_code_breaker_desc"),
+    ("box_pusher", "hub_box_pusher_name", "hub_box_pusher_desc"),
 )
 
 

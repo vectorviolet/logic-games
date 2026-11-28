@@ -1,0 +1,6 @@
+# Devlog
+
+Short write-ups of design decisions, newest first. Each entry gives the context, the options
+considered, the decision and why, and the result. `CHANGELOG.md` stays the short list.
+
+- [2026-11-28: Renamed the trademarked puzzles](2026-11-28-renamed-puzzles.md)

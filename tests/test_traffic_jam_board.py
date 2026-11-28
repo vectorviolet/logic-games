@@ -5,8 +5,8 @@ from pygamine import SaveStore
 import audio
 import settings
 from progress import Progress
-from rush_hour_board import _CELL, RushHourBoard, _cell_center, _vehicle_center
-from rush_hour_solver import Vehicle, movable_range, occupied_cells
+from traffic_jam_board import _CELL, TrafficJamBoard, _cell_center, _vehicle_center
+from traffic_jam_solver import Vehicle, movable_range, occupied_cells
 
 
 def isolated_progress(tmp_path) -> Progress:
@@ -21,11 +21,11 @@ def up(board, pos):
     board.handle_event(pygame.event.Event(pygame.MOUSEBUTTONUP, button=1), pos)
 
 
-def make_custom_board(vehicles, positions) -> RushHourBoard:
-    """A RushHourBoard with a hand-crafted layout instead of a generated
+def make_custom_board(vehicles, positions) -> TrafficJamBoard:
+    """A TrafficJamBoard with a hand-crafted layout instead of a generated
     one, so drag-mechanics tests get a known, controllable board rather
     than depending on whatever generate_level(0) happens to produce."""
-    board = RushHourBoard()
+    board = TrafficJamBoard()
     board.vehicles = vehicles
     board.positions = list(positions)
     board.visual = [_cell_center(*pos) for pos in positions]
@@ -44,7 +44,7 @@ def sounds(monkeypatch):
 
 
 def test_a_fresh_board_has_no_overlapping_vehicles():
-    board = RushHourBoard()
+    board = TrafficJamBoard()
     seen = set()
     for vehicle, pos in zip(board.vehicles, board.positions, strict=True):
         cells = occupied_cells(vehicle, pos)
@@ -53,7 +53,7 @@ def test_a_fresh_board_has_no_overlapping_vehicles():
 
 
 def test_a_fresh_board_is_not_already_solved():
-    board = RushHourBoard()
+    board = TrafficJamBoard()
     assert board.solved is False
 
 
@@ -108,7 +108,7 @@ def test_a_move_that_does_not_change_position_is_not_counted(sounds):
 
 def test_a_vehicle_cannot_slide_through_a_blocker(sounds):
     # target (2,0)-(2,1); blocker vertical at (1,3)-(2,3) blocks the target's
-    # front cell once it would reach col 2 -- see test_rush_hour_solver.py's
+    # front cell once it would reach col 2 -- see test_traffic_jam_solver.py's
     # equivalent movable_range test for the exact geometry
     board = make_custom_board((Vehicle("H", 2), Vehicle("V", 2)), [(2, 0), (1, 3)])
 
@@ -138,7 +138,7 @@ def test_moving_the_blocker_out_of_the_way_then_solves_it(sounds):
 
 
 def test_picking_up_a_fully_boxed_in_vehicle_plays_error_and_starts_no_drag(sounds):
-    # target boxed in exactly as in test_rush_hour_solver.py's equivalent
+    # target boxed in exactly as in test_traffic_jam_solver.py's equivalent
     # movable_range test: blocker at (1,2)-(2,2) leaves target (2,0)-(2,1)
     # no room in either direction
     board = make_custom_board((Vehicle("H", 2), Vehicle("V", 2)), [(2, 0), (1, 2)])
@@ -151,28 +151,28 @@ def test_picking_up_a_fully_boxed_in_vehicle_plays_error_and_starts_no_drag(soun
 
 
 def test_clicking_empty_grid_space_does_nothing():
-    board = RushHourBoard()
+    board = TrafficJamBoard()
     down(board, (settings.VIRTUAL_W - 5, 5))  # far from the board entirely
     assert board._drag_index is None
 
 
 def test_progress_is_tracked_under_its_own_mode_key(tmp_path):
     progress = isolated_progress(tmp_path)
-    board = RushHourBoard(progress=progress)
-    assert board.MODE_KEY == "rush_hour"
-    assert progress.unlocked_count("rush_hour", "classic", total_levels=1_000_000) == 1
+    board = TrafficJamBoard(progress=progress)
+    assert board.MODE_KEY == "traffic_jam"
+    assert progress.unlocked_count("traffic_jam", "classic", total_levels=1_000_000) == 1
     assert progress.unlocked_count("classic", "pour", total_levels=1_000_000) == 1
 
 
 def test_a_fresh_save_locks_the_next_level(tmp_path):
-    board = RushHourBoard(progress=isolated_progress(tmp_path))
+    board = TrafficJamBoard(progress=isolated_progress(tmp_path))
     next_button = next(b for b in board._buttons() if b.label_key == "next_button")
     assert next_button.disabled is True
 
 
 def test_solving_unlocks_the_next_level(tmp_path):
     progress = isolated_progress(tmp_path)
-    board = RushHourBoard(progress=progress)
+    board = TrafficJamBoard(progress=progress)
     board.vehicles = (Vehicle("H", 2),)
     board.positions = [(2, 0)]
     board.visual = [_cell_center(2, 0)]
@@ -186,14 +186,14 @@ def test_solving_unlocks_the_next_level(tmp_path):
 
 
 def test_draw_runs_without_error_headless():
-    board = RushHourBoard()
+    board = TrafficJamBoard()
     surface = pygame.Surface((settings.VIRTUAL_W, settings.VIRTUAL_H))
     board.update(0.016, (0, 0))
     board.draw(surface, (0, 0))  # smoke test: must not raise
 
 
 def test_draw_runs_without_error_mid_drag():
-    board = RushHourBoard()
+    board = TrafficJamBoard()
     down(board, _cell_center(*board.positions[0]))
     surface = pygame.Surface((settings.VIRTUAL_W, settings.VIRTUAL_H))
     for _ in range(5):
@@ -243,7 +243,7 @@ def test_placed_vehicles_visual_center_never_lands_on_the_cell_center_of_a_neigh
     # vehicle at (2,0)'s stored `visual` landed exactly on (2,0)'s cell
     # center (as if it were length 1), which is the wrong pixel position --
     # it must land on the true 2-cell-span center instead.
-    board = RushHourBoard()
+    board = TrafficJamBoard()
     board.vehicles = (Vehicle("H", 2),)
     board.positions = [(2, 0)]
     board.visual = [_vehicle_center(board.vehicles[0], board.positions[0])]
@@ -256,7 +256,7 @@ def test_dragged_vehicle_visual_tracks_the_cursor_accounting_for_its_length():
     # regression for the actual reported bug: dragging a length-2 vehicle
     # so its front cell reaches column 2 should visually center it between
     # columns 2 and 3, not sit on column 2's own single-cell center
-    board = RushHourBoard()
+    board = TrafficJamBoard()
     board.vehicles = (Vehicle("H", 2),)
     board.positions = [(2, 0)]
     board.visual = [_vehicle_center(board.vehicles[0], board.positions[0])]

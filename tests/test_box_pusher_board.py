@@ -4,7 +4,7 @@ from pygamine import SaveStore
 
 import audio
 from progress import Progress
-from sokoban_board import SokobanBoard
+from box_pusher_board import BoxPusherBoard
 
 
 def isolated_progress(tmp_path) -> Progress:
@@ -27,18 +27,18 @@ def sounds(monkeypatch):
 
 
 def test_a_fresh_board_starts_with_the_player_off_every_box():
-    board = SokobanBoard()
+    board = BoxPusherBoard()
     assert board.player not in board.boxes
     assert board.boxes != board.targets
 
 
 def test_level_0_starts_with_one_box():
-    board = SokobanBoard()
+    board = BoxPusherBoard()
     assert len(board.targets) == 1
 
 
 def test_box_count_grows_with_level_and_is_capped():
-    board = SokobanBoard()
+    board = BoxPusherBoard()
     board._unlocked_count = 1_000_000
     counts = []
     for level in (0, 5, 10, 20, 500):
@@ -50,7 +50,7 @@ def test_box_count_grows_with_level_and_is_capped():
 
 
 def test_walking_into_an_empty_cell_moves_the_player_and_costs_no_move(sounds):
-    board = SokobanBoard()
+    board = BoxPusherBoard()
     pr, pc = board.player
     # find a direction that's neither a wall nor a box
     for delta in ((-1, 0), (1, 0), (0, -1), (0, 1)):
@@ -65,7 +65,7 @@ def test_walking_into_an_empty_cell_moves_the_player_and_costs_no_move(sounds):
 
 
 def test_pushing_a_box_into_a_clear_cell_moves_both_and_counts_as_one_move(sounds):
-    board = SokobanBoard()
+    board = BoxPusherBoard()
     box = next(iter(board.boxes))
     br, bc = box
     # stand directly behind the box and push it forward
@@ -86,7 +86,7 @@ def test_pushing_a_box_into_a_clear_cell_moves_both_and_counts_as_one_move(sound
 
 
 def test_pushing_a_box_against_a_wall_is_rejected(sounds):
-    board = SokobanBoard()
+    board = BoxPusherBoard()
     # directly place a box one cell below the top wall, regardless of
     # whatever this level's own generated layout happens to look like, so
     # the rejection case doesn't depend on the generator having put a box
@@ -105,7 +105,7 @@ def test_pushing_a_box_against_a_wall_is_rejected(sounds):
 
 
 def test_wasd_moves_the_player():
-    board = SokobanBoard()
+    board = BoxPusherBoard()
     pr, pc = board.player
     key_map = {pygame.K_w: (-1, 0), pygame.K_s: (1, 0), pygame.K_a: (0, -1), pygame.K_d: (0, 1)}
     for key, delta in key_map.items():
@@ -119,8 +119,8 @@ def test_wasd_moves_the_player():
 
 def test_arrow_keys_still_switch_levels_not_the_player(tmp_path):
     progress = isolated_progress(tmp_path)
-    progress.record_solve("sokoban", "classic", 0, 5, total_levels=1_000_000)
-    board = SokobanBoard(progress=progress)
+    progress.record_solve("box_pusher", "classic", 0, 5, total_levels=1_000_000)
+    board = BoxPusherBoard(progress=progress)
 
     key_down(board, pygame.K_RIGHT)
 
@@ -129,7 +129,7 @@ def test_arrow_keys_still_switch_levels_not_the_player(tmp_path):
 
 
 def test_clicking_an_adjacent_floor_cell_steps_there():
-    board = SokobanBoard()
+    board = BoxPusherBoard()
     pr, pc = board.player
     for delta in ((-1, 0), (1, 0), (0, -1), (0, 1)):
         dest = (pr + delta[0], pc + delta[1])
@@ -141,14 +141,14 @@ def test_clicking_an_adjacent_floor_cell_steps_there():
 
 
 def test_clicking_a_non_adjacent_cell_does_nothing():
-    board = SokobanBoard()
+    board = BoxPusherBoard()
     before = board.player
     click(board, board._cell_center((0, 0)))  # the corner -- a wall, and not adjacent either
     assert board.player == before
 
 
 def test_a_fresh_save_locks_everything_past_level_0(tmp_path):
-    board = SokobanBoard(progress=isolated_progress(tmp_path))
+    board = BoxPusherBoard(progress=isolated_progress(tmp_path))
     assert board._unlocked_count == 1
     next_button = next(b for b in board._buttons() if b.label_key == "next_button")
     assert next_button.disabled is True
@@ -156,15 +156,15 @@ def test_a_fresh_save_locks_everything_past_level_0(tmp_path):
 
 def test_progress_is_tracked_separately_from_other_games(tmp_path):
     progress = isolated_progress(tmp_path)
-    board = SokobanBoard(progress=progress)
-    assert board.MODE_KEY == "sokoban"
+    board = BoxPusherBoard(progress=progress)
+    assert board.MODE_KEY == "box_pusher"
     assert progress.unlocked_count("hanoi", "classic", total_levels=1_000_000) == 1
-    assert progress.unlocked_count("sokoban", "classic", total_levels=1_000_000) == 1
+    assert progress.unlocked_count("box_pusher", "classic", total_levels=1_000_000) == 1
 
 
 def test_solving_the_level_records_the_win(tmp_path):
     progress = isolated_progress(tmp_path)
-    board = SokobanBoard(progress=progress)
+    board = BoxPusherBoard(progress=progress)
     # level 0 has exactly one box/target -- push it there one axis at a
     # time, teleporting the player to the pushing side directly each step
     # (only push mechanics and win-detection are under test here, not
@@ -189,7 +189,7 @@ def test_solving_the_level_records_the_win(tmp_path):
 
 def test_draw_runs_without_error_headless():
     import settings
-    board = SokobanBoard()
+    board = BoxPusherBoard()
     surface = pygame.Surface((settings.VIRTUAL_W, settings.VIRTUAL_H))
     board.update(0.016, (0, 0))
     board.draw(surface, (0, 0))
@@ -197,7 +197,7 @@ def test_draw_runs_without_error_headless():
 
 def test_draw_runs_without_error_mid_shake():
     import settings
-    board = SokobanBoard()
+    board = BoxPusherBoard()
     board._shake_box = next(iter(board.boxes))
     board._shake_t = 0.2
     surface = pygame.Surface((settings.VIRTUAL_W, settings.VIRTUAL_H))

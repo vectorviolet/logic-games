@@ -1,12 +1,12 @@
-"""Rush Hour: a 6x6 grid, one horizontal target vehicle that must drive at
+"""Traffic Jam: a 6x6 grid, one horizontal target vehicle that must drive at
 least halfway through the exit on the right (see
-rush_hour_generator.TARGET_EXIT_BONUS -- reaching the wall flush isn't
+traffic_jam_generator.TARGET_EXIT_BONUS -- reaching the wall flush isn't
 enough), and a handful of other cars/trucks blocking its way. Drag a
 vehicle along its own row (horizontal) or column (vertical) -- it slides as
 far as whatever's currently in its path allows and no further, so unlike
 Water Jug/Hanoi there's no separate "illegal move" case to reject at drop
 time: the drag itself is continuously clamped to
-rush_hour_solver.movable_range(), recomputed fresh at pickup time since
+traffic_jam_solver.movable_range(), recomputed fresh at pickup time since
 only one vehicle ever moves at once (nothing else's position needs to be
 tracked mid-drag). Only the target vehicle is ever allowed to slide past
 the grid's own edge (its exit privilege) -- every other vehicle stays
@@ -31,11 +31,11 @@ import i18n
 import settings
 from game_screen import GameScreen
 from progress import Progress
-from rush_hour_generator import GRID_SIZE, TARGET_EXIT_BONUS, TARGET_ROW, generate_level
-from rush_hour_solver import Vehicle, is_solved, movable_range, occupied_cells
+from traffic_jam_generator import GRID_SIZE, TARGET_EXIT_BONUS, TARGET_ROW, generate_level
+from traffic_jam_solver import Vehicle, is_solved, movable_range, occupied_cells
 from tutorial import TutorialStep
 
-MODE_KEY = "rush_hour"
+MODE_KEY = "traffic_jam"
 _MECHANIC_KEY = "classic"
 
 _CELL = 74
@@ -82,7 +82,7 @@ def _vehicle_color(index: int, total: int) -> tuple[int, int, int]:
     return (round(r * 255), round(g * 255), round(b * 255))
 
 
-class RushHourBoard(GameScreen):
+class TrafficJamBoard(GameScreen):
     MODE_KEY = MODE_KEY
 
     def __init__(self, on_menu: Callable[[], None] | None = None, progress: Progress | None = None) -> None:
@@ -110,20 +110,20 @@ class RushHourBoard(GameScreen):
         self._shake = None
 
     def _level_name(self) -> str:
-        return i18n.t("rush_hour_vehicle_count_name", count=len(self.vehicles))
+        return i18n.t("traffic_jam_vehicle_count_name", count=len(self.vehicles))
 
     def _goal_text(self) -> str:
-        return i18n.t("goal_rush_hour")
+        return i18n.t("goal_traffic_jam")
 
     def _hint_text(self) -> str:
-        return i18n.t("hint_rush_hour")
+        return i18n.t("hint_traffic_jam")
 
     def _tutorial_steps(self) -> list[TutorialStep]:
         target_point = _vehicle_center(self.vehicles[0], self.positions[0])
         exit_point = (_board_left() + GRID_SIZE * _CELL - 8, _BOARD_TOP + (TARGET_ROW + 0.5) * _CELL)
         return [
-            TutorialStep(tuple(target_point), "rush_hour_tutorial_drag"),
-            TutorialStep(exit_point, "rush_hour_tutorial_exit"),
+            TutorialStep(tuple(target_point), "traffic_jam_tutorial_drag"),
+            TutorialStep(exit_point, "traffic_jam_tutorial_exit"),
         ]
 
     def _check_solved(self) -> None:

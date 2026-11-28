@@ -1,15 +1,15 @@
-"""Mastermind: a hidden secret of `length` pegs, each one of `colors`
+"""Code Breaker: a hidden secret of `length` pegs, each one of `colors`
 possible colors (repeats allowed), regenerated fresh -- but deterministically,
 seeded by level_index like every other bundled game's generation -- every
 level. Drag a color from the palette onto a slot in the active guess row;
 the moment every slot in that row is filled it's scored immediately and
 locked in, matching every other bundled game's "the drag itself is the
 confirm, no separate submit step" convention (Water Jug's pour, Hanoi's
-disk drop, Rush Hour's vehicle slide all work the same way).
+disk drop, Traffic Jam's vehicle slide all work the same way).
 
-Unlike Water Jug/Rush Hour, there's no separate generator/solver module
-here: those two need a BFS to *guarantee* a level is solvable and (for Rush
-Hour) to measure a true minimum-moves difficulty. Mastermind has neither
+Unlike Water Jug/Traffic Jam, there's no separate generator/solver module
+here: those two need a BFS to *guarantee* a level is solvable and (for Traffic
+Jam) to measure a true minimum-moves difficulty. Code Breaker has neither
 concern -- any random secret is solvable by definition (the player can
 always find it by exhaustive deduction), and its difficulty is just how
 big the code space is (colors ** length), not a shortest-path property --
@@ -19,7 +19,7 @@ tracking in progress.py needs nothing extra to be meaningful here.
 
 Only the active (bottommost unscored) row ever accepts input -- past
 guesses are locked history. Feedback pegs are always drawn black-pegs-first
-then white-pegs-then-empty, exactly like a physical Mastermind board,
+then white-pegs-then-empty, exactly like the classic code-breaking board game,
 specifically so their on-screen order never leaks *which* guess position
 each one refers to.
 """
@@ -40,7 +40,7 @@ from game_screen import GameScreen
 from progress import Progress
 from tutorial import TutorialStep
 
-MODE_KEY = "mastermind"
+MODE_KEY = "code_breaker"
 _MECHANIC_KEY = "classic"
 
 _STARTING_LENGTH = 4
@@ -74,7 +74,7 @@ _FEEDBACK_WHITE = (236, 238, 244)
 
 
 def score_guess(secret: list[int], guess: list[int]) -> tuple[int, int]:
-    """Classic Mastermind feedback: (black, white) pegs for `guess` against
+    """Classic code-breaking feedback: (black, white) pegs for `guess` against
     `secret`. Black = right color in the right slot. White = right color,
     wrong slot -- repeated colors need care here (a color's white count
     can't exceed how many of it are actually left over on each side once
@@ -88,8 +88,8 @@ def score_guess(secret: list[int], guess: list[int]) -> tuple[int, int]:
 
 
 def _peg_color(index: int, total: int) -> tuple[int, int, int]:
-    """Evenly spaced around the *full* hue wheel. Unlike Hanoi/Rush Hour's
-    gradient (rank/position there implies an order worth showing), Mastermind's
+    """Evenly spaced around the *full* hue wheel. Unlike Hanoi/Traffic Jam's
+    gradient (rank/position there implies an order worth showing), Code Breaker's
     colors are categorical with no inherent ordering -- spacing by
     index/total (not index/(total-1)) keeps every color, including the
     first and last, maximally distinct from its neighbors instead of
@@ -122,7 +122,7 @@ def _draw_peg(surface: pygame.Surface, center: tuple[float, float], radius: int,
     pygame.draw.circle(surface, border, center, radius, border_width)
 
 
-class MastermindBoard(GameScreen):
+class CodeBreakerBoard(GameScreen):
     MODE_KEY = MODE_KEY
 
     def __init__(self, on_menu: Callable[[], None] | None = None, progress: Progress | None = None) -> None:
@@ -170,21 +170,21 @@ class MastermindBoard(GameScreen):
         self._last_row_y = self._row_y(0)
 
     def _level_name(self) -> str:
-        return i18n.t("mastermind_level_name", length=self._code_length(), colors=self._color_count())
+        return i18n.t("code_breaker_level_name", length=self._code_length(), colors=self._color_count())
 
     def _goal_text(self) -> str:
-        return i18n.t("goal_mastermind", length=self._code_length(), colors=self._color_count())
+        return i18n.t("goal_code_breaker", length=self._code_length(), colors=self._color_count())
 
     def _hint_text(self) -> str:
-        return i18n.t("hint_mastermind")
+        return i18n.t("hint_code_breaker")
 
     def _tutorial_steps(self) -> list[TutorialStep]:
         palette_point = (self._palette_x[0], _PALETTE_Y)
         active_row_y = self._row_y(self._active_row_index())
         feedback_point = (self._feedback_x[0], active_row_y)
         return [
-            TutorialStep(palette_point, "mastermind_tutorial_drag"),
-            TutorialStep(feedback_point, "mastermind_tutorial_feedback"),
+            TutorialStep(palette_point, "code_breaker_tutorial_drag"),
+            TutorialStep(feedback_point, "code_breaker_tutorial_feedback"),
         ]
 
     def _check_solved(self) -> None:
