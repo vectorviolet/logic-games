@@ -1,6 +1,6 @@
 # Logic Games
 
-> **Status:** feature-frozen, pinned to pygamine v0.24.0. Not actively developed.
+> **Status:** feature-frozen, pinned to pygamine v1.0.0. Not actively developed.
 
 A small pygame-ce bundle of logic puzzle games, sharing one arcade shell:
 pick a game from the hub, progress unlocks level by level with a persisted
