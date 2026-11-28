@@ -11,7 +11,8 @@ assets stay browsable next to the executable.
 The ``assets/`` tree is bundled as data and unpacked to the bundle root
 (``sys._MEIPASS``); ``pygamine.resource_root`` + the startup ``os.chdir`` in
 ``__main__.py`` make every cwd-relative path resolve there, exactly as from
-source. Saves (``saves/``) are written relative to that same root.
+source. Saves are not written there: a packaged build keeps them in the user data folder
+(``progress.default_store``, docs/decisions/0002).
 """
 
 import sys

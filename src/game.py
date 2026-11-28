@@ -2,7 +2,9 @@ import pygame
 from pygamine import Application
 from pygamine import SplashScreen, standard_splash_media
 
+import i18n
 import settings
+import web
 from box_pusher_board import BoxPusherBoard
 from choice_screen import ChoiceScreen
 from classic_mode import ClassicPuzzle
@@ -54,8 +56,13 @@ class Game(Application):
             fixed_aspect=True,
         )
         # The shared publisher + pygame-logo splash every game opens with;
-        # Application.run() shows it before the main loop.
-        self.splash = SplashScreen(standard_splash_media(), skip_completely=True)
+        # Application.run() shows it before the main loop. The web build skips
+        # it (its video frames aren't staged, see scripts/build_web.py).
+        if web.is_web():
+            if not web.storage_available():
+                web.show_notice(i18n.t("storage_unavailable"))
+        else:
+            self.splash = SplashScreen(standard_splash_media(), skip_completely=True)
         self.state = self.STATE_HUB
         self._target_key: str | None = None
         self.hub_screen = ChoiceScreen("app_title", "hub_subtitle", HUB_OPTIONS, self._choose_game)
@@ -103,7 +110,9 @@ class Game(Application):
             self._back_to_target()
         elif self.state == self.STATE_TARGET:
             self._back_to_hub()
-        else:
+        elif not web.is_web():
+            # Esc on the hub quits on desktop; a browser tab has nothing to quit,
+            # so there it does nothing (the page's own tab or window closes it)
             super().on_exit_request()
 
     def handle_event(self, event: pygame.event.Event) -> None:

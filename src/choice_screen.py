@@ -18,6 +18,7 @@ import pygame
 import audio
 import i18n
 import settings
+import web
 from background import build_gradient
 from language_toggle import LanguageToggle
 from text_wrap import wrap_text
@@ -99,9 +100,11 @@ class ChoiceScreen:
         for card in self._cards:
             self._draw_card(surface, card, mouse_pos)
 
+        # a browser tab can't be quit from the game, so the hub has no hint there
         hint_key = "esc_back" if self.on_back else "esc_quit"
-        hint = self.font_small.render(i18n.t(hint_key), True, settings.TEXT_MUTED)
-        surface.blit(hint, hint.get_rect(midbottom=(settings.VIRTUAL_W // 2, settings.VIRTUAL_H - 24)))
+        if self.on_back or not web.is_web():
+            hint = self.font_small.render(i18n.t(hint_key), True, settings.TEXT_MUTED)
+            surface.blit(hint, hint.get_rect(midbottom=(settings.VIRTUAL_W // 2, settings.VIRTUAL_H - 24)))
 
         self._language_toggle.draw(surface, self.font_small, mouse_pos)
 

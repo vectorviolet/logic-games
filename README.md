@@ -20,9 +20,9 @@ Every game in the bundle gets the same chrome for free (`src/game_screen.py`):
 
 - **Progress** — solving a level unlocks the next; `Next` is disabled (and
   the arrow keys clamped) until you do. Each game tracks its own unlock
-  progress and per-level best move count independently, persisted to
-  `saves/save.json` ([pygamine](https://github.com/vectorviolet/pygamine)'s
-  `SaveStore`), and there's no real ceiling to unlock into -- see each
+  progress and per-level best move count independently, persisted with
+  [pygamine](https://github.com/vectorviolet/pygamine)'s `SaveStore` (see
+  [Where saves live](#where-saves-live)), and there's no real ceiling to unlock into -- see each
   game's own section below for how it keeps generating levels.
 - **Language** — English and Türkçe, switchable from the corner button on
   any screen, mid-level included (`src/i18n.py`).
@@ -263,6 +263,17 @@ SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy uv run python scripts/capture_screen
 CI (`.github/workflows/ci.yml`) runs pygamine's own suite, this suite with
 coverage, and the smoke test on every push.
 
+## Where saves live
+
+- **From source** (`uv run python __main__.py`): `saves/save.json` in the repo folder.
+- **A packaged build** (the zips and the installer): the user data folder, so an update or an
+  uninstall never touches your progress: `%APPDATA%\VectorViolet\logic-games\saves` on
+  Windows, `~/Library/Application Support/VectorViolet/logic-games/saves` on macOS and
+  `$XDG_DATA_HOME` (default `~/.local/share`)`/VectorViolet/logic-games/saves` on Linux. Saves
+  that 0.1.0 wrote inside its own game folder are not moved over.
+- **The browser build**: the browser's localStorage (per browser and per site; clearing site
+  data clears it).
+
 ## Building a release
 
 ```bash
@@ -270,9 +281,27 @@ uv run --group build pyinstaller logic-games.spec --noconfirm
 ```
 
 produces a standalone onedir bundle in `dist/logic-games/`. Pushing a
-`v*` tag (`git tag v0.1.0 && git push origin v0.1.0`) makes
-`.github/workflows/release.yml` build Windows/macOS/Linux zips and publish
-them as a GitHub Release; "Run workflow" builds them without releasing.
+`v*` tag (`git tag v0.2.0 && git push origin v0.2.0`) makes
+`.github/workflows/release.yml` build Windows/macOS/Linux zips, the browser build and the Windows
+installer, publish them as a GitHub Release and push the browser build to itch.io's `html5`
+channel; "Run workflow" builds them without releasing.
+
+The Windows installer is `packaging/logic-games.iss` (Inno Setup 6, English and Turkish; the
+release workflow compiles it from the Windows zip). To build it by hand after the PyInstaller
+step: `iscc /DAppVersion=0.2.0 packaging\logic-games.iss` (writes `installer-out/`).
+
+### Browser build
+
+```bash
+uv run python scripts/build_web.py              # stage + pygbag (needs internet), result in build/web/
+uv run python scripts/build_web.py --stage-only # stage only, no download
+cd build/web && python -m http.server           # then open http://127.0.0.1:8000 (pygbag fetches the browser runtime differently on "localhost")
+```
+
+The build uses a pinned [pygbag](https://github.com/pygame-web/pygbag) (run through `uvx`).
+Open it through a web server, not by double-clicking `index.html`. Esc on the hub does nothing in
+the browser (there is nothing to quit); close the tab instead. See
+[ADR 0001](docs/decisions/0001-web-build.md).
 
 ## License
 

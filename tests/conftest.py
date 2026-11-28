@@ -5,6 +5,9 @@ cwd == repo root).
 """
 
 import os
+import platform
+import sys
+from types import SimpleNamespace
 
 # Dummy SDL drivers so pygame can run headless (e.g. in CI) without opening a
 # real window or probing for a sound device. Must be set before pygame is
@@ -58,3 +61,30 @@ def _isolate_save_directory(tmp_path, monkeypatch):
     that to a fresh per-test tmp_path so tests never read or write the
     real save file, and never leak solved/unlocked state between tests."""
     monkeypatch.setattr(progress, "_DEFAULT_DIRECTORY", str(tmp_path / "saves"))
+
+
+class FakeStorage:
+    """The part of the browser's localStorage the game uses."""
+
+    def __init__(self):
+        self.items: dict[str, str] = {}
+
+    def getItem(self, key):  # noqa: N802
+        return self.items.get(key)
+
+    def setItem(self, key, value):  # noqa: N802
+        self.items[key] = value
+
+    def removeItem(self, key):  # noqa: N802
+        self.items.pop(key, None)
+
+
+@pytest.fixture
+def browser(monkeypatch):
+    """The page (`platform.window`), with the process pretending to run in it."""
+    notice = SimpleNamespace(textContent="")
+    document = SimpleNamespace(getElementById=lambda name: notice)
+    window = SimpleNamespace(localStorage=FakeStorage(), document=document, notice=notice)
+    monkeypatch.setattr(platform, "window", window, raising=False)
+    monkeypatch.setattr(sys, "platform", "emscripten")
+    return window

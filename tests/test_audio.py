@@ -28,7 +28,7 @@ def up(puzzle, pos):
 
 def test_every_named_sound_file_exists_and_loads():
     for name in audio._FILES:
-        audio.play(name)  # must not raise -- confirms the file is present and a valid WAV
+        audio.play(name)  # must not raise -- confirms the file is present and a valid sound file
 
 
 def test_unknown_sound_name_raises():
