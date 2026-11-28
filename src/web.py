@@ -7,8 +7,11 @@ with fakes. On desktop none of them is ever called.
 
 from __future__ import annotations
 
+import logging
 import sys
 from typing import Any
+
+logger = logging.getLogger(__name__)
 
 
 def is_web() -> bool:
@@ -40,4 +43,8 @@ def storage_available() -> bool:
 
 def show_notice(message: str) -> None:
     """Shows `message` in the page's notice box (web/template.tmpl); an empty one hides it."""
-    _window().document.getElementById("storage-notice").textContent = message
+    box = _window().document.getElementById("storage-notice")
+    if box is None:
+        logger.warning("The page has no #storage-notice element; not showing: %s", message)
+        return
+    box.textContent = message

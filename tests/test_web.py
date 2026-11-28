@@ -78,6 +78,21 @@ def test_blocked_storage_shows_the_notice(browser):
     assert browser.notice.textContent == i18n.t("storage_unavailable")
 
 
+def test_the_notice_follows_the_language_while_storage_is_blocked(browser):
+    _block_storage(browser)
+    game = Game()
+    english = browser.notice.textContent
+    i18n.set_language("tr")
+    game.update()
+    assert browser.notice.textContent == i18n.t("storage_unavailable") != english
+
+
+def test_a_page_without_a_notice_box_does_not_crash_the_game(browser):
+    _block_storage(browser)
+    browser.document.getElementById = lambda name: None
+    Game()  # logs a warning and goes on
+
+
 def test_the_storage_notice_is_translated():
     english = i18n.t("storage_unavailable")
     i18n.set_language("tr")

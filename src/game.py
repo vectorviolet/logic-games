@@ -43,6 +43,7 @@ HUB_OPTIONS = (
 
 
 class Game(Application):
+    _storage_blocked = False  # web only: the browser refuses localStorage
     STATE_HUB = "hub"
     STATE_TARGET = "target"
     STATE_MECHANIC = "mechanic"
@@ -58,12 +59,13 @@ class Game(Application):
         # The shared publisher + pygame-logo splash every game opens with;
         # Application.run() shows it before the main loop. The web build skips
         # it (its video frames aren't staged, see scripts/build_web.py).
-        if web.is_web():
-            if not web.storage_available():
-                web.show_notice(i18n.t("storage_unavailable"))
-        else:
+        if not web.is_web():
             self.splash = SplashScreen(standard_splash_media(), skip_completely=True)
+        elif not web.storage_available():
+            self._storage_blocked = True
+            self._show_storage_notice()
         self.state = self.STATE_HUB
+        self._notice_language = i18n.get_language()
         self._target_key: str | None = None
         self.hub_screen = ChoiceScreen("app_title", "hub_subtitle", HUB_OPTIONS, self._choose_game)
         self.target_screen = ChoiceScreen("water_jug_title", "choose_target_subtitle",
@@ -125,7 +127,14 @@ class Game(Application):
         else:
             self.puzzle.handle_event(event, self.mouse.position)
 
+    def _show_storage_notice(self) -> None:
+        self._notice_language = i18n.get_language()
+        web.show_notice(i18n.t("storage_unavailable"))
+
     def update(self) -> None:
+        # the notice is page text, not drawn by the game: keep it in the current language
+        if self._storage_blocked and self._notice_language != i18n.get_language():
+            self._show_storage_notice()
         if self.state == self.STATE_PLAY:
             dt = self.clock.get_time() / 1000.0
             self.puzzle.update(dt, self.mouse.position)

@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = (ROOT / "packaging" / "logic-games.iss").read_text(encoding="utf-8")
 RELEASE = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
 CI = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
-PUBLISH_JOBS = ("release", "publish-web", "attach-web", "attach-installer")
+PUBLISH_JOBS = ("release", "publish-itch", "publish-web", "attach-web", "attach-installer")
 
 # Inno Setup's bundled message files, by the language code the game uses.
 INNO_LANGUAGES = {"en": "compiler:Default.isl", "tr": "compiler:Languages\\Turkish.isl"}

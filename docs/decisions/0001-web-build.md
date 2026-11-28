@@ -40,7 +40,7 @@ the others.
   Vorbis (`assets/sounds/*.ogg`) for both builds. The sources are CC0 Freesound clips, which
   allow it; `assets/SOURCES.yaml` records the transcode. One file per sound serves both builds.
 - **Release:** `release.yml` gains `web` (build, check itch.io's HTML5 limits, zip), `installer`
-  (see below), `publish-web` (butler push to the `html5` channel with the org `BUTLER_API_KEY`),
+  (see below), `publish-itch` (the desktop builds to the `windows`, `linux` and `osx` channels, as in Highrise), `publish-web` (butler push to the `html5` channel with the org `BUTLER_API_KEY`),
   `attach-web` and `attach-installer`. The publishing jobs run only on a version-tag push, and the
   attach jobs only after the desktop release succeeded, so a failed desktop build never leaves a
   half-published release. The web and installer builds are independent of each other.
