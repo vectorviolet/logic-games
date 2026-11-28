@@ -1,12 +1,12 @@
 import pygame
 import pytest
 
+from box_pusher_board import BoxPusherBoard
 from classic_mode import ClassicPuzzle
+from code_breaker_board import CodeBreakerBoard
 from exact_mode import ExactPuzzle
 from game import Game
 from hanoi_board import HanoiBoard
-from code_breaker_board import CodeBreakerBoard
-from box_pusher_board import BoxPusherBoard
 
 
 @pytest.fixture

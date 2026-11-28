@@ -5,7 +5,7 @@ and pull_moves() (the reverse of a push, used only by box_pusher_generator.py
 to build a guaranteed-solvable starting position by working backward from
 the goal).
 
-Both use the standard "macro-move" trick real Box Pusher solvers rely on to
+Both use the standard "macro-move" trick push-puzzle solvers rely on to
 keep the state space small: walking between actions is free (a flood fill,
 not a search dimension), so only push (or, for generation, pull) actions
 count as state transitions, and two player positions in the same walkable
@@ -110,7 +110,7 @@ def reachable_states(walls: frozenset[Cell], width: int, height: int,
                       max_states: int | None = None, max_seconds: float | None = None) -> dict[State, int]:
     """Forward BFS over push-moves from the real starting position,
     canonical-player-deduped. Distance is in *pushes* -- walking between
-    pushes is free, matching how Box Pusher difficulty is normally measured
+    pushes is free, matching how push-puzzle difficulty is normally measured
     (see the module docstring)."""
     deadline = time.perf_counter() + max_seconds if max_seconds is not None else None
     start_region = reachable_region(walls, start_boxes, width, height, start_player)

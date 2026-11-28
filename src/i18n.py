@@ -38,13 +38,13 @@ _STRINGS: dict[str, dict[str, str]] = {
         "code_breaker_level_name": "{length}-Peg, {colors}-Color",
         "goal_code_breaker": "Goal: crack the secret {length}-peg, {colors}-color code",
         "hint_code_breaker": "Drag a color onto a slot to guess -- black peg = right color & spot, "
-                            "white peg = right color, wrong spot  •  R reset  •  Esc menu",
+                             "white peg = right color, wrong spot  •  R reset  •  Esc menu",
         "hub_box_pusher_name": "Box Pusher",
         "hub_box_pusher_desc": "Push boxes onto their targets, one careful step at a time.",
         "box_pusher_box_count_name": "{count} Boxes",
         "goal_box_pusher": "Goal: push every box onto its target",
         "hint_box_pusher": "WASD to move, walk into a box to push it  •  click an adjacent cell to step  "
-                        "•  R reset  •  Esc menu",
+                           "•  R reset  •  Esc menu",
         "choose_target_subtitle": "Choose a target mode",
         "choose_mechanic_subtitle": "Choose how you can move water",
         "target_classic_name": "Free Target",
@@ -90,7 +90,7 @@ _STRINGS: dict[str, dict[str, str]] = {
         "traffic_jam_tutorial_exit": "Drive it all the way through the exit on the right to win.",
         "code_breaker_tutorial_drag": "Drag a color onto a slot to place your guess.",
         "code_breaker_tutorial_feedback": "Once a guess is complete: black peg = right color & spot, "
-                                         "white peg = right color, wrong spot.",
+                                          "white peg = right color, wrong spot.",
         "box_pusher_tutorial_move": "Use WASD to move -- walk into a box to push it.",
         "box_pusher_tutorial_goal": "Push every box onto a target cell like this one to win.",
     },
@@ -116,13 +116,13 @@ _STRINGS: dict[str, dict[str, str]] = {
         "code_breaker_level_name": "{length} Hane, {colors} Renk",
         "goal_code_breaker": "Hedef: gizli {length} haneli, {colors} renkli kodu bulun",
         "hint_code_breaker": "Bir rengi bir yuvaya sürükleyerek tahmin edin -- siyah boncuk = doğru renk ve konum, "
-                            "beyaz boncuk = doğru renk, yanlış konum  •  R sıfırla  •  Esc menü",
+                             "beyaz boncuk = doğru renk, yanlış konum  •  R sıfırla  •  Esc menü",
         "hub_box_pusher_name": "Kutu İtici",
         "hub_box_pusher_desc": "Kutuları tek tek dikkatlice hedeflerine itin.",
         "box_pusher_box_count_name": "{count} Kutu",
         "goal_box_pusher": "Hedef: her kutuyu kendi hedefine itin",
         "hint_box_pusher": "Hareket için WASD, bir kutuya doğru yürüyerek onu itin  •  bitişik bir hücreye "
-                        "tıklayarak adım atın  •  R sıfırla  •  Esc menü",
+                           "tıklayarak adım atın  •  R sıfırla  •  Esc menü",
         "choose_target_subtitle": "Bir hedef modu seçin",
         "choose_mechanic_subtitle": "Suyu nasıl taşıyacağınızı seçin",
         "target_classic_name": "Serbest Hedef",
@@ -168,7 +168,7 @@ _STRINGS: dict[str, dict[str, str]] = {
         "traffic_jam_tutorial_exit": "Kazanmak için onu sağdaki çıkıştan tamamen dışarı sürün.",
         "code_breaker_tutorial_drag": "Tahmininizi oluşturmak için bir rengi bir yuvaya sürükleyin.",
         "code_breaker_tutorial_feedback": "Bir tahmin tamamlandığında: siyah boncuk = doğru renk ve konum, "
-                                         "beyaz boncuk = doğru renk, yanlış konum.",
+                                          "beyaz boncuk = doğru renk, yanlış konum.",
         "box_pusher_tutorial_move": "Hareket için WASD kullanın -- bir kutuya doğru yürüyerek onu itin.",
         "box_pusher_tutorial_goal": "Kazanmak için her kutuyu bunun gibi bir hedef hücreye itin.",
     },

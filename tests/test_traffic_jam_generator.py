@@ -56,7 +56,7 @@ def test_generated_boards_are_solvable(sample_levels):
     # deterministic test rather than an occasionally slow one.
     for index, level in sample_levels.items():
         states = reachable_states(level.vehicles, level.start, GRID_SIZE, max_states=5000,
-                                    target_exit_bonus=TARGET_EXIT_BONUS)
+                                  target_exit_bonus=TARGET_EXIT_BONUS)
         assert any(is_solved(level.vehicles, s, GRID_SIZE) for s in states), index
 
 

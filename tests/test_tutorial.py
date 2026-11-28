@@ -14,12 +14,12 @@ import pygame
 import pytest
 from pygamine import SaveStore
 
+from box_pusher_board import BoxPusherBoard
+from code_breaker_board import CodeBreakerBoard
 from game_screen import GameScreen
 from hanoi_board import HanoiBoard
-from code_breaker_board import CodeBreakerBoard
 from progress import Progress
 from traffic_jam_board import TrafficJamBoard
-from box_pusher_board import BoxPusherBoard
 from tutorial import Tutorial, TutorialStep
 
 _real_build_tutorial_if_due = GameScreen._build_tutorial_if_due

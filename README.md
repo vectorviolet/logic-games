@@ -181,9 +181,9 @@ cell (the arrow keys still switch levels, same as everywhere else in the
 bundle). Walking into a box pushes it forward one cell if the cell beyond
 it is clear, and does nothing (with a shake) if it isn't -- there's no
 pulling, so a box shoved into a corner facing the wrong way is stuck there
-for good, same as the real game. Clicking a floor cell right next to the
+for good, as in the classic puzzle. Clicking a floor cell right next to the
 player is a one-step shortcut for the same move. Only *pushes* count as a
-move -- walking to get into position is free, matching how Box Pusher
+move -- walking to get into position is free, matching how push-puzzle
 difficulty is normally measured.
 
 ![Box Pusher](docs/box_pusher_static.png)
@@ -255,6 +255,9 @@ uv run python scripts/solve_levels.py
 
 # headless boot check -- also runs the real run(): splash + main loop
 SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy uv run python scripts/smoke_test.py
+
+# retake every screenshot in docs/ (1920x1080, on a throwaway save)
+SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy uv run python scripts/capture_screenshots.py
 ```
 
 CI (`.github/workflows/ci.yml`) runs pygamine's own suite, this suite with

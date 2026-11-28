@@ -74,7 +74,7 @@ _FEEDBACK_WHITE = (236, 238, 244)
 
 
 def score_guess(secret: list[int], guess: list[int]) -> tuple[int, int]:
-    """Classic Code Breaker feedback: (black, white) pegs for `guess` against
+    """Classic code-breaking feedback: (black, white) pegs for `guess` against
     `secret`. Black = right color in the right slot. White = right color,
     wrong slot -- repeated colors need care here (a color's white count
     can't exceed how many of it are actually left over on each side once

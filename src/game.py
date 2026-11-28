@@ -3,13 +3,13 @@ from pygamine import Application
 from pygamine import SplashScreen, standard_splash_media
 
 import settings
+from box_pusher_board import BoxPusherBoard
 from choice_screen import ChoiceScreen
 from classic_mode import ClassicPuzzle
+from code_breaker_board import CodeBreakerBoard
 from exact_mode import ExactPuzzle
 from hanoi_board import HanoiBoard
-from code_breaker_board import CodeBreakerBoard
 from traffic_jam_board import TrafficJamBoard
-from box_pusher_board import BoxPusherBoard
 
 TARGET_MODES = {
     "classic": ClassicPuzzle,

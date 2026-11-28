@@ -102,36 +102,36 @@ class TrafficJamLevel:
 CURATED_LEVELS: tuple[TrafficJamLevel, ...] = (
     # true minimum: 1 move, 4 vehicles
     TrafficJamLevel((Vehicle("H", 2), Vehicle("H", 3), Vehicle("H", 2), Vehicle("H", 2)),
-                  ((2, 0), (5, 0), (4, 2), (5, 3))),
+                    ((2, 0), (5, 0), (4, 2), (5, 3))),
     # true minimum: 2 moves, 4 vehicles
     TrafficJamLevel((Vehicle("H", 2), Vehicle("V", 3), Vehicle("V", 2), Vehicle("H", 3)),
-                  ((2, 0), (2, 2), (3, 1), (1, 2))),
+                    ((2, 0), (2, 2), (3, 1), (1, 2))),
     # true minimum: 3 moves, 4 vehicles
     TrafficJamLevel((Vehicle("H", 2), Vehicle("V", 2), Vehicle("V", 2), Vehicle("V", 2)),
-                  ((2, 0), (2, 3), (1, 2), (0, 3))),
+                    ((2, 0), (2, 3), (1, 2), (0, 3))),
     # true minimum: 4 moves, 4 vehicles
     TrafficJamLevel((Vehicle("H", 2), Vehicle("H", 2), Vehicle("V", 3), Vehicle("H", 3)),
-                  ((2, 0), (4, 3), (0, 4), (3, 2))),
+                    ((2, 0), (4, 3), (0, 4), (3, 2))),
     # true minimum: 5 moves, 4 vehicles
     TrafficJamLevel((Vehicle("H", 2), Vehicle("H", 3), Vehicle("V", 3), Vehicle("V", 3)),
-                  ((2, 0), (5, 2), (3, 1), (0, 4))),
+                    ((2, 0), (5, 2), (3, 1), (0, 4))),
     # true minimum: 6 moves, 4 vehicles
     TrafficJamLevel((Vehicle("H", 2), Vehicle("V", 3), Vehicle("V", 3), Vehicle("H", 2)),
-                  ((2, 2), (0, 4), (3, 3), (4, 4))),
+                    ((2, 2), (0, 4), (3, 3), (4, 4))),
     # true minimum: 7 moves, 5 vehicles
     TrafficJamLevel((Vehicle("H", 2), Vehicle("V", 3), Vehicle("V", 3), Vehicle("H", 2), Vehicle("H", 2)),
-                  ((2, 1), (3, 2), (0, 4), (5, 3), (4, 3))),
+                    ((2, 1), (3, 2), (0, 4), (5, 3), (4, 3))),
     # true minimum: 8 moves, 5 vehicles
     TrafficJamLevel((Vehicle("H", 2), Vehicle("V", 2), Vehicle("H", 3), Vehicle("V", 3), Vehicle("H", 3)),
-                  ((2, 0), (4, 0), (5, 1), (1, 3), (3, 0))),
+                    ((2, 0), (4, 0), (5, 1), (1, 3), (3, 0))),
     # true minimum: 9 moves, 8 vehicles
     TrafficJamLevel((Vehicle("H", 2), Vehicle("V", 2), Vehicle("V", 2), Vehicle("H", 2), Vehicle("V", 3),
-                   Vehicle("V", 2), Vehicle("H", 2), Vehicle("V", 3)),
-                  ((2, 1), (2, 3), (4, 3), (5, 4), (3, 2), (0, 2), (1, 3), (2, 4))),
+                     Vehicle("V", 2), Vehicle("H", 2), Vehicle("V", 3)),
+                    ((2, 1), (2, 3), (4, 3), (5, 4), (3, 2), (0, 2), (1, 3), (2, 4))),
     # true minimum: 11 moves, 8 vehicles
     TrafficJamLevel((Vehicle("H", 2), Vehicle("V", 3), Vehicle("V", 2), Vehicle("H", 3), Vehicle("V", 2),
-                   Vehicle("V", 3), Vehicle("H", 2), Vehicle("H", 2)),
-                  ((2, 1), (1, 4), (4, 1), (3, 1), (1, 0), (3, 0), (5, 2), (5, 4))),
+                     Vehicle("V", 3), Vehicle("H", 2), Vehicle("H", 2)),
+                    ((2, 1), (1, 4), (4, 1), (3, 1), (1, 0), (3, 0), (5, 2), (5, 4))),
 )
 
 
