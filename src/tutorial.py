@@ -17,9 +17,12 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import Sequence
+from typing import TYPE_CHECKING, Sequence
 
 import pygame
+
+if TYPE_CHECKING:
+    from pygame.typing import Point
 
 import audio
 import i18n
@@ -43,7 +46,7 @@ class TutorialStep:
     #: a real, current screen position (e.g. a specific jug's center) --
     #: computed once, after the board's first level has finished setting
     #: up, not a guess at where something will later end up
-    point: tuple[float, float]
+    point: Point
     text_key: str
 
 
@@ -94,7 +97,7 @@ class Tutorial:
         self._draw_ring(surface, step.point)
         self._draw_box(surface, font, font_small, step)
 
-    def _draw_ring(self, surface: pygame.Surface, point: tuple[float, float]) -> None:
+    def _draw_ring(self, surface: pygame.Surface, point: Point) -> None:
         radius = round(
             _RING_RADIUS + math.sin(self._t * _RING_PULSE_SPEED) * _RING_PULSE
         )
@@ -117,7 +120,7 @@ class Tutorial:
         content_h = len(lines) * line_h + 10 + font_small.get_height()
         box = pygame.Rect(0, 0, _BOX_MAX_WIDTH, content_h + _BOX_PAD * 2)
 
-        px, py = step.point
+        px, py = step.point[0], step.point[1]
         if px < settings.VIRTUAL_W / 2:
             box.left = round(px + _BOX_GAP)
         else:

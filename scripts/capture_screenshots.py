@@ -39,6 +39,7 @@ import i18n  # noqa: E402
 import progress  # noqa: E402
 import settings  # noqa: E402
 from game import Game  # noqa: E402
+from game_screen import GameScreen  # noqa: E402
 from levels import CLASSIC_LEVELS  # noqa: E402
 
 OUTPUT_SIZE = (1920, 1080)
@@ -62,7 +63,8 @@ class Session:
         self.pos: tuple[float, float] = _AWAY
 
     @property
-    def puzzle(self):
+    def puzzle(self) -> GameScreen:
+        assert self.game.puzzle is not None
         return self.game.puzzle
 
     def unlock(self, mode: str, mechanic: str, levels: int) -> None:

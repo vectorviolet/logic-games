@@ -96,15 +96,15 @@ class HanoiBoard(GameScreen):
         n = self._disk_count()
         return i18n.t("goal_hanoi", optimal=2**n - 1)
 
-    def _hint_text(self) -> str:
+    def _hint_text(self) -> str:  # noqa: PLR6301 -- overrides the hook
         return i18n.t("hint_hanoi")
 
     def _tutorial_steps(self) -> list[TutorialStep]:
         top_disk_point = self._disk_center(0, len(self.pegs[0]) - 1)
         last_peg_point = self._disk_center(len(self.peg_x) - 1, 0)
         return [
-            TutorialStep(tuple(top_disk_point), "hanoi_tutorial_drag"),
-            TutorialStep(tuple(last_peg_point), "hanoi_tutorial_goal"),
+            TutorialStep(top_disk_point, "hanoi_tutorial_drag"),
+            TutorialStep(last_peg_point, "hanoi_tutorial_goal"),
         ]
 
     def _check_solved(self) -> None:
@@ -152,6 +152,7 @@ class HanoiBoard(GameScreen):
     def _handle_mouse_up(self, pos: tuple[float, float]) -> None:
         if self._drag_peg is None:
             return
+        assert self._drag_disk is not None
         source, disk = self._drag_peg, self._drag_disk
         source_index = len(self.pegs[source]) - 1
         self._drag_peg = None
@@ -174,7 +175,7 @@ class HanoiBoard(GameScreen):
             audio.play("click")
         elif target is not None:
             # dropped on a real (but illegal) peg -- as opposed to open
-            # space, which is just a cancelled drag and gets no sound
+            # space, which is just a canceled drag and gets no sound
             audio.play("error")
             self._shake = (source, source_index, _SHAKE_DURATION)
 

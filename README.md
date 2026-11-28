@@ -260,8 +260,10 @@ SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy uv run python scripts/smoke_test.py
 SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy uv run python scripts/capture_screenshots.py
 ```
 
-CI (`.github/workflows/ci.yml`) runs pygamine's own suite, this suite with
-coverage, and the smoke test on every push.
+CI (`.github/workflows/ci.yml`) runs on every pull request to `main`, every push to `main` and
+every merge-queue group: ruff (lint and format check), codespell (American English), mypy,
+pygamine's own suite, this suite with coverage, the smoke test and the web staging check.
+Locally: `uv run --group dev ruff check .`, `ruff format --check .`, `mypy` and `codespell`.
 
 ## Where saves live
 

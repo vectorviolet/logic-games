@@ -15,6 +15,10 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   startup splash, and Esc on the hub does nothing there (nothing to quit).
 - A Windows installer (`logic-games-windows-setup.exe`, English and Turkish) on every release.
 - CI stages the web bundle on every push, so a broken web build shows up before a release.
+- Development tooling to the same standard as the other games: ruff (lint and Black-style
+  format), mypy, codespell (American English) and pytest-xdist, with Dependabot and CodeRabbit
+  configs. CI now has lint, spelling, type-check, engine-test, app-test (with a coverage badge on
+  the `badges` branch), smoke-test and web-staging jobs, and also runs on the merge queue.
 
 ### Changed
 

@@ -128,10 +128,10 @@ class TrafficJamBoard(GameScreen):
     def _level_name(self) -> str:
         return i18n.t("traffic_jam_vehicle_count_name", count=len(self.vehicles))
 
-    def _goal_text(self) -> str:
+    def _goal_text(self) -> str:  # noqa: PLR6301 -- overrides the hook
         return i18n.t("goal_traffic_jam")
 
-    def _hint_text(self) -> str:
+    def _hint_text(self) -> str:  # noqa: PLR6301 -- overrides the hook
         return i18n.t("hint_traffic_jam")
 
     def _tutorial_steps(self) -> list[TutorialStep]:
@@ -141,7 +141,7 @@ class TrafficJamBoard(GameScreen):
             _BOARD_TOP + (TARGET_ROW + 0.5) * _CELL,
         )
         return [
-            TutorialStep(tuple(target_point), "traffic_jam_tutorial_drag"),
+            TutorialStep(target_point, "traffic_jam_tutorial_drag"),
             TutorialStep(exit_point, "traffic_jam_tutorial_exit"),
         ]
 
@@ -186,6 +186,7 @@ class TrafficJamBoard(GameScreen):
     def _handle_mouse_up(self, _pos: tuple[float, float]) -> None:
         if self._drag_index is None:
             return
+        assert self._drag_origin is not None
         index = self._drag_index
         self._drag_index = None
         vehicle = self.vehicles[index]
@@ -216,6 +217,7 @@ class TrafficJamBoard(GameScreen):
         if self._drag_index is not None:
             index = self._drag_index
             vehicle = self.vehicles[index]
+            assert self._drag_origin is not None
             row, col = self._drag_origin
             low, high = self._drag_range
             left = _board_left()
@@ -277,7 +279,8 @@ class TrafficJamBoard(GameScreen):
                 lifted=True,
             )
 
-    def _draw_board(self, surface: pygame.Surface) -> None:
+    @staticmethod
+    def _draw_board(surface: pygame.Surface) -> None:
         left = _board_left()
         board_rect = pygame.Rect(left, _BOARD_TOP, GRID_SIZE * _CELL, GRID_SIZE * _CELL)
         pygame.draw.rect(surface, settings.BG_BOTTOM, board_rect, border_radius=6)

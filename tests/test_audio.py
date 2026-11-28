@@ -73,7 +73,7 @@ def test_releasing_over_open_space_plays_no_pour_or_error_sound(sounds):
     up(puzzle, (settings.VIRTUAL_W - 5, 5))
     assert sounds == [
         "clink"
-    ]  # just the pickup, no pour/error for a plain cancelled drag
+    ]  # just the pickup, no pour/error for a plain canceled drag
 
 
 def test_filling_from_the_faucet_plays_pour(sounds):

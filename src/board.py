@@ -10,7 +10,7 @@ GameScreen, the base every bundled game shares.
 from __future__ import annotations
 
 import math
-from typing import Callable
+from typing import Any, Callable
 
 import pygame
 
@@ -59,13 +59,13 @@ class PuzzleBoard(GameScreen):
     def _goal_text(self) -> str:
         raise NotImplementedError
 
-    def _generate_level(self, index: int):
+    def _generate_level(self, index: int) -> Any:
         """Procedurally build the level at `index`, once it's past LEVELS."""
         raise NotImplementedError
 
     # -- level lifecycle ------------------------------------------------------
 
-    def _level_at(self, index: int):
+    def _level_at(self, index: int) -> Any:
         if index < len(self.LEVELS):
             return self.LEVELS[index]
         return self._generate_level(index)
@@ -79,10 +79,11 @@ class PuzzleBoard(GameScreen):
 
     def _tutorial_steps(self) -> list[TutorialStep]:
         steps = [
-            TutorialStep(tuple(self.jugs[0].pos), "water_jug_tutorial_pour"),
+            TutorialStep(self.jugs[0].pos, "water_jug_tutorial_pour"),
             TutorialStep((settings.VIRTUAL_W // 2, 78), "water_jug_tutorial_goal"),
         ]
         if self.allow_fill_drain:
+            assert self.faucet_rect is not None
             steps.append(
                 TutorialStep(self.faucet_rect.center, "water_jug_tutorial_fill_drain")
             )
@@ -175,6 +176,7 @@ class PuzzleBoard(GameScreen):
                 succeeded = True
                 self._particles.burst(source.top_pos, target.top_pos, settings.DROPLET)
         elif self.hover_special == "faucet" and source.amount < source.capacity:
+            assert self.faucet_rect is not None
             source.amount = source.capacity
             self.moves += 1
             succeeded = True
@@ -182,6 +184,7 @@ class PuzzleBoard(GameScreen):
                 self.faucet_rect.center, source.top_pos, settings.DROPLET
             )
         elif self.hover_special == "drain" and source.amount > 0:
+            assert self.drain_rect is not None
             source.amount = 0
             self.moves += 1
             succeeded = True
@@ -195,7 +198,7 @@ class PuzzleBoard(GameScreen):
             # they dropped it on something real (a jug, the faucet, the
             # drain) and it still did nothing -- e.g. that jug's already
             # full/empty -- as opposed to just releasing over open space,
-            # which is a normal cancelled drag and gets no sound at all
+            # which is a normal canceled drag and gets no sound at all
             audio.play("error")
             source.trigger_shake()
 
@@ -230,6 +233,8 @@ class PuzzleBoard(GameScreen):
             self.hover_index = hovered.index if hovered else None
             self.hover_special = None
             if self.hover_index is None and self.allow_fill_drain:
+                assert self.faucet_rect is not None
+                assert self.drain_rect is not None
                 if self.faucet_rect.collidepoint(mouse_pos):
                     self.hover_special = "faucet"
                 elif self.drain_rect.collidepoint(mouse_pos):
@@ -276,6 +281,7 @@ class PuzzleBoard(GameScreen):
 
     def _draw_faucet(self, surface: pygame.Surface) -> None:
         rect = self.faucet_rect
+        assert rect is not None
         pygame.draw.rect(
             surface,
             self._flank_color("faucet"),
@@ -308,6 +314,7 @@ class PuzzleBoard(GameScreen):
 
     def _draw_drain(self, surface: pygame.Surface) -> None:
         rect = self.drain_rect
+        assert rect is not None
         pygame.draw.rect(
             surface,
             self._flank_color("drain"),

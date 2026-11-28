@@ -129,7 +129,7 @@ def _drawn_texts(screen):
     real = screen.font_small
 
     class Spy:
-        def render(self, text, *args, **kwargs):
+        def render(self, text, *args, **kwargs):  # noqa: PLR6301 -- a stand-in for Font
             drawn.append(text)
             return real.render(text, *args, **kwargs)
 

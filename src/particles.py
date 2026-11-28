@@ -8,7 +8,12 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass
 
+from typing import TYPE_CHECKING
+
 import pygame
+
+if TYPE_CHECKING:
+    from pygame.typing import Point
 
 _GRAVITY = 700.0
 
@@ -32,8 +37,8 @@ class ParticleSystem:
 
     def burst(
         self,
-        origin: tuple[float, float],
-        target: tuple[float, float],
+        origin: Point,
+        target: Point,
         color: tuple[int, int, int],
         count: int = 10,
         speed: float = 260.0,
@@ -63,7 +68,7 @@ class ParticleSystem:
             )
 
     def fountain(
-        self, origin: tuple[float, float], color: tuple[int, int, int], count: int = 14
+        self, origin: Point, color: tuple[int, int, int], count: int = 14
     ) -> None:
         """An upward, all-directions pop -- used for the level-solved celebration."""
         for _ in range(count):

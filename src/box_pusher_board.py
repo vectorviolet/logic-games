@@ -91,10 +91,10 @@ class BoxPusherBoard(GameScreen):
     def _level_name(self) -> str:
         return i18n.t("box_pusher_box_count_name", count=len(self.targets))
 
-    def _goal_text(self) -> str:
+    def _goal_text(self) -> str:  # noqa: PLR6301 -- overrides the hook
         return i18n.t("goal_box_pusher")
 
-    def _hint_text(self) -> str:
+    def _hint_text(self) -> str:  # noqa: PLR6301 -- overrides the hook
         return i18n.t("hint_box_pusher")
 
     def _tutorial_steps(self) -> list[TutorialStep]:

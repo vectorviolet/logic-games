@@ -21,7 +21,7 @@ RENDER_PAD = 14
 
 
 class Jug:
-    def __init__(self, index: int, capacity: int, home_rect: pygame.Rect):
+    def __init__(self, index: int, capacity: int, home_rect: pygame.Rect) -> None:
         self.index = index
         self.capacity = capacity
         self.home_rect = home_rect

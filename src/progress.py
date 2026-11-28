@@ -15,6 +15,8 @@ every Progress() built with no explicit store -- see tests/conftest.py.
 
 from __future__ import annotations
 
+from typing import Any
+
 import web
 from pygamine import SaveStore, packaged_data_dir
 
@@ -67,7 +69,7 @@ def migrate_renamed_games(data: dict) -> dict:
     to its new id: "rush_hour:classic" -> "traffic_jam:classic" and the
     tutorials-seen entries. When both an old and a new entry exist, the
     better progress of the two is kept."""
-    migrated = {}
+    migrated: dict[str, Any] = {}
     for key, value in data.items():
         if key == _TUTORIALS_KEY:
             continue
@@ -77,7 +79,7 @@ def migrate_renamed_games(data: dict) -> dict:
             value = _merge_entries(migrated[new_key], value)
         migrated[new_key] = value
     if _TUTORIALS_KEY in data:
-        seen = {}
+        seen: dict[str, bool] = {}
         for game_id, flag in data[_TUTORIALS_KEY].items():
             new_id = _RENAMED_GAME_IDS.get(game_id, game_id)
             seen[new_id] = bool(flag) or seen.get(new_id, False)

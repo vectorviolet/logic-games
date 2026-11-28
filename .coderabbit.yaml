@@ -34,7 +34,7 @@ reviews:
         - American English in identifiers, comments and strings.
     - path: "tests/**"
       instructions: |
-        - Tests must never touch the real `saves/` folder (the `saves_in_tmp` fixture must not be bypassed).
+        - Tests must never touch the real `saves/` folder (the autouse `_isolate_save_directory` fixture in tests/conftest.py must not be bypassed).
         - Flag tests that were weakened or removed (assertions dropped, broader tolerances) without a stated reason.
     - path: "src/pygamine/**"
       instructions: "Submodule pointer bump only; do not review the engine code here."

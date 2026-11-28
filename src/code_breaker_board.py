@@ -29,7 +29,8 @@ from __future__ import annotations
 import colorsys
 import random
 from collections import Counter
-from typing import Callable
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, Callable
 
 import pygame
 
@@ -39,6 +40,9 @@ import settings
 from game_screen import GameScreen
 from progress import Progress
 from tutorial import TutorialStep
+
+if TYPE_CHECKING:
+    from pygame.typing import Point
 
 MODE_KEY = "code_breaker"
 _MECHANIC_KEY = "classic"
@@ -126,7 +130,7 @@ def _palette_positions(colors: int) -> list[int]:
 
 def _draw_peg(
     surface: pygame.Surface,
-    center: tuple[float, float],
+    center: Point,
     radius: int,
     fill: tuple[int, int, int],
     border: tuple[int, int, int],
@@ -153,7 +157,7 @@ class CodeBreakerBoard(GameScreen):
         self._palette_x: list[int] = []
         self._colors_count = 0
         #: ("slot", index) or ("palette", index) -- only used to know
-        #: whether a cancelled drag needs to leave a slot cleared (it
+        #: whether a canceled drag needs to leave a slot cleared (it
         #: already is, cleared at pickup time) versus a palette drag,
         #: which never removes anything since the palette isn't consumed
         self._drag_source: tuple[str, int] | None = None
@@ -199,7 +203,7 @@ class CodeBreakerBoard(GameScreen):
             "goal_code_breaker", length=self._code_length(), colors=self._color_count()
         )
 
-    def _hint_text(self) -> str:
+    def _hint_text(self) -> str:  # noqa: PLR6301 -- overrides the hook
         return i18n.t("hint_code_breaker")
 
     def _tutorial_steps(self) -> list[TutorialStep]:
@@ -216,7 +220,8 @@ class CodeBreakerBoard(GameScreen):
 
     # -- geometry / hit-testing ------------------------------------------------
 
-    def _row_y(self, row_index: int) -> int:
+    @staticmethod
+    def _row_y(row_index: int) -> int:
         return _ROWS_TOP + row_index * _ROW_HEIGHT
 
     def _shown_history(self) -> list[tuple[list[int], int, int]]:
@@ -275,7 +280,7 @@ class CodeBreakerBoard(GameScreen):
 
         slot = self._slot_at(pos)
         if slot is None:
-            return  # cancelled -- a slot pickup already cleared itself above
+            return  # canceled -- a slot pickup already cleared itself above
         self.guess[slot] = color
         audio.play("click")
         if all(value is not None for value in self.guess):
@@ -283,8 +288,10 @@ class CodeBreakerBoard(GameScreen):
 
     def _submit_guess(self) -> None:
         row_y = self._row_y(self._active_row_index())
-        black, white = score_guess(self.secret, self.guess)
-        self.history.append((list(self.guess), black, white))
+        guess = [color for color in self.guess if color is not None]
+        assert len(guess) == len(self.guess)  # only called with every slot filled
+        black, white = score_guess(self.secret, guess)
+        self.history.append((guess, black, white))
         self._last_row_y = row_y
         self.moves += 1
         was_solved = self.solved
@@ -337,7 +344,7 @@ class CodeBreakerBoard(GameScreen):
         self,
         surface: pygame.Surface,
         y: int,
-        colors: list[int | None],
+        colors: Sequence[int | None],
         feedback: tuple[int, int] | None,
     ) -> None:
         """`feedback` is None for the active row (nothing scored yet, and

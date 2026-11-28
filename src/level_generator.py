@@ -65,6 +65,7 @@ def _generate(
     # every attempt undershot _MIN_INTERESTING_STATES (should be exceedingly
     # rare for base >= 12) -- fall back to the best/last one found rather
     # than ever handing back an empty states dict
+    assert last is not None  # _CAPACITY_ATTEMPTS is at least 1
     return best if best is not None else last
 
 
@@ -72,7 +73,7 @@ def _name_for(capacities: tuple[int, ...]) -> str:
     return " - ".join(str(c) for c in capacities)
 
 
-def _pick_closest_depth(candidates: dict, desired_depth: int):
+def _pick_closest_depth[K](candidates: dict[K, int], desired_depth: int) -> K:
     """Prefers the candidate whose depth is closest to `desired_depth`,
     breaking ties toward the harder (deeper) one."""
     return max(

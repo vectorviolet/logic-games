@@ -81,14 +81,15 @@ check-hidden = true
 # Not ours or not text: the pygamine submodule (its own repo), third-party
 # license texts, assets and binaries, the lock file, and local files
 # (virtualenv, tool caches, saves, builds). Also the project dictionary
-# itself (it lists British forms), and the Turkish strings (not English).
+# itself (it lists British forms).
 skip = "./.codespell-en-us.txt,./.git,./.venv,.*_cache,__pycache__,./saves,./dist,./build,./htmlcov,./src/pygamine,./licenses,./assets,./uv.lock,./docs/devlog/img,*.png,*.gif,*.ico,*.ogg,*.mp3,*.wav,*.ttf"
 # Real words codespell flags, one per line with why:
 #   datas: PyInstaller's Analysis(datas=...) argument (logic-games.spec)
-ignore-words-list = "datas"
+#   bu, litre: Turkish words ("this", "liter") in the Turkish strings in src/i18n.py
+ignore-words-list = "datas,bu,litre"
 
 [tool.mypy]
-# A lenient start : the app's own code under src/, default
+# A lenient start: the app's own code under src/, default
 # (non-strict) checks, untyped functions skipped. Tighten later, e.g. with
 # check_untyped_defs or per-module strict overrides.
 python_version = "3.12"

@@ -14,7 +14,7 @@ self._current_level (any type) and only ever handed back out through the
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Callable
+from typing import Any, Callable
 
 import pygame
 
@@ -100,7 +100,7 @@ class GameScreen:
         self._particles: ParticleSystem = (
             ParticleSystem()
         )  # replaced fresh by _load_level()
-        self._current_level = None  # set for real by _setup_level_content()
+        self._current_level: Any = None  # set for real by _setup_level_content()
         self._language_toggle = LanguageToggle(
             pygame.Rect(settings.VIRTUAL_W - 28 - 90, 66, 90, 36)
         )
@@ -126,7 +126,7 @@ class GameScreen:
         return Tutorial(steps)
 
     @property
-    def level(self):
+    def level(self) -> Any:
         # cached at level-load time, not recomputed here -- a generated
         # level can be expensive (e.g. Water Jug's BFS solver), and `level`
         # is read every frame (goal text, HUD title), not just on load
@@ -154,7 +154,7 @@ class GameScreen:
         unlock" hint on top of this itself, once relevant."""
         raise NotImplementedError
 
-    def _tutorial_steps(self) -> list[TutorialStep]:
+    def _tutorial_steps(self) -> list[TutorialStep]:  # noqa: PLR6301 -- overrides the hook
         """Optional one-time onboarding steps for this game -- see
         tutorial.py. Called once, right after level 0 has finished
         setting up (self.jugs/self.pegs/self.vehicles/... already exist),
