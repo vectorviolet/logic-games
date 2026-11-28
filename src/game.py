@@ -10,6 +10,7 @@ from choice_screen import ChoiceScreen
 from classic_mode import ClassicPuzzle
 from code_breaker_board import CodeBreakerBoard
 from exact_mode import ExactPuzzle
+from game_screen import GameScreen
 from hanoi_board import HanoiBoard
 from traffic_jam_board import TrafficJamBoard
 
@@ -67,12 +68,24 @@ class Game(Application):
         self.state = self.STATE_HUB
         self._notice_language = i18n.get_language()
         self._target_key: str | None = None
-        self.hub_screen = ChoiceScreen("app_title", "hub_subtitle", HUB_OPTIONS, self._choose_game)
-        self.target_screen = ChoiceScreen("water_jug_title", "choose_target_subtitle",
-                                           TARGET_OPTIONS, self._choose_target, on_back=self._back_to_hub)
-        self.mechanic_screen = ChoiceScreen("water_jug_title", "choose_mechanic_subtitle",
-                                             MECHANIC_OPTIONS, self._choose_mechanic, on_back=self._back_to_target)
-        self.puzzle = None
+        self.hub_screen = ChoiceScreen(
+            "app_title", "hub_subtitle", HUB_OPTIONS, self._choose_game
+        )
+        self.target_screen = ChoiceScreen(
+            "water_jug_title",
+            "choose_target_subtitle",
+            TARGET_OPTIONS,
+            self._choose_target,
+            on_back=self._back_to_hub,
+        )
+        self.mechanic_screen = ChoiceScreen(
+            "water_jug_title",
+            "choose_mechanic_subtitle",
+            MECHANIC_OPTIONS,
+            self._choose_mechanic,
+            on_back=self._back_to_target,
+        )
+        self.puzzle: GameScreen | None = None
 
     # -- game wizard --------------------------------------------------------
 
@@ -94,8 +107,11 @@ class Game(Application):
         self.state = self.STATE_TARGET
 
     def _choose_mechanic(self, key: str) -> None:
+        assert self._target_key is not None
         puzzle_cls = TARGET_MODES[self._target_key]
-        self.puzzle = puzzle_cls(allow_fill_drain=(key == "fill_drain"), on_menu=self._return_to_hub)
+        self.puzzle = puzzle_cls(
+            allow_fill_drain=(key == "fill_drain"), on_menu=self._return_to_hub
+        )
         self.state = self.STATE_PLAY
 
     def _return_to_hub(self) -> None:
@@ -125,6 +141,7 @@ class Game(Application):
         elif self.state == self.STATE_MECHANIC:
             self.mechanic_screen.handle_event(event, self.mouse.position)
         else:
+            assert self.puzzle is not None
             self.puzzle.handle_event(event, self.mouse.position)
 
     def _show_storage_notice(self) -> None:
@@ -137,6 +154,7 @@ class Game(Application):
             self._show_storage_notice()
         if self.state == self.STATE_PLAY:
             dt = self.clock.get_time() / 1000.0
+            assert self.puzzle is not None
             self.puzzle.update(dt, self.mouse.position)
 
     def draw(self) -> None:
@@ -147,4 +165,5 @@ class Game(Application):
         elif self.state == self.STATE_MECHANIC:
             self.mechanic_screen.draw(self.window, self.mouse.position)
         else:
+            assert self.puzzle is not None
             self.puzzle.draw(self.window, self.mouse.position)

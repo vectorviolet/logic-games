@@ -38,10 +38,13 @@ def _capacities_for(base: int, rng: random.Random) -> tuple[int, int, int]:
     return (base, max(2, base - 1), max(2, base // 2))
 
 
-def _generate(index: int, curated_count: int, seed_offset: int) -> tuple[tuple[int, int, int],
-                                                                          dict[tuple[int, ...], int]]:
+def _generate(
+    index: int, curated_count: int, seed_offset: int
+) -> tuple[tuple[int, int, int], dict[tuple[int, ...], int]]:
     generated_index = max(0, index - curated_count)
-    base = min(_MAX_BASE_CAPACITY, _MIN_BASE_CAPACITY + _GROWTH_PER_LEVEL * generated_index)
+    base = min(
+        _MAX_BASE_CAPACITY, _MIN_BASE_CAPACITY + _GROWTH_PER_LEVEL * generated_index
+    )
     desired_depth = _BASE_DESIRED_DEPTH + generated_index
     rng = random.Random(index * 2 + seed_offset)
 
@@ -62,6 +65,7 @@ def _generate(index: int, curated_count: int, seed_offset: int) -> tuple[tuple[i
     # every attempt undershot _MIN_INTERESTING_STATES (should be exceedingly
     # rare for base >= 12) -- fall back to the best/last one found rather
     # than ever handing back an empty states dict
+    assert last is not None  # _CAPACITY_ATTEMPTS is at least 1
     return best if best is not None else last
 
 
@@ -69,10 +73,13 @@ def _name_for(capacities: tuple[int, ...]) -> str:
     return " - ".join(str(c) for c in capacities)
 
 
-def _pick_closest_depth(candidates: dict, desired_depth: int):
+def _pick_closest_depth[K](candidates: dict[K, int], desired_depth: int) -> K:
     """Prefers the candidate whose depth is closest to `desired_depth`,
     breaking ties toward the harder (deeper) one."""
-    return max(candidates, key=lambda key: (-abs(candidates[key] - desired_depth), candidates[key]))
+    return max(
+        candidates,
+        key=lambda key: (-abs(candidates[key] - desired_depth), candidates[key]),
+    )
 
 
 def _min_depth_by_amount(states: dict[tuple[int, ...], int]) -> dict[int, int]:

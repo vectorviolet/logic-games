@@ -10,7 +10,7 @@ GameScreen, the base every bundled game shares.
 from __future__ import annotations
 
 import math
-from typing import Callable
+from typing import Any, Callable
 
 import pygame
 
@@ -29,8 +29,12 @@ class PuzzleBoard(GameScreen):
     #: over, so there's no real ceiling on how far a player can unlock
     LEVELS: tuple = ()
 
-    def __init__(self, allow_fill_drain: bool = False, on_menu: Callable[[], None] | None = None,
-                 progress: Progress | None = None) -> None:
+    def __init__(
+        self,
+        allow_fill_drain: bool = False,
+        on_menu: Callable[[], None] | None = None,
+        progress: Progress | None = None,
+    ) -> None:
         self.allow_fill_drain = allow_fill_drain
         self.jugs: list[Jug] = []
         self.dragging_index: int | None = None
@@ -55,13 +59,13 @@ class PuzzleBoard(GameScreen):
     def _goal_text(self) -> str:
         raise NotImplementedError
 
-    def _generate_level(self, index: int):
+    def _generate_level(self, index: int) -> Any:
         """Procedurally build the level at `index`, once it's past LEVELS."""
         raise NotImplementedError
 
     # -- level lifecycle ------------------------------------------------------
 
-    def _level_at(self, index: int):
+    def _level_at(self, index: int) -> Any:
         if index < len(self.LEVELS):
             return self.LEVELS[index]
         return self._generate_level(index)
@@ -75,18 +79,25 @@ class PuzzleBoard(GameScreen):
 
     def _tutorial_steps(self) -> list[TutorialStep]:
         steps = [
-            TutorialStep(tuple(self.jugs[0].pos), "water_jug_tutorial_pour"),
+            TutorialStep(self.jugs[0].pos, "water_jug_tutorial_pour"),
             TutorialStep((settings.VIRTUAL_W // 2, 78), "water_jug_tutorial_goal"),
         ]
         if self.allow_fill_drain:
-            steps.append(TutorialStep(self.faucet_rect.center, "water_jug_tutorial_fill_drain"))
+            assert self.faucet_rect is not None
+            steps.append(
+                TutorialStep(self.faucet_rect.center, "water_jug_tutorial_fill_drain")
+            )
         return steps
 
     def _setup_level_content(self) -> None:
         level = self._current_level = self._level_at(self.level_index)
         jug_rects = self._layout(level.capacities)
-        self.jugs = [Jug(i, cap, rect)
-                     for i, (cap, rect) in enumerate(zip(level.capacities, jug_rects, strict=True))]
+        self.jugs = [
+            Jug(i, cap, rect)
+            for i, (cap, rect) in enumerate(
+                zip(level.capacities, jug_rects, strict=True)
+            )
+        ]
         for jug in self.jugs:
             jug.reset(jug.capacity if jug.index == 0 else 0)
         self.dragging_index = None
@@ -104,7 +115,12 @@ class PuzzleBoard(GameScreen):
         widths, heights = [], []
         for cap in capacities:
             ratio = cap / max_cap
-            widths.append(round(settings.MIN_JUG_WIDTH + (settings.MAX_JUG_WIDTH - settings.MIN_JUG_WIDTH) * ratio))
+            widths.append(
+                round(
+                    settings.MIN_JUG_WIDTH
+                    + (settings.MAX_JUG_WIDTH - settings.MIN_JUG_WIDTH) * ratio
+                )
+            )
             heights.append(round(min_h + (settings.MAX_JUG_HEIGHT - min_h) * ratio))
 
         total_w = sum(widths) + settings.JUG_GAP * (len(capacities) - 1)
@@ -119,7 +135,9 @@ class PuzzleBoard(GameScreen):
     def _flank_rects(jug_rects: list[pygame.Rect]) -> tuple[pygame.Rect, pygame.Rect]:
         size = settings.FAUCET_DRAIN_SIZE
         top = settings.BASELINE_Y - size
-        faucet = pygame.Rect(jug_rects[0].left - settings.JUG_GAP - size, top, size, size)
+        faucet = pygame.Rect(
+            jug_rects[0].left - settings.JUG_GAP - size, top, size, size
+        )
         drain = pygame.Rect(jug_rects[-1].right + settings.JUG_GAP, top, size, size)
         return faucet, drain
 
@@ -130,7 +148,9 @@ class PuzzleBoard(GameScreen):
             # in pour-only mode an empty jug has nothing to give, so there's
             # no point letting it be picked up; fill/drain mode allows it
             # since carrying an empty jug to the faucet is the whole point
-            if jug.home_rect.collidepoint(pos) and (jug.amount > 0 or self.allow_fill_drain):
+            if jug.home_rect.collidepoint(pos) and (
+                jug.amount > 0 or self.allow_fill_drain
+            ):
                 self.dragging_index = jug.index
                 jug.dragging = True
                 audio.play("clink")
@@ -143,7 +163,9 @@ class PuzzleBoard(GameScreen):
         source.dragging = False
         self.dragging_index = None
 
-        target = self._jug_at(self.hover_index) if self.hover_index is not None else None
+        target = (
+            self._jug_at(self.hover_index) if self.hover_index is not None else None
+        )
         attempted = target is not None or self.hover_special is not None
         succeeded = False
 
@@ -154,15 +176,21 @@ class PuzzleBoard(GameScreen):
                 succeeded = True
                 self._particles.burst(source.top_pos, target.top_pos, settings.DROPLET)
         elif self.hover_special == "faucet" and source.amount < source.capacity:
+            assert self.faucet_rect is not None
             source.amount = source.capacity
             self.moves += 1
             succeeded = True
-            self._particles.burst(self.faucet_rect.center, source.top_pos, settings.DROPLET)
+            self._particles.burst(
+                self.faucet_rect.center, source.top_pos, settings.DROPLET
+            )
         elif self.hover_special == "drain" and source.amount > 0:
+            assert self.drain_rect is not None
             source.amount = 0
             self.moves += 1
             succeeded = True
-            self._particles.burst(source.top_pos, self.drain_rect.center, settings.DROPLET)
+            self._particles.burst(
+                source.top_pos, self.drain_rect.center, settings.DROPLET
+            )
 
         if succeeded:
             audio.play("pour")
@@ -170,7 +198,7 @@ class PuzzleBoard(GameScreen):
             # they dropped it on something real (a jug, the faucet, the
             # drain) and it still did nothing -- e.g. that jug's already
             # full/empty -- as opposed to just releasing over open space,
-            # which is a normal cancelled drag and gets no sound at all
+            # which is a normal canceled drag and gets no sound at all
             audio.play("error")
             source.trigger_shake()
 
@@ -189,7 +217,9 @@ class PuzzleBoard(GameScreen):
     def _jug_at(self, index: int | None) -> Jug | None:
         return self.jugs[index] if index is not None else None
 
-    def _jug_hit(self, pos: tuple[float, float], exclude: int | None = None) -> Jug | None:
+    def _jug_hit(
+        self, pos: tuple[float, float], exclude: int | None = None
+    ) -> Jug | None:
         for jug in self.jugs:
             if jug.index != exclude and jug.home_rect.collidepoint(pos):
                 return jug
@@ -203,6 +233,8 @@ class PuzzleBoard(GameScreen):
             self.hover_index = hovered.index if hovered else None
             self.hover_special = None
             if self.hover_index is None and self.allow_fill_drain:
+                assert self.faucet_rect is not None
+                assert self.drain_rect is not None
                 if self.faucet_rect.collidepoint(mouse_pos):
                     self.hover_special = "faucet"
                 elif self.drain_rect.collidepoint(mouse_pos):
@@ -219,40 +251,77 @@ class PuzzleBoard(GameScreen):
 
         order = sorted(self.jugs, key=lambda j: j.index == self.dragging_index)
         for jug in order:
-            jug.draw(surface, self.font, self._outline_color(jug), self._target_for(jug))
+            jug.draw(
+                surface, self.font, self._outline_color(jug), self._target_for(jug)
+            )
 
     def _outline_color(self, jug: Jug) -> tuple[int, int, int]:
         if jug.index == self.dragging_index:
             return settings.JUG_OUTLINE_SOURCE
         if jug.index == self.hover_index:
-            return settings.JUG_OUTLINE_TARGET_OK if jug.amount < jug.capacity else settings.JUG_OUTLINE_TARGET_FULL
+            return (
+                settings.JUG_OUTLINE_TARGET_OK
+                if jug.amount < jug.capacity
+                else settings.JUG_OUTLINE_TARGET_FULL
+            )
         return settings.JUG_OUTLINE
 
     def _flank_color(self, kind: str) -> tuple[int, int, int]:
         if self.hover_special != kind or self.dragging_index is None:
             return settings.JUG_OUTLINE
         source = self.jugs[self.dragging_index]
-        usable = source.amount < source.capacity if kind == "faucet" else source.amount > 0
-        return settings.JUG_OUTLINE_TARGET_OK if usable else settings.JUG_OUTLINE_TARGET_FULL
+        usable = (
+            source.amount < source.capacity if kind == "faucet" else source.amount > 0
+        )
+        return (
+            settings.JUG_OUTLINE_TARGET_OK
+            if usable
+            else settings.JUG_OUTLINE_TARGET_FULL
+        )
 
     def _draw_faucet(self, surface: pygame.Surface) -> None:
         rect = self.faucet_rect
-        pygame.draw.rect(surface, self._flank_color("faucet"), rect, settings.OUTLINE_WIDTH,
-                          border_radius=settings.JUG_RADIUS)
+        assert rect is not None
+        pygame.draw.rect(
+            surface,
+            self._flank_color("faucet"),
+            rect,
+            settings.OUTLINE_WIDTH,
+            border_radius=settings.JUG_RADIUS,
+        )
         cx, cy = rect.center
         drop_w = rect.width * 0.26
         top = (cx, cy - rect.height * 0.22)
-        pygame.draw.polygon(surface, settings.DROPLET, [
-            (cx - drop_w / 2, cy), (cx + drop_w / 2, cy), top,
-        ])
-        pygame.draw.circle(surface, settings.DROPLET, (cx, round(cy + rect.height * 0.16)), round(drop_w * 0.55))
-        label = self.font_small.render(i18n.t("faucet_label"), True, settings.TEXT_MUTED)
+        pygame.draw.polygon(
+            surface,
+            settings.DROPLET,
+            [
+                (cx - drop_w / 2, cy),
+                (cx + drop_w / 2, cy),
+                top,
+            ],
+        )
+        pygame.draw.circle(
+            surface,
+            settings.DROPLET,
+            (cx, round(cy + rect.height * 0.16)),
+            round(drop_w * 0.55),
+        )
+        label = self.font_small.render(
+            i18n.t("faucet_label"), True, settings.TEXT_MUTED
+        )
         surface.blit(label, label.get_rect(midtop=(rect.centerx, rect.bottom + 10)))
 
     def _draw_drain(self, surface: pygame.Surface) -> None:
         rect = self.drain_rect
-        pygame.draw.rect(surface, self._flank_color("drain"), rect, settings.OUTLINE_WIDTH,
-                          border_radius=settings.JUG_RADIUS)
+        assert rect is not None
+        pygame.draw.rect(
+            surface,
+            self._flank_color("drain"),
+            rect,
+            settings.OUTLINE_WIDTH,
+            border_radius=settings.JUG_RADIUS,
+        )
         cx, cy = rect.center
         radius = rect.width * 0.26
         pygame.draw.circle(surface, settings.BG_BOTTOM, (cx, cy), round(radius))

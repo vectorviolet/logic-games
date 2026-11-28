@@ -22,6 +22,7 @@ from dataclasses import dataclass
 @dataclass(frozen=True)
 class ClassicLevel:
     """Mode 1 (Free Target): get `target_liters` into *any* jug."""
+
     name: str
     capacities: tuple[int, ...]
     target_liters: int
@@ -30,6 +31,7 @@ class ClassicLevel:
 @dataclass(frozen=True)
 class ExactLevel:
     """Mode 2 (Exact Split): match `targets[i]` in jug i, for every jug at once."""
+
     name: str
     capacities: tuple[int, ...]
     targets: tuple[int, ...]

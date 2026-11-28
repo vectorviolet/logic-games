@@ -11,18 +11,20 @@ import i18n
 from board import PuzzleBoard
 from jug import Jug
 from level_generator import generate_exact_level
-from levels import EXACT_LEVELS
+from levels import EXACT_LEVELS, ExactLevel
 
 
 class ExactPuzzle(PuzzleBoard):
     LEVELS = EXACT_LEVELS
     MODE_KEY = "exact"
 
-    def _generate_level(self, index: int):
+    def _generate_level(self, index: int) -> ExactLevel:
         return generate_exact_level(index, len(self.LEVELS))
 
     def _check_solved(self) -> None:
-        self.solved = all(jug.amount == self.level.targets[jug.index] for jug in self.jugs)
+        self.solved = all(
+            jug.amount == self.level.targets[jug.index] for jug in self.jugs
+        )
 
     def _target_for(self, jug: Jug) -> int | None:
         return self.level.targets[jug.index]

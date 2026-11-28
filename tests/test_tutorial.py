@@ -37,6 +37,7 @@ def down(board, pos):
 
 # -- Tutorial (pure, no GameScreen involved) --------------------------------
 
+
 def _steps(n=2):
     return [TutorialStep((100 + i * 10, 200), f"step_{i}") for i in range(n)]
 
@@ -65,6 +66,7 @@ def test_skip_ends_the_tutorial_immediately_from_any_step():
 
 def test_a_click_advances_one_step_and_plays_a_sound(monkeypatch):
     import tutorial as tutorial_module
+
     played = []
     monkeypatch.setattr(tutorial_module.audio, "play", played.append)
     tutorial = Tutorial(_steps(2))
@@ -101,6 +103,7 @@ def test_draw_runs_without_error_headless():
     # KeyError on a bogus key, same reasoning as test_choice_screen.py's
     # own OPTIONS constant
     import settings
+
     tutorial = Tutorial([TutorialStep((400, 300), "hanoi_tutorial_drag")])
     surface = pygame.Surface((settings.VIRTUAL_W, settings.VIRTUAL_H))
     font = pygame.font.SysFont("Segoe UI", 22)
@@ -111,6 +114,7 @@ def test_draw_runs_without_error_headless():
 
 def test_draw_is_a_no_op_once_inactive():
     import settings
+
     tutorial = Tutorial([])
     surface = pygame.Surface((settings.VIRTUAL_W, settings.VIRTUAL_H))
     font = pygame.font.SysFont("Segoe UI", 22)
@@ -119,14 +123,18 @@ def test_draw_is_a_no_op_once_inactive():
 
 def test_tooltip_box_stays_on_screen_for_a_point_in_the_corner():
     import settings
+
     tutorial = Tutorial([TutorialStep((0, 0), "hanoi_tutorial_drag")])
     surface = pygame.Surface((settings.VIRTUAL_W, settings.VIRTUAL_H))
     font = pygame.font.SysFont("Segoe UI", 22)
     font_small = pygame.font.SysFont("Segoe UI", 16)
-    tutorial.draw(surface, font, font_small)  # must not raise for an edge-of-screen point
+    tutorial.draw(
+        surface, font, font_small
+    )  # must not raise for an edge-of-screen point
 
 
 # -- every bundled game defines real, sane tutorial steps -------------------
+
 
 @pytest.mark.parametrize("board_cls", ALL_BOARD_CLASSES)
 def test_every_game_defines_at_least_one_tutorial_step(board_cls):
@@ -140,6 +148,7 @@ def test_every_game_defines_at_least_one_tutorial_step(board_cls):
 
 def test_water_jug_gains_an_extra_step_in_fill_drain_mode():
     from classic_mode import ClassicPuzzle
+
     pour_only = ClassicPuzzle(allow_fill_drain=False)
     fill_drain = ClassicPuzzle(allow_fill_drain=True)
     assert len(fill_drain._tutorial_steps()) == len(pour_only._tutorial_steps()) + 1
@@ -147,19 +156,30 @@ def test_water_jug_gains_an_extra_step_in_fill_drain_mode():
 
 # -- GameScreen integration (real _build_tutorial_if_due restored) ----------
 
-def test_a_brand_new_player_sees_the_tutorial_and_it_blocks_the_first_click(monkeypatch, tmp_path):
-    monkeypatch.setattr(GameScreen, "_build_tutorial_if_due", _real_build_tutorial_if_due)
+
+def test_a_brand_new_player_sees_the_tutorial_and_it_blocks_the_first_click(
+    monkeypatch, tmp_path
+):
+    monkeypatch.setattr(
+        GameScreen, "_build_tutorial_if_due", _real_build_tutorial_if_due
+    )
     board = HanoiBoard(progress=isolated_progress(tmp_path))
 
     assert board._tutorial is not None
     assert board._tutorial.active is True
 
-    down(board, board._disk_center(0, len(board.pegs[0]) - 1))  # would normally pick up a disk
+    down(
+        board, board._disk_center(0, len(board.pegs[0]) - 1)
+    )  # would normally pick up a disk
     assert board._drag_peg is None  # swallowed by the tutorial instead
 
 
-def test_dismissing_the_tutorial_marks_it_seen_and_unblocks_input(monkeypatch, tmp_path):
-    monkeypatch.setattr(GameScreen, "_build_tutorial_if_due", _real_build_tutorial_if_due)
+def test_dismissing_the_tutorial_marks_it_seen_and_unblocks_input(
+    monkeypatch, tmp_path
+):
+    monkeypatch.setattr(
+        GameScreen, "_build_tutorial_if_due", _real_build_tutorial_if_due
+    )
     progress = isolated_progress(tmp_path)
     board = HanoiBoard(progress=progress)
 
@@ -173,7 +193,9 @@ def test_dismissing_the_tutorial_marks_it_seen_and_unblocks_input(monkeypatch, t
 
 
 def test_reopening_the_same_game_never_shows_the_tutorial_twice(monkeypatch, tmp_path):
-    monkeypatch.setattr(GameScreen, "_build_tutorial_if_due", _real_build_tutorial_if_due)
+    monkeypatch.setattr(
+        GameScreen, "_build_tutorial_if_due", _real_build_tutorial_if_due
+    )
     progress = isolated_progress(tmp_path)
     progress.mark_tutorial_seen("hanoi")
 
@@ -182,10 +204,16 @@ def test_reopening_the_same_game_never_shows_the_tutorial_twice(monkeypatch, tmp
     assert board._tutorial is None
 
 
-def test_a_player_with_existing_progress_is_grandfathered_in_without_seeing_it(monkeypatch, tmp_path):
-    monkeypatch.setattr(GameScreen, "_build_tutorial_if_due", _real_build_tutorial_if_due)
+def test_a_player_with_existing_progress_is_grandfathered_in_without_seeing_it(
+    monkeypatch, tmp_path
+):
+    monkeypatch.setattr(
+        GameScreen, "_build_tutorial_if_due", _real_build_tutorial_if_due
+    )
     progress = isolated_progress(tmp_path)
-    progress.record_solve("hanoi", "classic", level_index=0, moves=7, total_levels=1_000_000)
+    progress.record_solve(
+        "hanoi", "classic", level_index=0, moves=7, total_levels=1_000_000
+    )
 
     board = HanoiBoard(progress=progress)
 

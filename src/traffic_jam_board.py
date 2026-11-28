@@ -31,7 +31,12 @@ import i18n
 import settings
 from game_screen import GameScreen
 from progress import Progress
-from traffic_jam_generator import GRID_SIZE, TARGET_EXIT_BONUS, TARGET_ROW, generate_level
+from traffic_jam_generator import (
+    GRID_SIZE,
+    TARGET_EXIT_BONUS,
+    TARGET_ROW,
+    generate_level,
+)
 from traffic_jam_solver import Vehicle, is_solved, movable_range, occupied_cells
 from tutorial import TutorialStep
 
@@ -69,8 +74,12 @@ def _vehicle_center(vehicle, pos: tuple[int, int]) -> pygame.Vector2:
     left = _board_left()
     row, col = pos
     if vehicle.orientation == "H":
-        return pygame.Vector2(left + (col + vehicle.length / 2) * _CELL, _BOARD_TOP + (row + 0.5) * _CELL)
-    return pygame.Vector2(left + (col + 0.5) * _CELL, _BOARD_TOP + (row + vehicle.length / 2) * _CELL)
+        return pygame.Vector2(
+            left + (col + vehicle.length / 2) * _CELL, _BOARD_TOP + (row + 0.5) * _CELL
+        )
+    return pygame.Vector2(
+        left + (col + 0.5) * _CELL, _BOARD_TOP + (row + vehicle.length / 2) * _CELL
+    )
 
 
 def _vehicle_color(index: int, total: int) -> tuple[int, int, int]:
@@ -85,7 +94,11 @@ def _vehicle_color(index: int, total: int) -> tuple[int, int, int]:
 class TrafficJamBoard(GameScreen):
     MODE_KEY = MODE_KEY
 
-    def __init__(self, on_menu: Callable[[], None] | None = None, progress: Progress | None = None) -> None:
+    def __init__(
+        self,
+        on_menu: Callable[[], None] | None = None,
+        progress: Progress | None = None,
+    ) -> None:
         self.vehicles: tuple[Vehicle, ...] = ()
         self.positions: list[tuple[int, int]] = []
         self.visual: list[pygame.Vector2] = []
@@ -105,24 +118,30 @@ class TrafficJamBoard(GameScreen):
         self._current_level = level
         self.vehicles = level.vehicles
         self.positions = list(level.start)
-        self.visual = [_vehicle_center(v, pos) for v, pos in zip(self.vehicles, self.positions, strict=True)]
+        self.visual = [
+            _vehicle_center(v, pos)
+            for v, pos in zip(self.vehicles, self.positions, strict=True)
+        ]
         self._drag_index = None
         self._shake = None
 
     def _level_name(self) -> str:
         return i18n.t("traffic_jam_vehicle_count_name", count=len(self.vehicles))
 
-    def _goal_text(self) -> str:
+    def _goal_text(self) -> str:  # noqa: PLR6301 -- overrides the hook
         return i18n.t("goal_traffic_jam")
 
-    def _hint_text(self) -> str:
+    def _hint_text(self) -> str:  # noqa: PLR6301 -- overrides the hook
         return i18n.t("hint_traffic_jam")
 
     def _tutorial_steps(self) -> list[TutorialStep]:
         target_point = _vehicle_center(self.vehicles[0], self.positions[0])
-        exit_point = (_board_left() + GRID_SIZE * _CELL - 8, _BOARD_TOP + (TARGET_ROW + 0.5) * _CELL)
+        exit_point = (
+            _board_left() + GRID_SIZE * _CELL - 8,
+            _BOARD_TOP + (TARGET_ROW + 0.5) * _CELL,
+        )
         return [
-            TutorialStep(tuple(target_point), "traffic_jam_tutorial_drag"),
+            TutorialStep(target_point, "traffic_jam_tutorial_drag"),
             TutorialStep(exit_point, "traffic_jam_tutorial_exit"),
         ]
 
@@ -132,7 +151,9 @@ class TrafficJamBoard(GameScreen):
     # -- geometry / hit-testing ------------------------------------------------
 
     def _vehicle_at(self, pos: tuple[float, float]) -> int | None:
-        for i, (vehicle, vp) in enumerate(zip(self.vehicles, self.positions, strict=True)):
+        for i, (vehicle, vp) in enumerate(
+            zip(self.vehicles, self.positions, strict=True)
+        ):
             for cell_row, cell_col in occupied_cells(vehicle, vp):
                 rect = pygame.Rect(0, 0, _CELL, _CELL)
                 rect.center = _cell_center(cell_row, cell_col)
@@ -147,7 +168,9 @@ class TrafficJamBoard(GameScreen):
         if index is None:
             return
         exit_bonus = TARGET_EXIT_BONUS if index == 0 else 0
-        low, high = movable_range(self.vehicles, tuple(self.positions), index, GRID_SIZE, exit_bonus)
+        low, high = movable_range(
+            self.vehicles, tuple(self.positions), index, GRID_SIZE, exit_bonus
+        )
         if low == high:
             audio.play("error")
             self._shake = (index, _PICKUP_SHAKE_DURATION)
@@ -163,6 +186,7 @@ class TrafficJamBoard(GameScreen):
     def _handle_mouse_up(self, _pos: tuple[float, float]) -> None:
         if self._drag_index is None:
             return
+        assert self._drag_origin is not None
         index = self._drag_index
         self._drag_index = None
         vehicle = self.vehicles[index]
@@ -176,7 +200,9 @@ class TrafficJamBoard(GameScreen):
             origin_px = _vehicle_center(vehicle, self._drag_origin)
             self.positions[index] = new_pos
             self.moves += 1
-            self._particles.burst(origin_px, _vehicle_center(vehicle, new_pos), settings.DROPLET)
+            self._particles.burst(
+                origin_px, _vehicle_center(vehicle, new_pos), settings.DROPLET
+            )
             audio.play("click")
 
         was_solved = self.solved
@@ -191,6 +217,7 @@ class TrafficJamBoard(GameScreen):
         if self._drag_index is not None:
             index = self._drag_index
             vehicle = self.vehicles[index]
+            assert self._drag_origin is not None
             row, col = self._drag_origin
             low, high = self._drag_range
             left = _board_left()
@@ -206,10 +233,14 @@ class TrafficJamBoard(GameScreen):
             coord = self._drag_coord
             if vehicle.orientation == "H":
                 fixed_y = _BOARD_TOP + (row + 0.5) * _CELL
-                self.visual[index] = pygame.Vector2(left + (coord + vehicle.length / 2) * _CELL, fixed_y)
+                self.visual[index] = pygame.Vector2(
+                    left + (coord + vehicle.length / 2) * _CELL, fixed_y
+                )
             else:
                 fixed_x = left + (col + 0.5) * _CELL
-                self.visual[index] = pygame.Vector2(fixed_x, _BOARD_TOP + (coord + vehicle.length / 2) * _CELL)
+                self.visual[index] = pygame.Vector2(
+                    fixed_x, _BOARD_TOP + (coord + vehicle.length / 2) * _CELL
+                )
 
         ease_t = min(1.0, _SNAP_EASE_SPEED * dt)
         for i, pos in enumerate(self.positions):
@@ -225,7 +256,9 @@ class TrafficJamBoard(GameScreen):
 
     def _spawn_win_fountain(self) -> None:
         for vehicle, pos in zip(self.vehicles, self.positions, strict=True):
-            self._particles.fountain(_vehicle_center(vehicle, pos), settings.WATER_SOLVED)
+            self._particles.fountain(
+                _vehicle_center(vehicle, pos), settings.WATER_SOLVED
+            )
 
     # -- drawing ------------------------------------------------------------
 
@@ -237,23 +270,39 @@ class TrafficJamBoard(GameScreen):
                 continue
             self._draw_vehicle(surface, i, vehicle, self.visual[i], total)
         if self._drag_index is not None:
-            self._draw_vehicle(surface, self._drag_index, self.vehicles[self._drag_index],
-                                self.visual[self._drag_index], total, lifted=True)
+            self._draw_vehicle(
+                surface,
+                self._drag_index,
+                self.vehicles[self._drag_index],
+                self.visual[self._drag_index],
+                total,
+                lifted=True,
+            )
 
-    def _draw_board(self, surface: pygame.Surface) -> None:
+    @staticmethod
+    def _draw_board(surface: pygame.Surface) -> None:
         left = _board_left()
         board_rect = pygame.Rect(left, _BOARD_TOP, GRID_SIZE * _CELL, GRID_SIZE * _CELL)
         pygame.draw.rect(surface, settings.BG_BOTTOM, board_rect, border_radius=6)
         for i in range(GRID_SIZE + 1):
             x = left + i * _CELL
-            pygame.draw.line(surface, settings.JUG_SLOT, (x, _BOARD_TOP), (x, _BOARD_TOP + GRID_SIZE * _CELL))
+            pygame.draw.line(
+                surface,
+                settings.JUG_SLOT,
+                (x, _BOARD_TOP),
+                (x, _BOARD_TOP + GRID_SIZE * _CELL),
+            )
             y = _BOARD_TOP + i * _CELL
-            pygame.draw.line(surface, settings.JUG_SLOT, (left, y), (left + GRID_SIZE * _CELL, y))
+            pygame.draw.line(
+                surface, settings.JUG_SLOT, (left, y), (left + GRID_SIZE * _CELL, y)
+            )
         pygame.draw.rect(surface, settings.JUG_OUTLINE, board_rect, 3, border_radius=6)
 
         exit_y = _BOARD_TOP + TARGET_ROW * _CELL
         exit_rect = pygame.Rect(left + GRID_SIZE * _CELL - 2, exit_y, 16, _CELL)
-        pygame.draw.rect(surface, settings.JUG_OUTLINE_TARGET_OK, exit_rect, border_radius=4)
+        pygame.draw.rect(
+            surface, settings.JUG_OUTLINE_TARGET_OK, exit_rect, border_radius=4
+        )
 
     def _shake_offset(self, index: int) -> float:
         if self._shake is None or self._shake[0] != index:
@@ -261,8 +310,15 @@ class TrafficJamBoard(GameScreen):
         t = self._shake[1]
         return math.sin(t * 55) * 6 * (t / _PICKUP_SHAKE_DURATION)
 
-    def _draw_vehicle(self, surface: pygame.Surface, index: int, vehicle: Vehicle, center: pygame.Vector2,
-                        total: int, lifted: bool = False) -> None:
+    def _draw_vehicle(
+        self,
+        surface: pygame.Surface,
+        index: int,
+        vehicle: Vehicle,
+        center: pygame.Vector2,
+        total: int,
+        lifted: bool = False,
+    ) -> None:
         if vehicle.orientation == "H":
             w, h = vehicle.length * _CELL - _GAP * 2, _CELL - _GAP * 2
         else:

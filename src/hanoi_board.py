@@ -57,7 +57,11 @@ def _disk_color(rank: int, total: int) -> tuple[int, int, int]:
 class HanoiBoard(GameScreen):
     MODE_KEY = MODE_KEY
 
-    def __init__(self, on_menu: Callable[[], None] | None = None, progress: Progress | None = None) -> None:
+    def __init__(
+        self,
+        on_menu: Callable[[], None] | None = None,
+        progress: Progress | None = None,
+    ) -> None:
         self.pegs: list[list[int]] = [[], [], []]
         self.peg_x: list[int] = []
         self._drag_peg: int | None = None
@@ -90,17 +94,17 @@ class HanoiBoard(GameScreen):
 
     def _goal_text(self) -> str:
         n = self._disk_count()
-        return i18n.t("goal_hanoi", optimal=2 ** n - 1)
+        return i18n.t("goal_hanoi", optimal=2**n - 1)
 
-    def _hint_text(self) -> str:
+    def _hint_text(self) -> str:  # noqa: PLR6301 -- overrides the hook
         return i18n.t("hint_hanoi")
 
     def _tutorial_steps(self) -> list[TutorialStep]:
         top_disk_point = self._disk_center(0, len(self.pegs[0]) - 1)
         last_peg_point = self._disk_center(len(self.peg_x) - 1, 0)
         return [
-            TutorialStep(tuple(top_disk_point), "hanoi_tutorial_drag"),
-            TutorialStep(tuple(last_peg_point), "hanoi_tutorial_goal"),
+            TutorialStep(top_disk_point, "hanoi_tutorial_drag"),
+            TutorialStep(last_peg_point, "hanoi_tutorial_goal"),
         ]
 
     def _check_solved(self) -> None:
@@ -126,7 +130,9 @@ class HanoiBoard(GameScreen):
         rect.midbottom = (self.peg_x[peg], settings.BASELINE_Y + 10)
         return rect
 
-    def _peg_at(self, pos: tuple[float, float], exclude: int | None = None) -> int | None:
+    def _peg_at(
+        self, pos: tuple[float, float], exclude: int | None = None
+    ) -> int | None:
         for peg in range(len(self.peg_x)):
             if peg != exclude and self._peg_hit_rect(peg).collidepoint(pos):
                 return peg
@@ -146,6 +152,7 @@ class HanoiBoard(GameScreen):
     def _handle_mouse_up(self, pos: tuple[float, float]) -> None:
         if self._drag_peg is None:
             return
+        assert self._drag_disk is not None
         source, disk = self._drag_peg, self._drag_disk
         source_index = len(self.pegs[source]) - 1
         self._drag_peg = None
@@ -168,7 +175,7 @@ class HanoiBoard(GameScreen):
             audio.play("click")
         elif target is not None:
             # dropped on a real (but illegal) peg -- as opposed to open
-            # space, which is just a cancelled drag and gets no sound
+            # space, which is just a canceled drag and gets no sound
             audio.play("error")
             self._shake = (source, source_index, _SHAKE_DURATION)
 
@@ -184,7 +191,9 @@ class HanoiBoard(GameScreen):
     def _update_playfield(self, dt: float, mouse_pos: tuple[float, float]) -> None:
         if self._drag_peg is not None:
             target = pygame.Vector2(mouse_pos[0], mouse_pos[1] - _DRAG_LIFT)
-            self._drag_pos += (target - self._drag_pos) * min(1.0, _DRAG_EASE_SPEED * dt)
+            self._drag_pos += (target - self._drag_pos) * min(
+                1.0, _DRAG_EASE_SPEED * dt
+            )
             self._hover_peg = self._peg_at(mouse_pos, exclude=self._drag_peg)
         else:
             self._hover_peg = None
@@ -196,7 +205,9 @@ class HanoiBoard(GameScreen):
 
     def _spawn_win_fountain(self) -> None:
         for peg in range(len(self.peg_x)):
-            self._particles.fountain(self._disk_center(peg, len(self.pegs[peg])), settings.WATER_SOLVED)
+            self._particles.fountain(
+                self._disk_center(peg, len(self.pegs[peg])), settings.WATER_SOLVED
+            )
 
     # -- drawing ------------------------------------------------------------
 
@@ -209,9 +220,13 @@ class HanoiBoard(GameScreen):
                 if peg == self._drag_peg and index == len(stack) - 1:
                     continue  # drawn separately, following the cursor
                 shake_x = self._shake_offset(peg, index)
-                self._draw_disk(surface, disk, n, self._disk_center(peg, index), shake_x)
+                self._draw_disk(
+                    surface, disk, n, self._disk_center(peg, index), shake_x
+                )
         if self._drag_disk is not None:
-            self._draw_disk(surface, self._drag_disk, n, self._drag_pos, 0.0, lifted=True)
+            self._draw_disk(
+                surface, self._drag_disk, n, self._drag_pos, 0.0, lifted=True
+            )
 
     def _shake_offset(self, peg: int, index: int) -> float:
         if self._shake is None:
@@ -224,10 +239,18 @@ class HanoiBoard(GameScreen):
     def _draw_rod(self, surface: pygame.Surface, peg: int) -> None:
         x = self.peg_x[peg]
         color = settings.JUG_SLOT
-        if peg == self._hover_peg and self._drag_disk is not None and peg != self._drag_peg:
+        if (
+            peg == self._hover_peg
+            and self._drag_disk is not None
+            and peg != self._drag_peg
+        ):
             top = self.pegs[peg][-1] if self.pegs[peg] else None
             legal = top is None or top > self._drag_disk
-            color = settings.JUG_OUTLINE_TARGET_OK if legal else settings.JUG_OUTLINE_TARGET_FULL
+            color = (
+                settings.JUG_OUTLINE_TARGET_OK
+                if legal
+                else settings.JUG_OUTLINE_TARGET_FULL
+            )
         rod = pygame.Rect(0, 0, _PEG_ROD_WIDTH, _PEG_AREA_HEIGHT)
         rod.midbottom = (x, settings.BASELINE_Y)
         pygame.draw.rect(surface, color, rod, border_radius=_PEG_ROD_WIDTH // 2)
@@ -235,8 +258,15 @@ class HanoiBoard(GameScreen):
         base.midtop = (x, settings.BASELINE_Y)
         pygame.draw.rect(surface, settings.JUG_SLOT, base, border_radius=6)
 
-    def _draw_disk(self, surface: pygame.Surface, rank: int, total: int,
-                    center: pygame.Vector2, shake_x: float = 0.0, lifted: bool = False) -> None:
+    def _draw_disk(
+        self,
+        surface: pygame.Surface,
+        rank: int,
+        total: int,
+        center: pygame.Vector2,
+        shake_x: float = 0.0,
+        lifted: bool = False,
+    ) -> None:
         w, h = self._disk_width(rank), self._disk_height()
         rect = pygame.Rect(0, 0, round(w), round(h - 4))
         rect.center = (round(center.x + shake_x), round(center.y))

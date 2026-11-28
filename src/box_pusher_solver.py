@@ -36,12 +36,15 @@ def in_bounds(cell: Cell, width: int, height: int) -> bool:
     return 0 <= row < height and 0 <= col < width
 
 
-def is_free(cell: Cell, walls: frozenset[Cell], boxes: frozenset[Cell], width: int, height: int) -> bool:
+def is_free(
+    cell: Cell, walls: frozenset[Cell], boxes: frozenset[Cell], width: int, height: int
+) -> bool:
     return in_bounds(cell, width, height) and cell not in walls and cell not in boxes
 
 
-def reachable_region(walls: frozenset[Cell], boxes: frozenset[Cell], width: int, height: int,
-                      start: Cell) -> frozenset[Cell]:
+def reachable_region(
+    walls: frozenset[Cell], boxes: frozenset[Cell], width: int, height: int, start: Cell
+) -> frozenset[Cell]:
     """Every cell the player can walk to from `start` without crossing a
     wall or a box -- boxes block walking but only pushing moves them."""
     seen = {start}
@@ -64,8 +67,13 @@ def canonical_player(region: frozenset[Cell]) -> Cell:
     return min(region)
 
 
-def push_moves(walls: frozenset[Cell], boxes: frozenset[Cell], width: int, height: int,
-               player: Cell) -> list[tuple[Cell, Cell, Cell]]:
+def push_moves(
+    walls: frozenset[Cell],
+    boxes: frozenset[Cell],
+    width: int,
+    height: int,
+    player: Cell,
+) -> list[tuple[Cell, Cell, Cell]]:
     """Every legal push from the current (boxes, player) macro-state, as
     (box_from, box_to, player_destination). A push in direction (dr, dc)
     needs the player standing somewhere reachable one cell behind the box
@@ -82,8 +90,13 @@ def push_moves(walls: frozenset[Cell], boxes: frozenset[Cell], width: int, heigh
     return moves
 
 
-def pull_moves(walls: frozenset[Cell], boxes: frozenset[Cell], width: int, height: int,
-               player: Cell) -> list[tuple[Cell, Cell, Cell]]:
+def pull_moves(
+    walls: frozenset[Cell],
+    boxes: frozenset[Cell],
+    width: int,
+    height: int,
+    player: Cell,
+) -> list[tuple[Cell, Cell, Cell]]:
     """The reverse of push_moves(), used only for generation: for every
     reachable cell P with a box immediately behind it (at P - dir) and a
     free cell immediately ahead (at P + dir), pulling moves that box to P
@@ -105,9 +118,15 @@ def is_solved(boxes: frozenset[Cell], targets: frozenset[Cell]) -> bool:
     return boxes == targets
 
 
-def reachable_states(walls: frozenset[Cell], width: int, height: int,
-                      start_boxes: frozenset[Cell], start_player: Cell,
-                      max_states: int | None = None, max_seconds: float | None = None) -> dict[State, int]:
+def reachable_states(
+    walls: frozenset[Cell],
+    width: int,
+    height: int,
+    start_boxes: frozenset[Cell],
+    start_player: Cell,
+    max_states: int | None = None,
+    max_seconds: float | None = None,
+) -> dict[State, int]:
     """Forward BFS over push-moves from the real starting position,
     canonical-player-deduped. Distance is in *pushes* -- walking between
     pushes is free, matching how push-puzzle difficulty is normally measured
@@ -121,7 +140,9 @@ def reachable_states(walls: frozenset[Cell], width: int, height: int,
         if deadline is not None and time.perf_counter() >= deadline:
             break
         boxes, player = queue.popleft()
-        for box_from, box_to, new_player in push_moves(walls, boxes, width, height, player):
+        for box_from, box_to, new_player in push_moves(
+            walls, boxes, width, height, player
+        ):
             new_boxes = frozenset((boxes - {box_from}) | {box_to})
             region = reachable_region(walls, new_boxes, width, height, new_player)
             key = (new_boxes, canonical_player(region))
@@ -133,13 +154,27 @@ def reachable_states(walls: frozenset[Cell], width: int, height: int,
     return dist
 
 
-def min_pushes_to_solve(walls: frozenset[Cell], targets: frozenset[Cell], width: int, height: int,
-                         start_boxes: frozenset[Cell], start_player: Cell,
-                         max_states: int | None = None, max_seconds: float | None = None) -> int | None:
+def min_pushes_to_solve(
+    walls: frozenset[Cell],
+    targets: frozenset[Cell],
+    width: int,
+    height: int,
+    start_boxes: frozenset[Cell],
+    start_player: Cell,
+    max_states: int | None = None,
+    max_seconds: float | None = None,
+) -> int | None:
     """True minimum push count to reach boxes == targets from the given
     start, or None if no solved state was found within the given budget."""
-    states = reachable_states(walls, width, height, start_boxes, start_player,
-                               max_states=max_states, max_seconds=max_seconds)
+    states = reachable_states(
+        walls,
+        width,
+        height,
+        start_boxes,
+        start_player,
+        max_states=max_states,
+        max_seconds=max_seconds,
+    )
     best = None
     for (boxes, _player), dist in states.items():
         if is_solved(boxes, targets) and (best is None or dist < best):

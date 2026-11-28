@@ -31,7 +31,9 @@ _VERIFY_SECONDS = 2.0
 
 
 def main() -> int:
-    print(f"{'level':>6} {'room':>7} {'boxes':>6} {'real min pushes':>16} {'gen time':>10}")
+    print(
+        f"{'level':>6} {'room':>7} {'boxes':>6} {'real min pushes':>16} {'gen time':>10}"
+    )
     total_time = 0.0
     for index in SAMPLE_INDICES:
         t0 = time.perf_counter()
@@ -39,15 +41,32 @@ def main() -> int:
         gen_time = time.perf_counter() - t0
         total_time += gen_time
 
-        real_min = min_pushes_to_solve(level.walls, level.targets, level.width, level.height,
-                                        level.boxes, level.player, max_seconds=_VERIFY_SECONDS)
+        real_min = min_pushes_to_solve(
+            level.walls,
+            level.targets,
+            level.width,
+            level.height,
+            level.boxes,
+            level.player,
+            max_seconds=_VERIFY_SECONDS,
+        )
         room = f"{level.width}x{level.height}"
-        print(f"{index:>6} {room:>7} {len(level.targets):>6} {real_min!s:>16} {gen_time:>9.3f}s")
+        print(
+            f"{index:>6} {room:>7} {len(level.targets):>6} {real_min!s:>16} {gen_time:>9.3f}s"
+        )
 
-    print(f"\ntotal generation time for {len(SAMPLE_INDICES)} samples: {total_time:.2f}s")
-    print("'None' means _VERIFY_SECONDS ran out before finding any solved state within reach --")
-    print("  would mean an unsolvable board if it ever happens for real (generate_level")
-    print("  guarantees solvability by construction, so this should never actually print)")
+    print(
+        f"\ntotal generation time for {len(SAMPLE_INDICES)} samples: {total_time:.2f}s"
+    )
+    print(
+        "'None' means _VERIFY_SECONDS ran out before finding any solved state within reach --"
+    )
+    print(
+        "  would mean an unsolvable board if it ever happens for real (generate_level"
+    )
+    print(
+        "  guarantees solvability by construction, so this should never actually print)"
+    )
     return 0
 
 

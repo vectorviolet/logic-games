@@ -4,13 +4,24 @@ unsolvable generated level -- everything here is really in service of that,
 mirroring the same BFS check scripts/solve_levels.py runs on the curated
 list."""
 
-from level_generator import _min_depth_by_amount, generate_classic_level, generate_exact_level
+from level_generator import (
+    _min_depth_by_amount,
+    generate_classic_level,
+    generate_exact_level,
+)
 from levels import CLASSIC_LEVELS
 from solver import reachable_states
 
 CURATED = len(CLASSIC_LEVELS)
 # a decent spread past the curated list, including right at the boundary
-SAMPLE_INDICES = [CURATED, CURATED + 1, CURATED + 2, CURATED + 5, CURATED + 20, CURATED + 50]
+SAMPLE_INDICES = [
+    CURATED,
+    CURATED + 1,
+    CURATED + 2,
+    CURATED + 5,
+    CURATED + 20,
+    CURATED + 50,
+]
 
 
 def test_generated_classic_levels_are_solvable():
@@ -66,7 +77,8 @@ def test_classic_and_exact_do_not_always_generate_the_same_capacities():
     # not a hard requirement, just confirms the two modes' seed offsets
     # actually differentiate them rather than accidentally aliasing
     differed = any(
-        generate_classic_level(i, CURATED).capacities != generate_exact_level(i, CURATED).capacities
+        generate_classic_level(i, CURATED).capacities
+        != generate_exact_level(i, CURATED).capacities
         for i in SAMPLE_INDICES
     )
     assert differed
@@ -84,5 +96,8 @@ def test_min_depth_by_amount_picks_the_shortest_path_to_each_amount():
 def test_base_capacity_does_not_shrink_as_the_index_grows():
     # difficulty should trend up, not down, the further past the curated
     # levels you go -- capacities are the simplest proxy for that trend
-    firsts = [generate_classic_level(i, CURATED).capacities[0] for i in range(CURATED, CURATED + 10)]
+    firsts = [
+        generate_classic_level(i, CURATED).capacities[0]
+        for i in range(CURATED, CURATED + 10)
+    ]
     assert firsts == sorted(firsts)

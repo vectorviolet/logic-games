@@ -66,7 +66,12 @@ def test_solving_level_0_unlocks_and_allows_navigating_to_level_1(tmp_path):
 
     assert puzzle._unlocked_count == 2
 
-    down(puzzle, next(b for b in puzzle._overlay_buttons() if b.label_key == "next_level_button").rect.center)
+    down(
+        puzzle,
+        next(
+            b for b in puzzle._overlay_buttons() if b.label_key == "next_level_button"
+        ).rect.center,
+    )
 
     assert puzzle.level_index == 1
 
@@ -126,7 +131,12 @@ def test_the_prev_button_is_enabled_after_moving_off_the_first_level(tmp_path):
     shared_progress = isolated_progress(tmp_path)
     puzzle = ClassicPuzzle(progress=shared_progress)
     solve_level_0(puzzle)
-    down(puzzle, next(b for b in puzzle._overlay_buttons() if b.label_key == "next_level_button").rect.center)
+    down(
+        puzzle,
+        next(
+            b for b in puzzle._overlay_buttons() if b.label_key == "next_level_button"
+        ).rect.center,
+    )
     assert puzzle.level_index == 1
 
     prev_button = next(b for b in puzzle._buttons() if b.label_key == "prev_button")
@@ -142,8 +152,13 @@ def test_finishing_every_curated_level_unlocks_a_generated_one_beyond_it(tmp_pat
     shared_progress = isolated_progress(tmp_path)
     curated_count = len(CLASSIC_LEVELS)
     for i in range(curated_count):  # unlock and "finish" every curated level
-        shared_progress.record_solve("classic", "pour", level_index=i, moves=1,
-                                      total_levels=PuzzleBoard._UNBOUNDED_LEVEL_COUNT)
+        shared_progress.record_solve(
+            "classic",
+            "pour",
+            level_index=i,
+            moves=1,
+            total_levels=PuzzleBoard._UNBOUNDED_LEVEL_COUNT,
+        )
     puzzle = ClassicPuzzle(progress=shared_progress)
     puzzle._load_level(curated_count - 1)
     assert puzzle._unlocked_count == curated_count + 1
@@ -159,8 +174,13 @@ def test_solving_the_last_curated_level_for_real_unlocks_past_it(tmp_path):
     shared_progress = isolated_progress(tmp_path)
     curated_count = len(CLASSIC_LEVELS)
     for i in range(curated_count - 1):
-        shared_progress.record_solve("classic", "pour", level_index=i, moves=1,
-                                      total_levels=PuzzleBoard._UNBOUNDED_LEVEL_COUNT)
+        shared_progress.record_solve(
+            "classic",
+            "pour",
+            level_index=i,
+            moves=1,
+            total_levels=PuzzleBoard._UNBOUNDED_LEVEL_COUNT,
+        )
     puzzle = ClassicPuzzle(progress=shared_progress)
     puzzle._load_level(curated_count - 1)
 
@@ -175,4 +195,6 @@ def test_solving_the_last_curated_level_for_real_unlocks_past_it(tmp_path):
     down(puzzle, next_button.rect.center)
 
     assert puzzle.level_index == curated_count
-    assert puzzle.level not in CLASSIC_LEVELS  # a generated level, not a repeat of a curated one
+    assert (
+        puzzle.level not in CLASSIC_LEVELS
+    )  # a generated level, not a repeat of a curated one

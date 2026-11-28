@@ -11,7 +11,9 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def _load_script():
-    spec = importlib.util.spec_from_file_location("capture_screenshots", ROOT / "scripts" / "capture_screenshots.py")
+    spec = importlib.util.spec_from_file_location(
+        "capture_screenshots", ROOT / "scripts" / "capture_screenshots.py"
+    )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module

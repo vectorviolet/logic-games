@@ -15,6 +15,8 @@ every Progress() built with no explicit store -- see tests/conftest.py.
 
 from __future__ import annotations
 
+from typing import Any
+
 import web
 from pygamine import SaveStore, packaged_data_dir
 
@@ -45,7 +47,9 @@ def default_store() -> SaveStore:
     if web.is_web():
         return SaveStore(_WEB_STORE_NAME)
     packaged = packaged_data_dir(_GAME_FOLDER, "saves")
-    return SaveStore("save", directory=_DEFAULT_DIRECTORY if packaged is None else packaged)
+    return SaveStore(
+        "save", directory=_DEFAULT_DIRECTORY if packaged is None else packaged
+    )
 
 
 def _merge_entries(old: dict, new: dict) -> dict:
@@ -65,7 +69,7 @@ def migrate_renamed_games(data: dict) -> dict:
     to its new id: "rush_hour:classic" -> "traffic_jam:classic" and the
     tutorials-seen entries. When both an old and a new entry exist, the
     better progress of the two is kept."""
-    migrated = {}
+    migrated: dict[str, Any] = {}
     for key, value in data.items():
         if key == _TUTORIALS_KEY:
             continue
@@ -75,7 +79,7 @@ def migrate_renamed_games(data: dict) -> dict:
             value = _merge_entries(migrated[new_key], value)
         migrated[new_key] = value
     if _TUTORIALS_KEY in data:
-        seen = {}
+        seen: dict[str, bool] = {}
         for game_id, flag in data[_TUTORIALS_KEY].items():
             new_id = _RENAMED_GAME_IDS.get(game_id, game_id)
             seen[new_id] = bool(flag) or seen.get(new_id, False)
@@ -94,26 +98,38 @@ class Progress:
     def _combo_key(mode_key: str, mechanic_key: str) -> str:
         return f"{mode_key}:{mechanic_key}"
 
-    def unlocked_count(self, mode_key: str, mechanic_key: str, total_levels: int) -> int:
+    def unlocked_count(
+        self, mode_key: str, mechanic_key: str, total_levels: int
+    ) -> int:
         """How many levels (from index 0) are currently playable. Always
         at least 1 -- the first level is never locked."""
         entry = self._load().get(self._combo_key(mode_key, mechanic_key), {})
         return max(1, min(int(entry.get("unlocked", 1)), total_levels))
 
-    def best_moves(self, mode_key: str, mechanic_key: str, level_index: int) -> int | None:
+    def best_moves(
+        self, mode_key: str, mechanic_key: str, level_index: int
+    ) -> int | None:
         entry = self._load().get(self._combo_key(mode_key, mechanic_key), {})
         value = entry.get("best_moves", {}).get(str(level_index))
         return int(value) if value is not None else None
 
-    def record_solve(self, mode_key: str, mechanic_key: str, level_index: int,
-                      moves: int, total_levels: int) -> bool:
+    def record_solve(
+        self,
+        mode_key: str,
+        mechanic_key: str,
+        level_index: int,
+        moves: int,
+        total_levels: int,
+    ) -> bool:
         """Unlock the next level (if any) and record `moves` as this
         level's best if it beats (or is) the first recorded attempt.
         Returns True if this call set a new best."""
         data = self._load()
         key = self._combo_key(mode_key, mechanic_key)
         entry = data.setdefault(key, {"unlocked": 1, "best_moves": {}})
-        entry["unlocked"] = min(max(int(entry.get("unlocked", 1)), level_index + 2), total_levels)
+        entry["unlocked"] = min(
+            max(int(entry.get("unlocked", 1)), level_index + 2), total_levels
+        )
 
         best_moves = entry.setdefault("best_moves", {})
         previous_best = best_moves.get(str(level_index))

@@ -40,6 +40,7 @@ def sounds(monkeypatch):
 
 # -- scoring -----------------------------------------------------------------
 
+
 def test_all_black_when_guess_exactly_matches_secret():
     assert score_guess([0, 1, 2, 3], [0, 1, 2, 3]) == (4, 0)
 
@@ -59,6 +60,7 @@ def test_mix_of_black_and_white_pegs():
 
 
 # -- level lifecycle ------------------------------------------------------
+
 
 def test_level_0_starts_with_4_pegs_and_6_colors():
     board = CodeBreakerBoard()
@@ -100,6 +102,7 @@ def test_generation_is_deterministic_for_the_same_level():
 
 
 # -- dragging / guessing ---------------------------------------------------
+
 
 def test_dragging_a_color_onto_a_slot_fills_it(sounds):
     board = CodeBreakerBoard()
@@ -153,6 +156,7 @@ def test_solving_records_the_win_and_keeps_the_winning_row_visible():
 
 # -- progress ---------------------------------------------------------------
 
+
 def test_a_fresh_save_locks_everything_past_level_0(tmp_path):
     board = CodeBreakerBoard(progress=isolated_progress(tmp_path))
     assert board._unlocked_count == 1
@@ -172,13 +176,17 @@ def test_progress_is_tracked_separately_from_other_games(tmp_path):
     board = CodeBreakerBoard(progress=progress)
     assert board.MODE_KEY == "code_breaker"
     assert progress.unlocked_count("hanoi", "classic", total_levels=1_000_000) == 1
-    assert progress.unlocked_count("code_breaker", "classic", total_levels=1_000_000) == 1
+    assert (
+        progress.unlocked_count("code_breaker", "classic", total_levels=1_000_000) == 1
+    )
 
 
 # -- drawing ------------------------------------------------------------
 
+
 def test_draw_runs_without_error_headless():
     import settings
+
     board = CodeBreakerBoard()
     surface = pygame.Surface((settings.VIRTUAL_W, settings.VIRTUAL_H))
     board.update(0.016, (0, 0))
@@ -187,6 +195,7 @@ def test_draw_runs_without_error_headless():
 
 def test_draw_runs_without_error_mid_drag():
     import settings
+
     board = CodeBreakerBoard()
     down(board, board._palette_rect(0).center)
     surface = pygame.Surface((settings.VIRTUAL_W, settings.VIRTUAL_H))
@@ -197,6 +206,7 @@ def test_draw_runs_without_error_mid_drag():
 
 def test_draw_runs_without_error_with_a_full_row_of_history():
     import settings
+
     board = CodeBreakerBoard()
     surface = pygame.Surface((settings.VIRTUAL_W, settings.VIRTUAL_H))
     for _ in range(_VISIBLE_ROWS_PLUS_A_FEW := 12):

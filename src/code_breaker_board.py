@@ -29,7 +29,8 @@ from __future__ import annotations
 import colorsys
 import random
 from collections import Counter
-from typing import Callable
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, Callable
 
 import pygame
 
@@ -39,6 +40,9 @@ import settings
 from game_screen import GameScreen
 from progress import Progress
 from tutorial import TutorialStep
+
+if TYPE_CHECKING:
+    from pygame.typing import Point
 
 MODE_KEY = "code_breaker"
 _MECHANIC_KEY = "classic"
@@ -104,20 +108,34 @@ def _slot_positions(length: int) -> tuple[list[int], list[int]]:
     feedback_w = length * _FEEDBACK_DOT + (length - 1) * _FEEDBACK_GAP
     total_w = slots_w + _FEEDBACK_GAP_FROM_SLOTS + feedback_w
     left = settings.VIRTUAL_W // 2 - total_w // 2
-    slot_x = [left + _SLOT_SIZE // 2 + i * (_SLOT_SIZE + _SLOT_GAP) for i in range(length)]
+    slot_x = [
+        left + _SLOT_SIZE // 2 + i * (_SLOT_SIZE + _SLOT_GAP) for i in range(length)
+    ]
     feedback_left = left + slots_w + _FEEDBACK_GAP_FROM_SLOTS
-    feedback_x = [feedback_left + _FEEDBACK_DOT // 2 + i * (_FEEDBACK_DOT + _FEEDBACK_GAP) for i in range(length)]
+    feedback_x = [
+        feedback_left + _FEEDBACK_DOT // 2 + i * (_FEEDBACK_DOT + _FEEDBACK_GAP)
+        for i in range(length)
+    ]
     return slot_x, feedback_x
 
 
 def _palette_positions(colors: int) -> list[int]:
     total_w = colors * _PALETTE_SIZE + (colors - 1) * _PALETTE_GAP
     left = settings.VIRTUAL_W // 2 - total_w // 2
-    return [left + _PALETTE_SIZE // 2 + i * (_PALETTE_SIZE + _PALETTE_GAP) for i in range(colors)]
+    return [
+        left + _PALETTE_SIZE // 2 + i * (_PALETTE_SIZE + _PALETTE_GAP)
+        for i in range(colors)
+    ]
 
 
-def _draw_peg(surface: pygame.Surface, center: tuple[float, float], radius: int,
-              fill: tuple[int, int, int], border: tuple[int, int, int], border_width: int = 2) -> None:
+def _draw_peg(
+    surface: pygame.Surface,
+    center: Point,
+    radius: int,
+    fill: tuple[int, int, int],
+    border: tuple[int, int, int],
+    border_width: int = 2,
+) -> None:
     pygame.draw.circle(surface, fill, center, radius)
     pygame.draw.circle(surface, border, center, radius, border_width)
 
@@ -125,7 +143,11 @@ def _draw_peg(surface: pygame.Surface, center: tuple[float, float], radius: int,
 class CodeBreakerBoard(GameScreen):
     MODE_KEY = MODE_KEY
 
-    def __init__(self, on_menu: Callable[[], None] | None = None, progress: Progress | None = None) -> None:
+    def __init__(
+        self,
+        on_menu: Callable[[], None] | None = None,
+        progress: Progress | None = None,
+    ) -> None:
         self.secret: list[int] = []
         self.guess: list[int | None] = []
         #: completed rows, oldest first: (colors_guessed, black_pegs, white_pegs)
@@ -135,7 +157,7 @@ class CodeBreakerBoard(GameScreen):
         self._palette_x: list[int] = []
         self._colors_count = 0
         #: ("slot", index) or ("palette", index) -- only used to know
-        #: whether a cancelled drag needs to leave a slot cleared (it
+        #: whether a canceled drag needs to leave a slot cleared (it
         #: already is, cleared at pickup time) versus a palette drag,
         #: which never removes anything since the palette isn't consumed
         self._drag_source: tuple[str, int] | None = None
@@ -170,12 +192,18 @@ class CodeBreakerBoard(GameScreen):
         self._last_row_y = self._row_y(0)
 
     def _level_name(self) -> str:
-        return i18n.t("code_breaker_level_name", length=self._code_length(), colors=self._color_count())
+        return i18n.t(
+            "code_breaker_level_name",
+            length=self._code_length(),
+            colors=self._color_count(),
+        )
 
     def _goal_text(self) -> str:
-        return i18n.t("goal_code_breaker", length=self._code_length(), colors=self._color_count())
+        return i18n.t(
+            "goal_code_breaker", length=self._code_length(), colors=self._color_count()
+        )
 
-    def _hint_text(self) -> str:
+    def _hint_text(self) -> str:  # noqa: PLR6301 -- overrides the hook
         return i18n.t("hint_code_breaker")
 
     def _tutorial_steps(self) -> list[TutorialStep]:
@@ -192,7 +220,8 @@ class CodeBreakerBoard(GameScreen):
 
     # -- geometry / hit-testing ------------------------------------------------
 
-    def _row_y(self, row_index: int) -> int:
+    @staticmethod
+    def _row_y(row_index: int) -> int:
         return _ROWS_TOP + row_index * _ROW_HEIGHT
 
     def _shown_history(self) -> list[tuple[list[int], int, int]]:
@@ -251,7 +280,7 @@ class CodeBreakerBoard(GameScreen):
 
         slot = self._slot_at(pos)
         if slot is None:
-            return  # cancelled -- a slot pickup already cleared itself above
+            return  # canceled -- a slot pickup already cleared itself above
         self.guess[slot] = color
         audio.play("click")
         if all(value is not None for value in self.guess):
@@ -259,8 +288,10 @@ class CodeBreakerBoard(GameScreen):
 
     def _submit_guess(self) -> None:
         row_y = self._row_y(self._active_row_index())
-        black, white = score_guess(self.secret, self.guess)
-        self.history.append((list(self.guess), black, white))
+        guess = [color for color in self.guess if color is not None]
+        assert len(guess) == len(self.guess)  # only called with every slot filled
+        black, white = score_guess(self.secret, guess)
+        self.history.append((guess, black, white))
         self._last_row_y = row_y
         self.moves += 1
         was_solved = self.solved
@@ -276,14 +307,18 @@ class CodeBreakerBoard(GameScreen):
     def _update_playfield(self, dt: float, mouse_pos: tuple[float, float]) -> None:
         if self._drag_color is not None:
             target = pygame.Vector2(mouse_pos[0], mouse_pos[1] - _DRAG_LIFT)
-            self._drag_pos += (target - self._drag_pos) * min(1.0, _DRAG_EASE_SPEED * dt)
+            self._drag_pos += (target - self._drag_pos) * min(
+                1.0, _DRAG_EASE_SPEED * dt
+            )
             self._hover_slot = self._slot_at(mouse_pos)
         else:
             self._hover_slot = None
 
     def _spawn_win_fountain(self) -> None:
         for x in self._slot_x:
-            self._particles.fountain(pygame.Vector2(x, self._last_row_y), settings.WATER_SOLVED)
+            self._particles.fountain(
+                pygame.Vector2(x, self._last_row_y), settings.WATER_SOLVED
+            )
 
     # -- drawing ------------------------------------------------------------
 
@@ -291,28 +326,51 @@ class CodeBreakerBoard(GameScreen):
         self._draw_palette(surface)
         shown = self._shown_history()
         for row_index, (colors, black, white) in enumerate(shown):
-            self._draw_row(surface, self._row_y(row_index), colors, feedback=(black, white))
+            self._draw_row(
+                surface, self._row_y(row_index), colors, feedback=(black, white)
+            )
         self._draw_row(surface, self._row_y(len(shown)), self.guess, feedback=None)
         if self._drag_color is not None:
             color = _peg_color(self._drag_color, self._colors_count)
-            _draw_peg(surface, self._drag_pos, _SLOT_SIZE // 2, color, settings.JUG_OUTLINE_SOURCE)
+            _draw_peg(
+                surface,
+                self._drag_pos,
+                _SLOT_SIZE // 2,
+                color,
+                settings.JUG_OUTLINE_SOURCE,
+            )
 
-    def _draw_row(self, surface: pygame.Surface, y: int, colors: list[int | None],
-                  feedback: tuple[int, int] | None) -> None:
+    def _draw_row(
+        self,
+        surface: pygame.Surface,
+        y: int,
+        colors: Sequence[int | None],
+        feedback: tuple[int, int] | None,
+    ) -> None:
         """`feedback` is None for the active row (nothing scored yet, and
         the only row hover-highlighting applies to) or the (black, white)
         peg counts for an already-scored, locked history row."""
         for col, value in enumerate(colors):
             center = (self._slot_x[col], y)
             border = settings.JUG_OUTLINE
-            if feedback is None and col == self._hover_slot and self._drag_color is not None:
+            if (
+                feedback is None
+                and col == self._hover_slot
+                and self._drag_color is not None
+            ):
                 border = settings.JUG_OUTLINE_TARGET_OK
-            fill = settings.JUG_SLOT if value is None else _peg_color(value, self._colors_count)
+            fill = (
+                settings.JUG_SLOT
+                if value is None
+                else _peg_color(value, self._colors_count)
+            )
             _draw_peg(surface, center, _SLOT_SIZE // 2, fill, border)
         if feedback is not None:
             self._draw_feedback(surface, y, *feedback)
 
-    def _draw_feedback(self, surface: pygame.Surface, y: int, black: int, white: int) -> None:
+    def _draw_feedback(
+        self, surface: pygame.Surface, y: int, black: int, white: int
+    ) -> None:
         white_end = black + white
         for i, x in enumerate(self._feedback_x):
             if i < black:
@@ -322,9 +380,16 @@ class CodeBreakerBoard(GameScreen):
             else:
                 color = settings.JUG_SLOT
             pygame.draw.circle(surface, color, (x, y), _FEEDBACK_DOT // 2)
-            pygame.draw.circle(surface, settings.JUG_OUTLINE, (x, y), _FEEDBACK_DOT // 2, 1)
+            pygame.draw.circle(
+                surface, settings.JUG_OUTLINE, (x, y), _FEEDBACK_DOT // 2, 1
+            )
 
     def _draw_palette(self, surface: pygame.Surface) -> None:
         for i, x in enumerate(self._palette_x):
-            _draw_peg(surface, (x, _PALETTE_Y), _PALETTE_SIZE // 2,
-                      _peg_color(i, self._colors_count), settings.JUG_OUTLINE)
+            _draw_peg(
+                surface,
+                (x, _PALETTE_Y),
+                _PALETTE_SIZE // 2,
+                _peg_color(i, self._colors_count),
+                settings.JUG_OUTLINE,
+            )

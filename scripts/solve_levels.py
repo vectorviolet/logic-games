@@ -26,18 +26,22 @@ def main() -> int:
         solved = bool(hits)
         ok &= solved
         best = min(hits, key=lambda sd: sd[1]) if hits else None
-        print(f"[classic] {level.name:>12}  target={level.target_liters:<3} "
-              f"{'OK' if solved else 'UNREACHABLE'}"
-              + (f"  (e.g. {best[0]} in {best[1]} moves)" if best else ""))
+        print(
+            f"[classic] {level.name:>12}  target={level.target_liters:<3} "
+            f"{'OK' if solved else 'UNREACHABLE'}"
+            + (f"  (e.g. {best[0]} in {best[1]} moves)" if best else "")
+        )
 
     for level in EXACT_LEVELS:
         states = reachable_states(level.capacities)
         depth = states.get(level.targets)
         solved = depth is not None
         ok &= solved
-        print(f"[exact]   {level.name:>12}  target={level.targets}  "
-              f"{'OK' if solved else 'UNREACHABLE'}"
-              + (f"  ({depth} moves)" if solved else ""))
+        print(
+            f"[exact]   {level.name:>12}  target={level.targets}  "
+            f"{'OK' if solved else 'UNREACHABLE'}"
+            + (f"  ({depth} moves)" if solved else "")
+        )
 
     if not ok:
         print("\nSome levels are unreachable -- fix levels.py before shipping them.")

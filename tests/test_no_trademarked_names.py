@@ -19,7 +19,11 @@ def _contains_forbidden(text: str) -> bool:
 
 @pytest.mark.parametrize("language", i18n.LANGUAGES)
 def test_no_player_visible_string_uses_a_trademarked_name(language):
-    offenders = [key for key, text in i18n._STRINGS[language].items() if _contains_forbidden(text)]
+    offenders = [
+        key
+        for key, text in i18n._STRINGS[language].items()
+        if _contains_forbidden(text)
+    ]
     assert offenders == []
 
 

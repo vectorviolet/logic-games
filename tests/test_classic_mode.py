@@ -121,7 +121,10 @@ def test_goal_text_follows_the_current_language():
 
     i18n.set_language("tr")
 
-    assert puzzle._goal_text() == f"Hedef: herhangi bir testide {puzzle.level.target_liters} L elde edin"
+    assert (
+        puzzle._goal_text()
+        == f"Hedef: herhangi bir testide {puzzle.level.target_liters} L elde edin"
+    )
 
 
 def test_draw_runs_without_error_in_turkish():

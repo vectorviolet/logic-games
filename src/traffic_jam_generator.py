@@ -39,7 +39,14 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass
 
-from traffic_jam_solver import Position, State, Vehicle, min_moves_to_solved, occupied_cells, reachable_states
+from traffic_jam_solver import (
+    Position,
+    State,
+    Vehicle,
+    min_moves_to_solved,
+    occupied_cells,
+    reachable_states,
+)
 
 GRID_SIZE = 6
 TARGET_ROW = 2
@@ -101,37 +108,85 @@ class TrafficJamLevel:
 # distance-to-one-arrangement) difficulty measure.
 CURATED_LEVELS: tuple[TrafficJamLevel, ...] = (
     # true minimum: 1 move, 4 vehicles
-    TrafficJamLevel((Vehicle("H", 2), Vehicle("H", 3), Vehicle("H", 2), Vehicle("H", 2)),
-                    ((2, 0), (5, 0), (4, 2), (5, 3))),
+    TrafficJamLevel(
+        (Vehicle("H", 2), Vehicle("H", 3), Vehicle("H", 2), Vehicle("H", 2)),
+        ((2, 0), (5, 0), (4, 2), (5, 3)),
+    ),
     # true minimum: 2 moves, 4 vehicles
-    TrafficJamLevel((Vehicle("H", 2), Vehicle("V", 3), Vehicle("V", 2), Vehicle("H", 3)),
-                    ((2, 0), (2, 2), (3, 1), (1, 2))),
+    TrafficJamLevel(
+        (Vehicle("H", 2), Vehicle("V", 3), Vehicle("V", 2), Vehicle("H", 3)),
+        ((2, 0), (2, 2), (3, 1), (1, 2)),
+    ),
     # true minimum: 3 moves, 4 vehicles
-    TrafficJamLevel((Vehicle("H", 2), Vehicle("V", 2), Vehicle("V", 2), Vehicle("V", 2)),
-                    ((2, 0), (2, 3), (1, 2), (0, 3))),
+    TrafficJamLevel(
+        (Vehicle("H", 2), Vehicle("V", 2), Vehicle("V", 2), Vehicle("V", 2)),
+        ((2, 0), (2, 3), (1, 2), (0, 3)),
+    ),
     # true minimum: 4 moves, 4 vehicles
-    TrafficJamLevel((Vehicle("H", 2), Vehicle("H", 2), Vehicle("V", 3), Vehicle("H", 3)),
-                    ((2, 0), (4, 3), (0, 4), (3, 2))),
+    TrafficJamLevel(
+        (Vehicle("H", 2), Vehicle("H", 2), Vehicle("V", 3), Vehicle("H", 3)),
+        ((2, 0), (4, 3), (0, 4), (3, 2)),
+    ),
     # true minimum: 5 moves, 4 vehicles
-    TrafficJamLevel((Vehicle("H", 2), Vehicle("H", 3), Vehicle("V", 3), Vehicle("V", 3)),
-                    ((2, 0), (5, 2), (3, 1), (0, 4))),
+    TrafficJamLevel(
+        (Vehicle("H", 2), Vehicle("H", 3), Vehicle("V", 3), Vehicle("V", 3)),
+        ((2, 0), (5, 2), (3, 1), (0, 4)),
+    ),
     # true minimum: 6 moves, 4 vehicles
-    TrafficJamLevel((Vehicle("H", 2), Vehicle("V", 3), Vehicle("V", 3), Vehicle("H", 2)),
-                    ((2, 2), (0, 4), (3, 3), (4, 4))),
+    TrafficJamLevel(
+        (Vehicle("H", 2), Vehicle("V", 3), Vehicle("V", 3), Vehicle("H", 2)),
+        ((2, 2), (0, 4), (3, 3), (4, 4)),
+    ),
     # true minimum: 7 moves, 5 vehicles
-    TrafficJamLevel((Vehicle("H", 2), Vehicle("V", 3), Vehicle("V", 3), Vehicle("H", 2), Vehicle("H", 2)),
-                    ((2, 1), (3, 2), (0, 4), (5, 3), (4, 3))),
+    TrafficJamLevel(
+        (
+            Vehicle("H", 2),
+            Vehicle("V", 3),
+            Vehicle("V", 3),
+            Vehicle("H", 2),
+            Vehicle("H", 2),
+        ),
+        ((2, 1), (3, 2), (0, 4), (5, 3), (4, 3)),
+    ),
     # true minimum: 8 moves, 5 vehicles
-    TrafficJamLevel((Vehicle("H", 2), Vehicle("V", 2), Vehicle("H", 3), Vehicle("V", 3), Vehicle("H", 3)),
-                    ((2, 0), (4, 0), (5, 1), (1, 3), (3, 0))),
+    TrafficJamLevel(
+        (
+            Vehicle("H", 2),
+            Vehicle("V", 2),
+            Vehicle("H", 3),
+            Vehicle("V", 3),
+            Vehicle("H", 3),
+        ),
+        ((2, 0), (4, 0), (5, 1), (1, 3), (3, 0)),
+    ),
     # true minimum: 9 moves, 8 vehicles
-    TrafficJamLevel((Vehicle("H", 2), Vehicle("V", 2), Vehicle("V", 2), Vehicle("H", 2), Vehicle("V", 3),
-                     Vehicle("V", 2), Vehicle("H", 2), Vehicle("V", 3)),
-                    ((2, 1), (2, 3), (4, 3), (5, 4), (3, 2), (0, 2), (1, 3), (2, 4))),
+    TrafficJamLevel(
+        (
+            Vehicle("H", 2),
+            Vehicle("V", 2),
+            Vehicle("V", 2),
+            Vehicle("H", 2),
+            Vehicle("V", 3),
+            Vehicle("V", 2),
+            Vehicle("H", 2),
+            Vehicle("V", 3),
+        ),
+        ((2, 1), (2, 3), (4, 3), (5, 4), (3, 2), (0, 2), (1, 3), (2, 4)),
+    ),
     # true minimum: 11 moves, 8 vehicles
-    TrafficJamLevel((Vehicle("H", 2), Vehicle("V", 3), Vehicle("V", 2), Vehicle("H", 3), Vehicle("V", 2),
-                     Vehicle("V", 3), Vehicle("H", 2), Vehicle("H", 2)),
-                    ((2, 1), (1, 4), (4, 1), (3, 1), (1, 0), (3, 0), (5, 2), (5, 4))),
+    TrafficJamLevel(
+        (
+            Vehicle("H", 2),
+            Vehicle("V", 3),
+            Vehicle("V", 2),
+            Vehicle("H", 3),
+            Vehicle("V", 2),
+            Vehicle("V", 3),
+            Vehicle("H", 2),
+            Vehicle("H", 2),
+        ),
+        ((2, 1), (1, 4), (4, 1), (3, 1), (1, 0), (3, 0), (5, 2), (5, 4)),
+    ),
 )
 
 
@@ -139,7 +194,9 @@ def _extra_vehicle_count(index: int) -> int:
     return min(_MAX_EXTRA_VEHICLES, _MIN_EXTRA_VEHICLES + index // 2)
 
 
-def _place_vehicles_solved(rng: random.Random, extra_count: int) -> tuple[tuple[Vehicle, ...], State]:
+def _place_vehicles_solved(
+    rng: random.Random, extra_count: int
+) -> tuple[tuple[Vehicle, ...], State]:
     """Target already at the true win state (partway through the exit),
     other vehicles dropped randomly into whatever's left -- the fixed
     point every candidate starting board's distance is measured from. The
@@ -184,13 +241,23 @@ def _generate_procedural(index: int) -> TrafficJamLevel:
     best: tuple[tuple[Vehicle, ...], State, int] | None = None
     for _ in range(_ATTEMPTS):
         vehicles, solved_state = _place_vehicles_solved(rng, extra_count)
-        states = reachable_states(vehicles, solved_state, GRID_SIZE, target_exit_bonus=TARGET_EXIT_BONUS,
-                                    max_seconds=_SEARCH_SECONDS)
+        states = reachable_states(
+            vehicles,
+            solved_state,
+            GRID_SIZE,
+            target_exit_bonus=TARGET_EXIT_BONUS,
+            max_seconds=_SEARCH_SECONDS,
+        )
         # the *true* difficulty of every state discovered above -- distance
         # to the *nearest* solved arrangement, not merely to solved_state
         # (see the module docstring for why those two differ)
-        true_depths = min_moves_to_solved(vehicles, states, GRID_SIZE, TARGET_EXIT_BONUS,
-                                            max_seconds=_CORRECTION_SECONDS)
+        true_depths = min_moves_to_solved(
+            vehicles,
+            states,
+            GRID_SIZE,
+            TARGET_EXIT_BONUS,
+            max_seconds=_CORRECTION_SECONDS,
+        )
         # exclude every state that's already solved -- distance 0 in
         # true_depths, by construction -- starting a level already "won"
         # would be a real bug

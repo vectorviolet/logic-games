@@ -24,7 +24,9 @@ class Vehicle:
 
 
 Position = tuple[int, int]  # (row, col) of the vehicle's top-left / left-most cell
-State = tuple[Position, ...]  # one position per vehicle -- vehicle 0 is always the target
+State = tuple[
+    Position, ...
+]  # one position per vehicle -- vehicle 0 is always the target
 
 
 def occupied_cells(vehicle: Vehicle, pos: Position) -> list[Position]:
@@ -34,7 +36,9 @@ def occupied_cells(vehicle: Vehicle, pos: Position) -> list[Position]:
     return [(row + i, col) for i in range(vehicle.length)]
 
 
-def _occupied_set(vehicles: tuple[Vehicle, ...], state: State, exclude: int) -> set[Position]:
+def _occupied_set(
+    vehicles: tuple[Vehicle, ...], state: State, exclude: int
+) -> set[Position]:
     cells: set[Position] = set()
     for i, (vehicle, pos) in enumerate(zip(vehicles, state, strict=True)):
         if i != exclude:
@@ -42,8 +46,13 @@ def _occupied_set(vehicles: tuple[Vehicle, ...], state: State, exclude: int) -> 
     return cells
 
 
-def movable_range(vehicles: tuple[Vehicle, ...], state: State, index: int, grid_size: int,
-                    exit_bonus: int = 0) -> tuple[int, int]:
+def movable_range(
+    vehicles: tuple[Vehicle, ...],
+    state: State,
+    index: int,
+    grid_size: int,
+    exit_bonus: int = 0,
+) -> tuple[int, int]:
     """The inclusive [low, high] coordinate (column for a horizontal vehicle,
     row for a vertical one) `vehicles[index]` could occupy right now, sliding
     through whatever's currently clear -- always includes its current
@@ -73,7 +82,11 @@ def movable_range(vehicles: tuple[Vehicle, ...], state: State, index: int, grid_
     high = current
     c = current + 1
     while c + vehicle.length - 1 < grid_size + exit_bonus:
-        front = (row, c + vehicle.length - 1) if vehicle.orientation == "H" else (c + vehicle.length - 1, col)
+        front = (
+            (row, c + vehicle.length - 1)
+            if vehicle.orientation == "H"
+            else (c + vehicle.length - 1, col)
+        )
         if front in occupied:
             break
         high = c
@@ -82,8 +95,13 @@ def movable_range(vehicles: tuple[Vehicle, ...], state: State, index: int, grid_
     return low, high
 
 
-def moves_for_vehicle(vehicles: tuple[Vehicle, ...], state: State, index: int, grid_size: int,
-                        exit_bonus: int = 0) -> list[Position]:
+def moves_for_vehicle(
+    vehicles: tuple[Vehicle, ...],
+    state: State,
+    index: int,
+    grid_size: int,
+    exit_bonus: int = 0,
+) -> list[Position]:
     vehicle = vehicles[index]
     row, col = state[index]
     low, high = movable_range(vehicles, state, index, grid_size, exit_bonus)
@@ -96,9 +114,14 @@ def moves_for_vehicle(vehicles: tuple[Vehicle, ...], state: State, index: int, g
     return moves
 
 
-def reachable_states(vehicles: tuple[Vehicle, ...], start: State, grid_size: int,
-                       max_states: int | None = None, target_exit_bonus: int = 0,
-                       max_seconds: float | None = None) -> dict[State, int]:
+def reachable_states(
+    vehicles: tuple[Vehicle, ...],
+    start: State,
+    grid_size: int,
+    max_states: int | None = None,
+    target_exit_bonus: int = 0,
+    max_seconds: float | None = None,
+) -> dict[State, int]:
     """Maps every reachable state to the fewest macro-moves needed to reach
     it. An open board (few vehicles relative to the grid) can have a
     reachable-state space many times larger than a cramped one regardless of
@@ -127,7 +150,7 @@ def reachable_states(vehicles: tuple[Vehicle, ...], start: State, grid_size: int
         for i in range(len(vehicles)):
             bonus = target_exit_bonus if i == 0 else 0
             for new_pos in moves_for_vehicle(vehicles, state, i, grid_size, bonus):
-                new_state = state[:i] + (new_pos,) + state[i + 1:]
+                new_state = state[:i] + (new_pos,) + state[i + 1 :]
                 if new_state not in dist:
                     dist[new_state] = dist[state] + 1
                     if max_states is not None and len(dist) >= max_states:
@@ -145,8 +168,13 @@ def is_solved(vehicles: tuple[Vehicle, ...], state: State, grid_size: int) -> bo
     return exited_cells >= (target.length + 1) // 2  # ceil(length / 2)
 
 
-def min_moves_to_solved(vehicles: tuple[Vehicle, ...], states: dict[State, int], grid_size: int,
-                          target_exit_bonus: int = 0, max_seconds: float | None = None) -> dict[State, int]:
+def min_moves_to_solved(
+    vehicles: tuple[Vehicle, ...],
+    states: dict[State, int],
+    grid_size: int,
+    target_exit_bonus: int = 0,
+    max_seconds: float | None = None,
+) -> dict[State, int]:
     """For every state in `states` (typically reachable_states()'s own
     output -- only the keys matter, its distances are ignored here), the
     true fewest moves to reach *some* solved state, restricted to moving
@@ -189,7 +217,7 @@ def min_moves_to_solved(vehicles: tuple[Vehicle, ...], states: dict[State, int],
         for i in range(len(vehicles)):
             bonus = target_exit_bonus if i == 0 else 0
             for new_pos in moves_for_vehicle(vehicles, state, i, grid_size, bonus):
-                new_state = state[:i] + (new_pos,) + state[i + 1:]
+                new_state = state[:i] + (new_pos,) + state[i + 1 :]
                 if new_state in states and new_state not in dist:
                     dist[new_state] = dist[state] + 1
                     queue.append(new_state)

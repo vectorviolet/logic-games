@@ -25,10 +25,10 @@ def reachable_states(capacities: tuple[int, ...]) -> dict[tuple[int, ...], int]:
                 amount = min(state[i], capacities[j] - state[j])
                 if amount == 0:
                     continue
-                nxt = list(state)
-                nxt[i] -= amount
-                nxt[j] += amount
-                nxt = tuple(nxt)
+                moved = list(state)
+                moved[i] -= amount
+                moved[j] += amount
+                nxt = tuple(moved)
                 if nxt not in dist:
                     dist[nxt] = dist[state] + 1
                     queue.append(nxt)

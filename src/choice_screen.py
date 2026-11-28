@@ -39,10 +39,14 @@ class _Card:
 
 
 class ChoiceScreen:
-    def __init__(self, title_key: str, subtitle_key: str,
-                 options: Sequence[tuple[str, str, str]],
-                 on_select: Callable[[str], None],
-                 on_back: Callable[[], None] | None = None) -> None:
+    def __init__(
+        self,
+        title_key: str,
+        subtitle_key: str,
+        options: Sequence[tuple[str, str, str]],
+        on_select: Callable[[str], None],
+        on_back: Callable[[], None] | None = None,
+    ) -> None:
         self.title_key = title_key
         self.subtitle_key = subtitle_key
         self.on_select = on_select
@@ -53,7 +57,9 @@ class ChoiceScreen:
         self.font_name = pygame.font.Font(settings.FONT_BOLD, 26)
         self.font_small = pygame.font.Font(settings.FONT_REGULAR, 17)
         self._cards = self._build_cards(options)
-        self._language_toggle = LanguageToggle(pygame.Rect(settings.VIRTUAL_W - 28 - 90, 24, 90, 40))
+        self._language_toggle = LanguageToggle(
+            pygame.Rect(settings.VIRTUAL_W - 28 - 90, 24, 90, 40)
+        )
 
     @staticmethod
     def _build_cards(options: Sequence[tuple[str, str, str]]) -> list[_Card]:
@@ -71,13 +77,17 @@ class ChoiceScreen:
         y = settings.VIRTUAL_H // 2 - _CARD_H // 2
         cards = []
         for key, name_key, desc_key in options:
-            cards.append(_Card(key, pygame.Rect(x, y, card_w, _CARD_H), name_key, desc_key))
+            cards.append(
+                _Card(key, pygame.Rect(x, y, card_w, _CARD_H), name_key, desc_key)
+            )
             x += card_w + _CARD_GAP
         return cards
 
     # -- input ------------------------------------------------------------------
 
-    def handle_event(self, event: pygame.event.Event, mouse_pos: tuple[float, float]) -> None:
+    def handle_event(
+        self, event: pygame.event.Event, mouse_pos: tuple[float, float]
+    ) -> None:
         if self._language_toggle.handle_event(event, mouse_pos):
             return
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
@@ -104,11 +114,18 @@ class ChoiceScreen:
         hint_key = "esc_back" if self.on_back else "esc_quit"
         if self.on_back or not web.is_web():
             hint = self.font_small.render(i18n.t(hint_key), True, settings.TEXT_MUTED)
-            surface.blit(hint, hint.get_rect(midbottom=(settings.VIRTUAL_W // 2, settings.VIRTUAL_H - 24)))
+            surface.blit(
+                hint,
+                hint.get_rect(
+                    midbottom=(settings.VIRTUAL_W // 2, settings.VIRTUAL_H - 24)
+                ),
+            )
 
         self._language_toggle.draw(surface, self.font_small, mouse_pos)
 
-    def _draw_card(self, surface: pygame.Surface, card: _Card, mouse_pos: tuple[float, float]) -> None:
+    def _draw_card(
+        self, surface: pygame.Surface, card: _Card, mouse_pos: tuple[float, float]
+    ) -> None:
         hovered = card.rect.collidepoint(mouse_pos)
         bg = settings.BUTTON_BG_HOVER if hovered else settings.BUTTON_BG
         border = settings.JUG_OUTLINE_TARGET_OK if hovered else settings.BUTTON_BORDER
@@ -120,12 +137,16 @@ class ChoiceScreen:
         # description, and shift the description itself down to match,
         # rather than letting the name overflow past the card's own edges
         y = card.rect.top + 28
-        for line in wrap_text(i18n.t(card.name_key), card.rect.width - 24, self.font_name):
+        for line in wrap_text(
+            i18n.t(card.name_key), card.rect.width - 24, self.font_name
+        ):
             rendered = self.font_name.render(line, True, settings.TEXT)
             surface.blit(rendered, rendered.get_rect(midtop=(card.rect.centerx, y)))
             y += 30
         y += 22
-        for line in wrap_text(i18n.t(card.desc_key), card.rect.width - 56, self.font_small):
+        for line in wrap_text(
+            i18n.t(card.desc_key), card.rect.width - 56, self.font_small
+        ):
             rendered = self.font_small.render(line, True, settings.TEXT_MUTED)
             surface.blit(rendered, rendered.get_rect(midtop=(card.rect.centerx, y)))
             y += 24

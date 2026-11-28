@@ -11,7 +11,7 @@ FONT_REGULAR = "assets/fonts/Selawik-Light.ttf"
 FONT_BOLD = "assets/fonts/Selawik-Bold.ttf"
 
 # -- layout -----------------------------------------------------------------
-BASELINE_Y = int(VIRTUAL_H * 0.74)     # every jug's bottom sits on this line
+BASELINE_Y = int(VIRTUAL_H * 0.74)  # every jug's bottom sits on this line
 MAX_JUG_HEIGHT = int(VIRTUAL_H * 0.42)
 MAX_JUG_WIDTH = 190
 MIN_JUG_WIDTH = 110

@@ -17,9 +17,12 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import Sequence
+from typing import TYPE_CHECKING, Sequence
 
 import pygame
+
+if TYPE_CHECKING:
+    from pygame.typing import Point
 
 import audio
 import i18n
@@ -43,7 +46,7 @@ class TutorialStep:
     #: a real, current screen position (e.g. a specific jug's center) --
     #: computed once, after the board's first level has finished setting
     #: up, not a guess at where something will later end up
-    point: tuple[float, float]
+    point: Point
     text_key: str
 
 
@@ -82,35 +85,55 @@ class Tutorial:
 
     # -- drawing ------------------------------------------------------------
 
-    def draw(self, surface: pygame.Surface, font: pygame.font.Font, font_small: pygame.font.Font) -> None:
+    def draw(
+        self,
+        surface: pygame.Surface,
+        font: pygame.font.Font,
+        font_small: pygame.font.Font,
+    ) -> None:
         if not self.active:
             return
         step = self.steps[self.index]
         self._draw_ring(surface, step.point)
         self._draw_box(surface, font, font_small, step)
 
-    def _draw_ring(self, surface: pygame.Surface, point: tuple[float, float]) -> None:
-        radius = round(_RING_RADIUS + math.sin(self._t * _RING_PULSE_SPEED) * _RING_PULSE)
+    def _draw_ring(self, surface: pygame.Surface, point: Point) -> None:
+        radius = round(
+            _RING_RADIUS + math.sin(self._t * _RING_PULSE_SPEED) * _RING_PULSE
+        )
         pygame.draw.circle(surface, _RING_COLOR, point, radius, 3)
         pygame.draw.circle(surface, _RING_COLOR, point, 5)
 
-    def _draw_box(self, surface: pygame.Surface, font: pygame.font.Font, font_small: pygame.font.Font,
-                  step: TutorialStep) -> None:
+    def _draw_box(
+        self,
+        surface: pygame.Surface,
+        font: pygame.font.Font,
+        font_small: pygame.font.Font,
+        step: TutorialStep,
+    ) -> None:
         lines = wrap_text(i18n.t(step.text_key), _BOX_MAX_WIDTH - _BOX_PAD * 2, font)
-        footer = i18n.t("tutorial_step_progress", index=self.index + 1, total=len(self.steps))
+        footer = i18n.t(
+            "tutorial_step_progress", index=self.index + 1, total=len(self.steps)
+        )
         line_h = font.get_linesize()
 
         content_h = len(lines) * line_h + 10 + font_small.get_height()
         box = pygame.Rect(0, 0, _BOX_MAX_WIDTH, content_h + _BOX_PAD * 2)
 
-        px, py = step.point
+        px, py = step.point[0], step.point[1]
         if px < settings.VIRTUAL_W / 2:
             box.left = round(px + _BOX_GAP)
         else:
             box.right = round(px - _BOX_GAP)
         box.centery = round(py)
-        box.clamp_ip(pygame.Rect(_SCREEN_MARGIN, _SCREEN_MARGIN,
-                                  settings.VIRTUAL_W - _SCREEN_MARGIN * 2, settings.VIRTUAL_H - _SCREEN_MARGIN * 2))
+        box.clamp_ip(
+            pygame.Rect(
+                _SCREEN_MARGIN,
+                _SCREEN_MARGIN,
+                settings.VIRTUAL_W - _SCREEN_MARGIN * 2,
+                settings.VIRTUAL_H - _SCREEN_MARGIN * 2,
+            )
+        )
 
         panel = pygame.Surface(box.size, pygame.SRCALPHA)
         pygame.draw.rect(panel, _BOX_BG, panel.get_rect(), border_radius=12)

@@ -48,7 +48,7 @@ def test_releasing_over_open_space_shakes_nothing():
     puzzle.update(0.1, (settings.VIRTUAL_W - 5, 5))
     up(puzzle, (settings.VIRTUAL_W - 5, 5))
 
-    assert source._shake_t == 0.0  # a plain cancelled drag isn't an "error"
+    assert source._shake_t == 0.0  # a plain canceled drag isn't an "error"
 
 
 def test_filling_from_the_faucet_spawns_particles():

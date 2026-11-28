@@ -50,7 +50,9 @@ def test_stage_leaves_out_everything_the_browser_never_uses(staged):
     assert not any("__pycache__" in f or f.endswith(".pyc") for f in files)
     assert not any("branding/vectorviolet/splash" in f for f in files)
     # Only the engine's package is staged, not its repo (docs, tests, lock file).
-    assert {f.split("/")[2] for f in files if f.startswith("src/pygamine/")} == {"pygamine"}
+    assert {f.split("/")[2] for f in files if f.startswith("src/pygamine/")} == {
+        "pygamine"
+    }
 
 
 def test_stage_has_every_module_of_src(staged):
@@ -135,7 +137,9 @@ def test_pygbag_failure_is_retried_once_then_reported(build_web, monkeypatch, tm
 
     monkeypatch.setattr(build_web.shutil, "which", lambda name: "uvx")
     monkeypatch.setattr(
-        build_web.subprocess, "run", lambda command, **kwargs: attempts.append(1) or Failed()
+        build_web.subprocess,
+        "run",
+        lambda command, **kwargs: attempts.append(1) or Failed(),
     )
     with pytest.raises(SystemExit, match="internet"):
         build_web.run_pygbag(tmp_path)
@@ -156,7 +160,9 @@ def test_pygbag_timeout_is_bounded_and_retried(build_web, monkeypatch, tmp_path)
     assert attempts == [build_web.BUILD_TIMEOUT_SECONDS] * 2
 
 
-def test_build_copies_pygbags_result_to_the_out_folder(build_web, monkeypatch, tmp_path):
+def test_build_copies_pygbags_result_to_the_out_folder(
+    build_web, monkeypatch, tmp_path
+):
     stage_dir = tmp_path / "stage"
     index = stage_dir / "build" / "web" / "index.html"
     index.parent.mkdir(parents=True)
@@ -170,7 +176,9 @@ def test_build_copies_pygbags_result_to_the_out_folder(build_web, monkeypatch, t
 
 
 def test_template_cdn_version_matches_the_pinned_pygbag(build_web):
-    versions = set(re.findall(r"pygame-web\.github\.io/cdn/(\d+\.\d+\.\d+)", TEMPLATE_TEXT))
+    versions = set(
+        re.findall(r"pygame-web\.github\.io/cdn/(\d+\.\d+\.\d+)", TEMPLATE_TEXT)
+    )
     assert versions == {build_web.PYGBAG_VERSION}
     assert f"Pygbag Version : {build_web.PYGBAG_VERSION}" in TEMPLATE_TEXT
 
@@ -201,14 +209,20 @@ def test_template_removes_the_loading_page_before_the_game_starts():
     """The title must not take layout space above the canvas once the game runs."""
     start = TEMPLATE_TEXT.index("await shell.source(main")
     before_start = TEMPLATE_TEXT[:start]
-    after_click = before_start[before_start.rindex("while not platform.window.MM.UME") :]
+    after_click = before_start[
+        before_start.rindex("while not platform.window.MM.UME") :
+    ]
     for element in ("logo", "transfer", "infobox"):
-        assert f'platform.window.{element}.style.display = "none"' in after_click, element
+        assert f'platform.window.{element}.style.display = "none"' in after_click, (
+            element
+        )
 
 
 def _luminance(color: str) -> float:
     channels = [int(color[i : i + 2], 16) / 255 for i in (1, 3, 5)]
-    r, g, b = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+    r, g, b = [
+        c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in channels
+    ]
     return 0.2126 * r + 0.7152 * g + 0.0722 * b
 
 

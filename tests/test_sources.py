@@ -70,7 +70,9 @@ def test_every_pack_has_its_license_text(sources):
 
 
 def test_no_license_text_for_a_pack_that_is_not_used(sources):
-    expected = {gen_credits.license_file(sources["packs"], slug) for slug in sources["packs"]}
+    expected = {
+        gen_credits.license_file(sources["packs"], slug) for slug in sources["packs"]
+    }
     assert {p.name for p in LICENSES.glob("*.txt")} == expected
 
 

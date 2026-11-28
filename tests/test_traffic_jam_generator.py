@@ -15,10 +15,17 @@ from traffic_jam_generator import (
     TARGET_ROW,
     generate_level,
 )
-from traffic_jam_solver import is_solved, min_moves_to_solved, occupied_cells, reachable_states
+from traffic_jam_solver import (
+    is_solved,
+    min_moves_to_solved,
+    occupied_cells,
+    reachable_states,
+)
 
 # a spread of procedurally-generated indices, past every curated level
-PROCEDURAL_INDICES = [len(CURATED_LEVELS) + offset for offset in (0, 1, 2, 5, 10, 20, 40)]
+PROCEDURAL_INDICES = [
+    len(CURATED_LEVELS) + offset for offset in (0, 1, 2, 5, 10, 20, 40)
+]
 ALL_SAMPLE_INDICES = list(range(len(CURATED_LEVELS))) + PROCEDURAL_INDICES
 
 
@@ -39,12 +46,21 @@ def test_curated_levels_are_returned_for_their_own_indices(sample_levels):
 def test_curated_levels_have_a_strictly_increasing_true_difficulty():
     depths = []
     for level in CURATED_LEVELS:
-        states = reachable_states(level.vehicles, level.start, GRID_SIZE,
-                                    target_exit_bonus=TARGET_EXIT_BONUS, max_seconds=2.0)
-        true_depths = min_moves_to_solved(level.vehicles, states, GRID_SIZE, TARGET_EXIT_BONUS, max_seconds=2.0)
+        states = reachable_states(
+            level.vehicles,
+            level.start,
+            GRID_SIZE,
+            target_exit_bonus=TARGET_EXIT_BONUS,
+            max_seconds=2.0,
+        )
+        true_depths = min_moves_to_solved(
+            level.vehicles, states, GRID_SIZE, TARGET_EXIT_BONUS, max_seconds=2.0
+        )
         depths.append(true_depths[level.start])
     assert depths == sorted(depths)
-    assert len(set(depths)) == len(depths)  # every curated level is a distinct difficulty
+    assert len(set(depths)) == len(
+        depths
+    )  # every curated level is a distinct difficulty
 
 
 def test_generated_boards_are_solvable(sample_levels):
@@ -55,8 +71,13 @@ def test_generated_boards_are_solvable(sample_levels):
     # traffic_jam_generator.py's docstring), so cap it for a fast,
     # deterministic test rather than an occasionally slow one.
     for index, level in sample_levels.items():
-        states = reachable_states(level.vehicles, level.start, GRID_SIZE, max_states=5000,
-                                  target_exit_bonus=TARGET_EXIT_BONUS)
+        states = reachable_states(
+            level.vehicles,
+            level.start,
+            GRID_SIZE,
+            max_states=5000,
+            target_exit_bonus=TARGET_EXIT_BONUS,
+        )
         assert any(is_solved(level.vehicles, s, GRID_SIZE) for s in states), index
 
 

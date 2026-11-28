@@ -1,0 +1,5 @@
+# Commits git blame should skip (pure reformatting).
+# Enable with: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# style: apply ruff format
+411f98dd6597466b6cd778fa6a76325e7280cbec

@@ -18,7 +18,12 @@ from box_pusher_solver import (
 
 _WIDTH, _HEIGHT = 5, 3
 _WALLS = frozenset(
-    {(row, col) for row in range(_HEIGHT) for col in range(_WIDTH) if row in (0, 2) or col in (0, 4)}
+    {
+        (row, col)
+        for row in range(_HEIGHT)
+        for col in range(_WIDTH)
+        if row in (0, 2) or col in (0, 4)
+    }
 )
 
 
@@ -50,7 +55,9 @@ def test_push_moves_excludes_a_push_with_nothing_free_beyond():
 
 def test_pull_moves_is_the_exact_reverse_of_a_push():
     # apply the one legal push from test_push_moves_finds_the_one_legal_push...
-    box_from, box_to, player_dest = push_moves(_WALLS, frozenset({(1, 2)}), _WIDTH, _HEIGHT, (1, 1))[0]
+    box_from, box_to, player_dest = push_moves(
+        _WALLS, frozenset({(1, 2)}), _WIDTH, _HEIGHT, (1, 1)
+    )[0]
     boxes_after_push = frozenset({box_to})
     player_after_push = player_dest
 
@@ -75,11 +82,15 @@ def test_reachable_states_counts_only_the_push_not_the_walk_to_reach_it():
 
 
 def test_min_pushes_to_solve_finds_the_true_minimum():
-    result = min_pushes_to_solve(_WALLS, frozenset({(1, 3)}), _WIDTH, _HEIGHT, frozenset({(1, 2)}), (1, 1))
+    result = min_pushes_to_solve(
+        _WALLS, frozenset({(1, 3)}), _WIDTH, _HEIGHT, frozenset({(1, 2)}), (1, 1)
+    )
     assert result == 1
 
 
 def test_min_pushes_to_solve_returns_none_when_the_target_is_unreachable():
     # box already on a target that isn't the required one, no path forward
-    result = min_pushes_to_solve(_WALLS, frozenset({(1, 1)}), _WIDTH, _HEIGHT, frozenset({(1, 3)}), (1, 2))
+    result = min_pushes_to_solve(
+        _WALLS, frozenset({(1, 1)}), _WIDTH, _HEIGHT, frozenset({(1, 3)}), (1, 2)
+    )
     assert result is None

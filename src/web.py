@@ -45,6 +45,8 @@ def show_notice(message: str) -> None:
     """Shows `message` in the page's notice box (web/template.tmpl); an empty one hides it."""
     box = _window().document.getElementById("storage-notice")
     if box is None:
-        logger.warning("The page has no #storage-notice element; not showing: %s", message)
+        logger.warning(
+            "The page has no #storage-notice element; not showing: %s", message
+        )
         return
     box.textContent = message
