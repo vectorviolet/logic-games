@@ -6,8 +6,9 @@
 The staged folder (build/web-stage/logic-games/) holds only what the web build needs:
 `web/main.py` as `main.py`, `pyproject.toml` (the game's version, read by the menus'
 version label), the app's `src/` modules, pygamine's package
-(without its splash clip, which the web build never shows) and `assets/`.
-No tests, no .git, no saves.
+(without its splash clip, which the web build never shows), `assets/`, and PyYAML's
+pure-Python files (the browser has no compiled PyYAML, and the engine reads its own
+strings from YAML). No tests, no .git, no saves.
 
 pygbag is pinned and run through `uvx`; it downloads the browser runtime, so
 the build needs internet. The result is build/web/ with index.html at its root,
@@ -16,6 +17,8 @@ play" page is our own template (web/template.tmpl) instead of pygbag's stock one
 """
 
 import argparse
+import importlib.metadata
+import importlib.util
 import shutil
 import subprocess
 import sys
@@ -90,6 +93,7 @@ def stage(dest: Path = STAGE_DIR, root: Path = ROOT) -> Path:
         raise SystemExit(
             f"Missing {pygamine}: run `git submodule update --init` first."
         )
+    pyyaml_package, pyyaml_license = find_pyyaml()
     if dest.exists():
         shutil.rmtree(dest)
     dest.mkdir(parents=True)
@@ -114,7 +118,37 @@ def stage(dest: Path = STAGE_DIR, root: Path = ROOT) -> Path:
     for name in COPIED_DIRS:
         excluded = EXCLUDED_ASSETS if name == "assets" else ()
         shutil.copytree(root / name, dest / name, ignore=_ignore(root / name, excluded))
+    vendor_yaml(src, pyyaml_package, pyyaml_license)
     return dest
+
+
+def find_pyyaml() -> tuple[Path, Path]:
+    """The installed PyYAML's package folder and its license file; SystemExit if either
+    is missing (the game's environment has PyYAML through pygamine: `uv sync`)."""
+    spec = importlib.util.find_spec("yaml")
+    if spec is None or spec.origin is None:
+        raise SystemExit("PyYAML is not installed: run `uv sync` first.")
+    try:
+        files = importlib.metadata.distribution("PyYAML").files or []
+    except importlib.metadata.PackageNotFoundError:
+        files = []
+    licenses = [f for f in files if f.name.upper().startswith("LICENSE")]
+    if not licenses:
+        raise SystemExit("PyYAML's license file is missing from its dist-info.")
+    return Path(spec.origin).parent, Path(str(licenses[0].locate()))
+
+
+def vendor_yaml(dest_src: Path, package: Path, license_file: Path) -> None:
+    """Copy PyYAML's pure-Python `package` into `dest_src/yaml`, and its MIT license text
+    next to the other bundled-software licenses (pygamine's `licenses/`)."""
+    shutil.copytree(
+        package,
+        dest_src / "yaml",
+        ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "*.so", "*.pyd"),
+    )
+    licenses = dest_src / "pygamine" / "pygamine" / "licenses"
+    licenses.mkdir(exist_ok=True)
+    shutil.copy2(license_file, licenses / "pyyaml.txt")
 
 
 def run_pygbag(stage_dir: Path, template: Path = TEMPLATE) -> None:

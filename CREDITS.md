@@ -40,10 +40,11 @@ file with its pack and its original file name there.
 |---|---|
 | [pygame-ce](https://pyga.me) | [GNU LGPL 2.1](https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html) |
 | [pygamine](https://github.com/vectorviolet/pygamine) (the game's engine layer) | [MIT](https://github.com/vectorviolet/pygamine/blob/main/LICENSE) |
+| [PyYAML](https://pyyaml.org) (reads the engine's text files; its pure-Python files ship in the browser build) | [MIT](https://github.com/yaml/pyyaml/blob/main/LICENSE) |
 | Native libraries bundled with pygame-ce: SDL 2 and its image, mixer and ttf libraries, FreeType, libpng, libjpeg, libtiff, libwebp, zlib, Ogg/Vorbis, Opus, WavPack, libxmp, PortMidi and, on macOS and Linux, FLAC, HarfBuzz, Brotli, mpg123, libsndfile and FluidSynth | zlib, BSD, MIT, FreeType, LGPL 2.1 and others, each listed in `licenses/README.md` |
 
 The full license texts ship with the game in `licenses/`, starting with `licenses/pygame-ce.txt`,
-`licenses/pygamine.txt` and `licenses/sdl2.txt`. `licenses/README.md` maps every library to its text.
+`licenses/pygamine.txt`, `licenses/pyyaml.txt` and `licenses/sdl2.txt`. `licenses/README.md` maps every library to its text.
 
 The startup splash shows the pygame-ce “powered” logo, which the pygame-ce project
 [offers for use in game projects](https://pyga.me/docs/logos.html).

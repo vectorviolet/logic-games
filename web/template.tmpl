@@ -268,6 +268,9 @@ function show_infobox() {
         /* average size of droid screen 470dp x 320dp  */
         canvas.emscripten {
             border: 0px none;
+            /* The canvas has tabindex=1 to take keyboard focus; Chrome would draw its
+               white focus ring around it otherwise. */
+            outline: none;
             background-color: transparent;
             width: 100%;
             height: 100%;
