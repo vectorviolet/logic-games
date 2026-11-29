@@ -12,7 +12,7 @@ run `uv run python scripts/gen_store.py`, then paste. The reasoning behind the v
 | Short description or tagline | Classic logic puzzles with levels that never run out. |
 | Classification | Games |
 | Kind of project | HTML |
-| Release status | Released (as of 0.2.0) |
+| Release status | Released (as of 0.2.1) |
 | Platforms | Windows, macOS, Linux, Web |
 | Genre | Puzzle |
 | Tags (max 10) | Logic, Casual, Relaxing, Minimalist, 2D, Singleplayer, Open Source |
