@@ -36,6 +36,15 @@ datas = [
     (str(ROOT / "licenses"), "licenses"),
 ]
 
+# Optional per-OS application icon. Windows: the committed packaging/icon.ico (built from
+# docs/design/icon.png by scripts/make_icon.py). macOS: drop packaging/icon.icns yourself.
+# Absent icons are fine: the build just uses the default.
+icon = None
+if sys.platform.startswith("win") and (ROOT / "packaging" / "icon.ico").exists():
+    icon = str(ROOT / "packaging" / "icon.ico")
+elif sys.platform == "darwin" and (ROOT / "packaging" / "icon.icns").exists():
+    icon = str(ROOT / "packaging" / "icon.icns")
+
 a = Analysis(
     ["__main__.py"],
     pathex=[str(ROOT / "src"), str(ROOT / "src" / "pygamine")],
@@ -66,7 +75,7 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon=None,
+    icon=icon,
 )
 coll = COLLECT(
     exe,
@@ -93,6 +102,6 @@ if sys.platform == "darwin":
     app = BUNDLE(
         coll,
         name="Logic Games.app",
-        icon=None,
+        icon=icon,
         bundle_identifier="com.vectorviolet.logicgames",
     )

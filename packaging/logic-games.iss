@@ -32,6 +32,7 @@ DisableProgramGroupPage=yes
 ; the choice here does not set the game's language.
 ShowLanguageDialog=yes
 UsePreviousLanguage=no
+SetupIconFile=icon.ico
 UninstallDisplayIcon={app}\{#MyExeName}
 OutputDir=..\installer-out
 OutputBaseFilename=logic-games-windows-setup

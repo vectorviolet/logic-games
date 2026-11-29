@@ -42,6 +42,11 @@ def test_stage_has_the_game_engine_and_assets(staged):
     assert (staged / "assets" / "sounds" / "click.ogg").is_file()
 
 
+def test_stage_leaves_out_the_desktop_window_icon(staged):
+    # The favicon reaches pygbag by path (--icon), so the stage does not carry it.
+    assert not (staged / "assets" / "images" / "icon").exists()
+
+
 def test_stage_leaves_out_everything_the_browser_never_uses(staged):
     files = _files(staged)
     # no tests, saves or .git
@@ -127,6 +132,8 @@ def test_pygbag_is_pinned_and_run_with_our_template(build_web, monkeypatch, tmp_
     assert command[command.index("--can_close") + 1] == "1"
     assert command[-2:] == ["--build", str(tmp_path)]
     assert command[command.index("--template") + 1] == str(build_web.TEMPLATE)
+    assert command[command.index("--icon") + 1] == str(build_web.ICON)
+    assert build_web.ICON.is_file()
 
 
 def test_pygbag_failure_is_retried_once_then_reported(build_web, monkeypatch, tmp_path):

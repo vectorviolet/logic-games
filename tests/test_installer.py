@@ -64,3 +64,11 @@ def test_ci_stages_the_web_bundle_without_pygbag():
 
 def test_ci_workflow_declares_read_only_permissions():
     assert re.search(r"^permissions:\r?\n  contents: read\r?$", CI, re.M)
+
+
+def test_installer_and_exe_use_the_game_icon():
+    assert "SetupIconFile=icon.ico" in SCRIPT
+    assert (ROOT / "packaging" / "icon.ico").is_file()
+    spec = (ROOT / "logic-games.spec").read_text(encoding="utf-8")
+    assert 'ROOT / "packaging" / "icon.ico"' in spec
+    assert spec.count("icon=icon,") == 2
