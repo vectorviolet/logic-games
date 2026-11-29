@@ -102,6 +102,6 @@ def test_credits_name_each_generation_tool_and_list_folders_once():
         },
     }
     text = gen_credits.render(sources)
-    assert "with Tool A, not CC0: a.png, b.png (in assets/images)." in text
-    assert "with Tool B, not CC0: c.png (in assets/ui)." in text
+    assert "with Tool A; MIT, like the code: a.png, b.png (in assets/images)." in text
+    assert "with Tool B; MIT, like the code: c.png (in assets/ui)." in text
     assert "Codex" not in text

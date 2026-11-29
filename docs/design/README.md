@@ -48,6 +48,6 @@ Taken from the game itself (`src/settings.py`, `assets/fonts/`, the hub and puzz
 ## Provenance
 
 The icon is the only AI-generated graphic: the owner generated it with OpenAI Codex (image
-generation) from a text prompt and approved shipping it. Not CC0 (see `assets/SOURCES.yaml`). The
-cover, banner and social preview are drawn by `scripts/make_game_art.py` from the game's own
-palette and fonts, with no AI art in them.
+generation) from a text prompt and approved shipping it. Like the code, it is MIT-licensed (see `assets/SOURCES.yaml`). The cover,
+banner and social preview are drawn by `scripts/make_game_art.py` from the game's own palette and
+fonts, with no AI art in them.
