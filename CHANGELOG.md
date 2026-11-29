@@ -7,6 +7,8 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.2.1] – 2026-11-30
+
 ### Fixed
 
 - The browser build starts again: 0.2.0 stopped at "Logic Games could not start" because it
