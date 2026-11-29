@@ -6,8 +6,9 @@
 The staged folder (build/web-stage/logic-games/) holds only what the web build needs:
 `web/main.py` as `main.py`, `pyproject.toml` (the game's version, read by the menus'
 version label), the app's `src/` modules, pygamine's package
-(without its splash clip, which the web build never shows) and `assets/`.
-No tests, no .git, no saves.
+(without its splash clip, which the web build never shows), `assets/`, and PyYAML's
+pure-Python files (the browser has no compiled PyYAML, and the engine reads its own
+strings from YAML). No tests, no .git, no saves.
 
 pygbag is pinned and run through `uvx`; it downloads the browser runtime, so
 the build needs internet. The result is build/web/ with index.html at its root,
@@ -16,6 +17,7 @@ play" page is our own template (web/template.tmpl) instead of pygbag's stock one
 """
 
 import argparse
+import importlib.util
 import shutil
 import subprocess
 import sys
@@ -114,7 +116,20 @@ def stage(dest: Path = STAGE_DIR, root: Path = ROOT) -> Path:
     for name in COPIED_DIRS:
         excluded = EXCLUDED_ASSETS if name == "assets" else ()
         shutil.copytree(root / name, dest / name, ignore=_ignore(root / name, excluded))
+    vendor_yaml(src)
     return dest
+
+
+def vendor_yaml(dest_src: Path) -> None:
+    """Copy PyYAML's pure-Python package into `dest_src/yaml`."""
+    spec = importlib.util.find_spec("yaml")
+    assert spec is not None and spec.origin is not None, "PyYAML is not installed"
+    package = Path(spec.origin).parent
+    shutil.copytree(
+        package,
+        dest_src / "yaml",
+        ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "*.so", "*.pyd"),
+    )
 
 
 def run_pygbag(stage_dir: Path, template: Path = TEMPLATE) -> None:

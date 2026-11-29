@@ -1,4 +1,3 @@
-import logging
 from pathlib import Path
 
 import pygame
@@ -48,20 +47,8 @@ HUB_OPTIONS = (
     ("box_pusher", "hub_box_pusher_name", "hub_box_pusher_desc"),
 )
 
-
-logger = logging.getLogger(__name__)
-
 #: the window and taskbar icon, a path relative to the resource root (the cwd, see __main__.py)
 WINDOW_ICON = Path("assets") / "images" / "icon" / "icon_64.png"
-
-
-def set_window_icon(path: Path = WINDOW_ICON) -> None:
-    """Set the window and taskbar icon. A missing or unreadable file only costs the icon, so it
-    is logged and the game starts with the default one."""
-    try:
-        pygame.display.set_icon(pygame.image.load(path))
-    except (OSError, pygame.error) as error:
-        logger.warning("Could not set the window icon %s: %s", path, error)
 
 
 #: while the browser blocks storage the warning comes back this often, on the menus
@@ -93,13 +80,6 @@ class Game(Application):
     STATE_CREDITS = "credits"
 
     def __init__(self) -> None:
-        # Before the window exists: X11 and macOS apply the icon only if it is set before the
-        # first set_mode(). set_icon() can start SDL video, so the process must be DPI-aware
-        # first (Application.__init__ does this again later; calling it twice is harmless), or a
-        # 125%-scaled Windows desktop bitmap-stretches the window. The browser has no window icon.
-        if not web.is_web():
-            Application._set_windows_dpi_aware()
-            set_window_icon()
         # The engine tells a player their progress is saved in the browser; with blocked
         # storage that would be false, so the game's own warning replaces it.
         storage_blocked = web.is_web() and not browser_storage.storage_available()
@@ -109,6 +89,7 @@ class Game(Application):
             fps=settings.FPS,
             fixed_aspect=True,
             private_window_notice=not storage_blocked,
+            window_icon=WINDOW_ICON,
         )
         localization.load(ENGINE_TEXT_FOLDER)
         self._notice_language = i18n.get_language()

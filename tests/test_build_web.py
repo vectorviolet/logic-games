@@ -2,8 +2,10 @@
 pygbag itself is never run here (it needs internet)."""
 
 import importlib.util
+import os
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -40,6 +42,44 @@ def test_stage_has_the_game_engine_and_assets(staged):
     assert (staged / "src" / "pygamine" / "pygamine" / "__init__.py").is_file()
     assert (staged / "assets" / "fonts" / "Selawik-Bold.ttf").is_file()
     assert (staged / "assets" / "sounds" / "click.ogg").is_file()
+
+
+def test_stage_vendors_pure_python_yaml_only(staged):
+    yaml_files = _files(staged / "src" / "yaml")
+    assert "__init__.py" in yaml_files
+    assert not any(f.endswith((".so", ".pyd")) for f in yaml_files)
+
+
+def test_staged_game_boots_on_the_vendored_yaml(staged, tmp_path):
+    """The browser has only the stage's PyYAML copy: boot the game headless from the
+    stage with its `src` first on the path, and check `yaml` came from there."""
+    script = "\n".join(
+        [
+            "import sys",
+            "sys.path[:0] = ['src', 'src/pygamine']",
+            "import yaml",
+            "from pathlib import Path",
+            "assert Path(yaml.__file__).parent == Path('src/yaml').resolve(), yaml.__file__",
+            "import progress",
+            f"progress._DEFAULT_DIRECTORY = {str(tmp_path / 'saves')!r}",
+            "from game import Game",
+            "game = Game(); game.update(); game.draw()",
+        ]
+    )
+    env = {
+        **os.environ,
+        "SDL_VIDEODRIVER": "dummy",
+        "SDL_AUDIODRIVER": "dummy",
+        "PYTHONDONTWRITEBYTECODE": "1",  # the stage must stay free of .pyc files
+    }
+    result = subprocess.run(
+        [sys.executable, "-c", script],
+        cwd=staged,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stderr
 
 
 def test_stage_has_the_version_source_next_to_main_py(staged):

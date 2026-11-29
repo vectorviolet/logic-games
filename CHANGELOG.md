@@ -7,6 +7,12 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- The browser build starts again: 0.2.0 stopped at "Logic Games could not start" because it
+  lacked PyYAML.
+- No white frame around the game in the browser when it has focus.
+
 ## [0.2.0] – 2026-11-29
 
 ### Added
