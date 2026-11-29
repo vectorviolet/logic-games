@@ -14,6 +14,7 @@ from box_pusher_board import BoxPusherBoard
 from choice_screen import ChoiceScreen
 from classic_mode import ClassicPuzzle
 from code_breaker_board import CodeBreakerBoard
+from credits_screen import CreditsScreen
 from exact_mode import ExactPuzzle
 from game_screen import GameScreen
 from hanoi_board import HanoiBoard
@@ -89,6 +90,7 @@ class Game(Application):
     STATE_TARGET = "target"
     STATE_MECHANIC = "mechanic"
     STATE_PLAY = "play"
+    STATE_CREDITS = "credits"
 
     def __init__(self) -> None:
         # Before the window exists: X11 and macOS apply the icon only if it is set before the
@@ -124,8 +126,13 @@ class Game(Application):
         self.state = self.STATE_HUB
         self._target_key: str | None = None
         self.hub_screen = ChoiceScreen(
-            "app_title", "hub_subtitle", HUB_OPTIONS, self._choose_game
+            "app_title",
+            "hub_subtitle",
+            HUB_OPTIONS,
+            self._choose_game,
+            on_credits=self._open_credits,
         )
+        self.credits_screen = CreditsScreen(self._back_to_hub)
         self.target_screen = ChoiceScreen(
             "water_jug_title",
             "choose_target_subtitle",
@@ -150,6 +157,10 @@ class Game(Application):
             self.state = self.STATE_PLAY
         else:
             self.state = self.STATE_TARGET
+
+    def _open_credits(self) -> None:
+        self.credits_screen.open()
+        self.state = self.STATE_CREDITS
 
     def _back_to_hub(self) -> None:
         self.state = self.STATE_HUB
@@ -181,7 +192,7 @@ class Game(Application):
             self._return_to_hub()
         elif self.state == self.STATE_MECHANIC:
             self._back_to_target()
-        elif self.state == self.STATE_TARGET:
+        elif self.state in (self.STATE_TARGET, self.STATE_CREDITS):
             self._back_to_hub()
         elif not web.is_web():
             # Esc on the hub quits on desktop; a browser tab has nothing to quit,
@@ -195,6 +206,8 @@ class Game(Application):
             self.target_screen.handle_event(event, self.mouse.position)
         elif self.state == self.STATE_MECHANIC:
             self.mechanic_screen.handle_event(event, self.mouse.position)
+        elif self.state == self.STATE_CREDITS:
+            self.credits_screen.handle_event(event, self.mouse.position)
         else:
             assert self.puzzle is not None
             self.puzzle.handle_event(event, self.mouse.position)
@@ -248,7 +261,9 @@ class Game(Application):
         self._sync_engine_language()
         self._retranslate_notice()
         self._repeat_storage_notice()
-        if self.state == self.STATE_PLAY:
+        if self.state == self.STATE_CREDITS:
+            self.credits_screen.update(self.clock.get_time() / 1000.0)
+        elif self.state == self.STATE_PLAY:
             dt = self.clock.get_time() / 1000.0
             assert self.puzzle is not None
             self.puzzle.update(dt, self.mouse.position)
@@ -260,6 +275,8 @@ class Game(Application):
             self.target_screen.draw(self.window, self.mouse.position)
         elif self.state == self.STATE_MECHANIC:
             self.mechanic_screen.draw(self.window, self.mouse.position)
+        elif self.state == self.STATE_CREDITS:
+            self.credits_screen.draw(self.window, self.mouse.position)
         else:
             assert self.puzzle is not None
             self.puzzle.draw(self.window, self.mouse.position)

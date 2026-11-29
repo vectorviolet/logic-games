@@ -3,6 +3,8 @@ import string
 import pytest
 
 import i18n
+import settings
+from pygamine.util.localization import missing_glyphs
 
 
 def _placeholders(template: str) -> set[str]:
@@ -59,3 +61,31 @@ def test_t_count_picks_singular_and_plural_in_english():
     assert i18n.t_count("moves_count", 1) == "1 move"
     assert i18n.t_count("moves_count", 2) == "2 moves"
     assert i18n.t_count("moves_count", 0) == "0 moves"
+
+
+FONTS = [settings.FONT_REGULAR, settings.FONT_BOLD]
+
+
+def _literal_text(template: str) -> str:
+    """A template's text without its {placeholders} ("{{" stays a "{")."""
+    return "".join(literal for literal, _, _, _ in string.Formatter().parse(template))
+
+
+@pytest.mark.parametrize("font", FONTS)
+@pytest.mark.parametrize("lang", i18n.LANGUAGES)
+def test_every_character_of_every_string_has_a_glyph_in_the_bundled_fonts(lang, font):
+    """A character the font lacks draws as nothing (the "∞" of the level title
+    did): every string of every language must be drawable in every font."""
+    strings = [i18n.LANGUAGE_NAMES[lang], *i18n._STRINGS[lang].values()]
+    text = "".join(_literal_text(s) for s in strings)
+    assert missing_glyphs(font, text) == []
+
+
+def test_the_glyph_check_catches_a_character_the_font_lacks():
+    assert missing_glyphs(settings.FONT_REGULAR, "ok ∞") == ["∞"]
+
+
+def test_the_level_title_shows_no_total():
+    assert i18n.t("level_title", index=1, name="3 Disks") == "Level 1: 3 Disks"
+    i18n.set_language("tr")
+    assert i18n.t("level_title", index=1, name="3 Disks") == "Bölüm 1: 3 Disks"

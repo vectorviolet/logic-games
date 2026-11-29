@@ -28,6 +28,8 @@ from text_wrap import wrap_text
 #: width would run past the screen's own edges (see its own docstring)
 _CARD_W, _CARD_H, _CARD_GAP = 380, 230, 40
 _SIDE_MARGIN = 40
+#: the CREDITS button, in the corner opposite the language toggle
+CREDITS_BUTTON = pygame.Rect(28, 24, 170, 40)
 
 
 @dataclass
@@ -46,11 +48,13 @@ class ChoiceScreen:
         options: Sequence[tuple[str, str, str]],
         on_select: Callable[[str], None],
         on_back: Callable[[], None] | None = None,
+        on_credits: Callable[[], None] | None = None,
     ) -> None:
         self.title_key = title_key
         self.subtitle_key = subtitle_key
         self.on_select = on_select
         self.on_back = on_back
+        self.on_credits = on_credits
 
         self.font_title = pygame.font.Font(settings.FONT_BOLD, 56)
         self.font_sub = pygame.font.Font(settings.FONT_REGULAR, 22)
@@ -91,6 +95,10 @@ class ChoiceScreen:
         if self._language_toggle.handle_event(event, mouse_pos):
             return
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            if self.on_credits is not None and CREDITS_BUTTON.collidepoint(mouse_pos):
+                audio.play("click")
+                self.on_credits()
+                return
             for card in self._cards:
                 if card.rect.collidepoint(mouse_pos):
                     audio.play("click")
@@ -122,6 +130,20 @@ class ChoiceScreen:
             )
 
         self._language_toggle.draw(surface, self.font_small, mouse_pos)
+        if self.on_credits is not None:
+            self._draw_credits_button(surface, mouse_pos)
+
+    def _draw_credits_button(
+        self, surface: pygame.Surface, mouse_pos: tuple[float, float]
+    ) -> None:
+        hovered = CREDITS_BUTTON.collidepoint(mouse_pos)
+        bg = settings.BUTTON_BG_HOVER if hovered else settings.BUTTON_BG
+        pygame.draw.rect(surface, bg, CREDITS_BUTTON, border_radius=10)
+        pygame.draw.rect(
+            surface, settings.BUTTON_BORDER, CREDITS_BUTTON, 2, border_radius=10
+        )
+        label = self.font_small.render(i18n.t("credits_button"), True, settings.TEXT)
+        surface.blit(label, label.get_rect(center=CREDITS_BUTTON.center))
 
     def _draw_card(
         self, surface: pygame.Surface, card: _Card, mouse_pos: tuple[float, float]

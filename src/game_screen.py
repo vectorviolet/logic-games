@@ -302,12 +302,11 @@ class GameScreen:
             self._tutorial.draw(surface, self.font, self.font_small)
 
     def _draw_hud(self, surface: pygame.Surface) -> None:
-        # "total" is always shown as infinite -- every bundled game's levels
-        # are unbounded, so there's never a fixed count to report
+        # No total: every bundled game's levels are unbounded (an "∞" total
+        # also has no glyph in the bundled font, see test_i18n.py)
         title_text = i18n.t(
             "level_title",
             index=self.level_index + 1,
-            total="∞",
             name=self._level_name(),
         )
         title = self.font_big.render(title_text, True, settings.TEXT)

@@ -102,6 +102,8 @@ class Session:
         surface = pygame.Surface((settings.VIRTUAL_W, settings.VIRTUAL_H))
         if self.game.state == Game.STATE_HUB:
             self.game.hub_screen.draw(surface, self.pos)
+        elif self.game.state == Game.STATE_CREDITS:
+            self.game.credits_screen.draw(surface, self.pos)
         else:
             self.puzzle.draw(surface, self.pos)
         return pygame.transform.smoothscale(surface, OUTPUT_SIZE)
@@ -130,6 +132,13 @@ def hub(s: Session) -> pygame.Surface:
 
 def turkish(s: Session) -> pygame.Surface:
     i18n.set_language("tr")
+    return s.shot()
+
+
+def credits(s: Session) -> pygame.Surface:
+    """The CREDITS page, rolled up until its middle sections fill the panel."""
+    s.game._open_credits()
+    s.game.credits_screen.update(8.0)
     return s.shot()
 
 
@@ -352,6 +361,7 @@ def box_pusher_push(s: Session) -> pygame.Surface:
 SCREENS: dict[str, Callable[[Session], pygame.Surface]] = {
     "hub.png": hub,
     "turkish.png": turkish,
+    "credits.png": credits,
     "tutorial.png": tutorial,
     "preview.png": preview,
     "exact_drag.png": exact_drag,

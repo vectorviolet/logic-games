@@ -105,3 +105,27 @@ def test_credits_name_each_generation_tool_and_list_folders_once():
     assert "with Tool A; MIT, like the code: a.png, b.png (in assets/images)." in text
     assert "with Tool B; MIT, like the code: c.png (in assets/ui)." in text
     assert "Codex" not in text
+
+
+def test_credits_data_is_generated_from_sources(sources):
+    current = (ROOT / "src" / "credits_data.py").read_text(encoding="utf-8")
+    expected = gen_credits.credits_data_module(sources)
+    assert expected == current.replace(chr(13) + chr(10), chr(10)), (
+        "src/credits_data.py is out of date: run scripts/gen_credits.py"
+    )
+
+
+def test_the_credits_page_lists_every_pack_and_every_freesound_author(sources):
+    rows = "\n".join(
+        row
+        for _, section_rows in gen_credits.credit_sections(sources)
+        for row in section_rows
+    )
+    for slug, pack in sources["packs"].items():
+        if slug != "freesound":
+            assert pack["name"] in rows, slug
+    for rel, entry in sources["files"].items():
+        if "freesound_id" in entry:
+            assert entry["author"] in rows, rel
+        if entry.get("generated_with"):
+            assert entry["generated_with"] in rows, rel
