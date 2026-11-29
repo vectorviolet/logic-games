@@ -2,6 +2,7 @@ import string
 
 import pytest
 
+import credits_data
 import i18n
 import settings
 from pygamine.util.localization import missing_glyphs
@@ -89,3 +90,11 @@ def test_the_level_title_shows_no_total():
     assert i18n.t("level_title", index=1, name="3 Disks") == "Level 1: 3 Disks"
     i18n.set_language("tr")
     assert i18n.t("level_title", index=1, name="3 Disks") == "Bölüm 1: 3 Disks"
+
+
+@pytest.mark.parametrize("font", FONTS)
+def test_every_character_of_the_credits_page_has_a_glyph_in_the_bundled_fonts(font):
+    """The credits rows (names of authors and packs, from SOURCES.yaml) are drawn
+    in the same fonts: a character they lack would draw as nothing."""
+    text = "".join(row for _, rows in credits_data.SECTIONS for row in rows)
+    assert missing_glyphs(font, text) == []

@@ -17,7 +17,8 @@ def wrap_text(text: str, max_width: int, font: pygame.font.Font) -> list[str]:
         if font.size(trial)[0] <= max_width:
             current = trial
         else:
-            lines.append(current)
+            if current:  # a first word wider than max_width gets a line of its own
+                lines.append(current)
             current = word
     if current:
         lines.append(current)

@@ -21,7 +21,7 @@ SECTIONS: list[tuple[str, list[str]]] = [
     (
         "art",
         [
-            "OpenAI Codex (image generation) - AI (MIT)",
+            "AI-generated for this game by its developer with OpenAI Codex (image generation); MIT",
         ],
     ),
     (

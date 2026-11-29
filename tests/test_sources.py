@@ -129,3 +129,36 @@ def test_the_credits_page_lists_every_pack_and_every_freesound_author(sources):
             assert entry["author"] in rows, rel
         if entry.get("generated_with"):
             assert entry["generated_with"] in rows, rel
+
+
+def _rows(sources) -> dict[str, list[str]]:
+    return dict(gen_credits.credit_sections(sources))
+
+
+def test_the_credits_page_handles_unverified_and_own_files():
+    sources = {
+        "packs": {},
+        "files": {
+            "sounds/mystery.ogg": {"source": "unknown", "todo": "find the author"},
+            "images/hand.png": {"source": "own"},
+            "images/ai.png": {"source": "own", "generated_with": "Tool A"},
+            "fonts/own.ttf": {"source": "own", "license": "CC0-1.0"},
+        },
+    }
+    rows = _rows(sources)
+    assert rows["sounds"] == ["Not yet verified: mystery.ogg"]
+    assert rows["art"] == [
+        "AI-generated for this game by its developer with Tool A; MIT",
+        "Made for this game by its developer; MIT",
+    ]
+    assert rows["fonts"] == ["Made for this game by its developer; CC0-1.0"]
+
+
+def test_the_credits_page_and_credits_md_word_own_files_alike():
+    sources = {
+        "packs": {},
+        "files": {"images/ai.png": {"source": "own", "generated_with": "Tool A"}},
+    }
+    md = gen_credits.render(sources)
+    (row,) = _rows(sources)["art"]
+    assert row.split(";")[0] + "; MIT, like the code: ai.png" in md

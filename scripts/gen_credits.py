@@ -44,6 +44,25 @@ def license_file(packs: dict, slug: str) -> str:
     return packs[slug].get("license_file", f"{slug}.txt")
 
 
+# Wording shared by CREDITS.md and the in-game credits page, so they say the same thing.
+OWN_LICENSE = (
+    "MIT"  # an `own` entry without a `license` key is under the code's license
+)
+MADE_BY_DEVELOPER = "Made for this game by its developer"
+AI_MADE_BY_DEVELOPER = "AI-generated for this game by its developer with {tool}"
+UNVERIFIED = "Not yet verified"
+
+
+def own_phrase(entry: dict) -> str:
+    """How an `own` entry was made, as CREDITS.md and the credits page word it."""
+    tool = entry.get("generated_with")
+    return AI_MADE_BY_DEVELOPER.format(tool=tool) if tool else MADE_BY_DEVELOPER
+
+
+def own_license(entry: dict) -> str:
+    return entry.get("license", OWN_LICENSE)
+
+
 def render(data: dict) -> str:
     packs, files = data["packs"], data["files"]
     counts = Counter(entry["source"] for entry in files.values())
@@ -84,7 +103,7 @@ def render(data: dict) -> str:
     lines += [""]
     if own:
         lines += [
-            "Made for this game by its developer; MIT, like the code: "
+            f"{MADE_BY_DEVELOPER}; {OWN_LICENSE}, like the code: "
             + ", ".join(rel.split("/")[-1] for rel in own)
             + " (in assets/"
             + ", assets/".join(sorted({rel.rsplit("/", 1)[0] for rel in own}))
@@ -94,7 +113,7 @@ def render(data: dict) -> str:
     for tool, rels in sorted(generated.items()):
         rels.sort()
         lines += [
-            f"AI-generated for this game by its developer with {tool}; MIT, like the code: "
+            f"{AI_MADE_BY_DEVELOPER.format(tool=tool)}; {OWN_LICENSE}, like the code: "
             + ", ".join(rel.split("/")[-1] for rel in rels)
             + " (in assets/"
             + ", assets/".join(sorted({rel.rsplit("/", 1)[0] for rel in rels}))
@@ -106,7 +125,7 @@ def render(data: dict) -> str:
     )
     if unknown:
         lines += [
-            "Not yet verified (origin or license still to be confirmed; see `todo` in",
+            f"{UNVERIFIED} (origin or license still to be confirmed; see `todo` in",
             "SOURCES.yaml): " + ", ".join(rel.split("/")[-1] for rel in unknown) + ".",
             "",
         ]
@@ -131,7 +150,8 @@ def updated_credits(text: str, section: str) -> str:
 # The in-game credits page's sections, in the order shown. Their headings are the
 # `credits_section_<id>` texts in src/i18n.py. A file lands in one by its folder under
 # assets/: `fonts/` is fonts, `images/` is art and `sounds/` is sounds. Files with source
-# `own` that are not AI-generated (the engine's localization files) are not listed.
+# `own` are worded like CREDITS.md (own_phrase) and `unknown` ones are listed as not yet
+# verified, so nothing in those folders is missing from the page.
 DEVELOPER = "Umutcan Ekinci"
 ENGINE_LINES = ("pygame-ce (LGPL 2.1)", "pygamine (MIT)")
 SECTION_OF_FOLDER = {"sounds": "sounds", "images": "art", "fonts": "fonts"}
@@ -152,9 +172,9 @@ def credit_sections(data: dict) -> list[tuple[str, list[str]]]:
             continue
         source = entry["source"]
         if source == "own":
-            if "generated_with" not in entry:
-                continue
-            line = f"{entry['generated_with']} - AI (MIT)"
+            line = f"{own_phrase(entry)}; {own_license(entry)}"
+        elif source == "unknown":
+            line = f"{UNVERIFIED}: {rel.rsplit('/', 1)[-1]}"
         elif "freesound_id" in entry:
             name = entry["original"].removesuffix(".wav")
             line = f"{name} - {entry['author']} ({_license(entry['license'])})"
