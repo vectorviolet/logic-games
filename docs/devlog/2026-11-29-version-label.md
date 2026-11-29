@@ -1,4 +1,7 @@
-# A version label in the menus (2026-11-29)
+# A version label in the menus
+<!-- index | refs: #16, PR #20 -->
+
+**Date:** 2026-11-29 · **Area:** Menus, web · **Issue:** [#16](https://github.com/vectorviolet/logic-games/issues/16) · **PR:** [#20](https://github.com/vectorviolet/logic-games/pull/20)
 
 ## Context
 

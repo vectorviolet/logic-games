@@ -1,4 +1,7 @@
-# Browser build, Windows installer and saves folder (2026-11-28)
+# Browser build, Windows installer and saves folder
+<!-- index | refs: #3, PR #12 -->
+
+**Date:** 2026-11-28 · **Area:** Web, release · **Issue:** [#3](https://github.com/vectorviolet/logic-games/issues/3) · **PR:** [#12](https://github.com/vectorviolet/logic-games/pull/12)
 
 ## Context
 

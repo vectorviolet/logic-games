@@ -1,0 +1,189 @@
+# The itch.io page's settings: the one source for every edit-page field.
+#
+# scripts/gen_store.py renders docs/store/description.html and docs/store/CHECKLIST.md from this
+# file and cross-checks it against what the repo knows (pyproject version, release.yml channels,
+# the listed files). scripts/check_store_drift.py compares the live page with it once the page is
+# public. itch.io has no API for editing a page, so the owner pastes the generated text by hand.
+# The reasoning behind the values is in docs/store/README.md.
+#
+# PROPOSALS for the owner (not decided): tagline, genre, tags, theme and the description's text.
+# Everything else follows the owner's decisions for every VectorViolet game (pricing, embed size,
+# AI disclosure, author link, install text).
+
+title: Logic Games
+slug: logic-games
+itch_user: umutcanekinci
+url: https://umutcanekinci.itch.io/logic-games
+repo: https://github.com/vectorviolet/logic-games
+
+# The author link goes everywhere the author is named (owner, 2026-11-28).
+author:
+  name: Umutcan Ekinci
+  url: https://www.linkedin.com/in/umutcanekinci/
+
+# PROPOSAL. Short description. It does not repeat the title or count the puzzles.
+tagline: Classic logic puzzles with levels that never run out.
+
+classification: Games
+kind: HTML # "Kind of project"; the browser build is the page's main upload
+release_status: Released # the version comes from pyproject.toml (checked against the latest tag)
+# Windows, macOS, Linux and Web are the platforms the release workflow builds (checked).
+platforms: [Windows, macOS, Linux, Web]
+# PROPOSAL.
+genre: [Puzzle]
+# PROPOSAL. Max 10. itch.io says not to repeat the genre or the platforms; don't tag the game's
+# own name. Prefer itch.io's own suggestions when it offers a near match.
+tags:
+  - Logic
+  - Casual
+  - Relaxing
+  - Minimalist
+  - 2D
+  - Singleplayer
+  - Open Source
+# The languages the game offers (the code is in src/i18n.py) and the names shown on the page.
+languages:
+  en: English
+  tr: Turkish
+inputs: [Mouse, Keyboard]
+pricing: "$0 or donate, suggested donation $2.00 (every VectorViolet game)"
+
+# Files on the page. `channel` is a butler channel of the release workflow (checked); itch.io
+# names the uploaded file `file`. `executable_for` are the "Executable for" boxes to tick.
+uploads:
+  - file: logic-games-windows.zip
+    channel: windows
+    executable_for: [Windows]
+  - file: logic-games-linux.zip
+    channel: linux
+    executable_for: [Linux]
+  - file: logic-games-macos.zip
+    channel: osx
+    executable_for: [macOS]
+  - file: logic-games-web.zip
+    channel: html5
+    kind: "This file will be played in the browser"
+    executable_for: []
+# Files that are only on the GitHub release (checked to appear in release.yml).
+github_release_files:
+  - file: logic-games-windows-setup.exe
+    note: the Windows installer, linked from the install text
+
+browser_embed:
+  width: 960
+  height: 540
+  fullscreen_button: true
+  mobile_friendly: false
+  note: The game is played with a mouse and a keyboard, so mobile friendly is off.
+
+ai_disclosure:
+  uses_ai: true
+  # Edit-page labels. The live page shows "Text & Dialog" as "Text".
+  kinds: [Graphics, Text & Dialog, Code]
+  kinds_note: >-
+    Graphics: the game icon (made with OpenAI Codex). Text & Dialog: the store text, README and
+    the Turkish strings (drafted with Claude, reviewed by the owner). Code: Claude Code as a
+    coding assistant. Not Sounds: the sound effects are Freesound CC0 files and Kenney's CC0
+    UI Pack.
+  statement: >-
+    Built with Claude Code as a coding assistant; game design, art direction, playtesting and
+    review by the developer. The game icon was generated with OpenAI Codex and post-processed;
+    the cover, banner and social preview are drawn from the game's own palette and fonts.
+
+app_store_links: none
+custom_noun: leave blank (default "game")
+trailer: none yet (the GIF only)
+
+# Pasted into "Download and install instructions".
+install_instructions: |
+  Play it here in the browser, or download the zip for your system, unzip it and run the game. No Python needed. On Windows you can also use the installer, logic-games-windows-setup.exe, from the GitHub releases page: https://github.com/vectorviolet/logic-games/releases/latest
+
+  Windows: run logic-games.exe. The game isn't code-signed, so the first launch may show "Windows protected your PC": click More info, then Run anyway.
+  macOS: open Logic Games.app. The app isn't signed, so macOS blocks the first launch: open System Settings > Privacy & Security, click Open Anyway next to Logic Games, then Open.
+  Linux: run ./logic-games/logic-games from the unzipped folder.
+
+  Your progress is saved: the browser version saves in your browser (clearing the site's data erases it), the downloaded game in your user-data folder.
+
+community:
+  comments: true
+  discussion_board: false
+  note: A small game gets its feedback in the comments; the owner decides.
+visibility: Draft until the page is ready (cover, banner, 4+ screenshots, tags, theme), then Public.
+
+# Repo-relative paths (checked to exist).
+media:
+  cover: docs/store/cover.png # 630x500
+  banner: docs/design/banner.png # 1920x600, shown about 960 px wide
+  banner_preview: null
+  icon: docs/design/icon.png # 1024x1024
+  social_preview: docs/design/social-preview.png # 1280x640; uploaded in the GitHub repo settings
+  preview_gif: docs/preview.gif
+  # In upload order; itch.io wants at least 4 (3 to 5 shown), 1920x1080.
+  screenshots:
+    - docs/hub.png
+    - docs/hanoi_drag.png
+    - docs/traffic_jam_drag.png
+    - docs/code_breaker_drag.png
+    - docs/box_pusher_push.png
+
+# PROPOSAL: the game's own navy look (docs/design/README.md).
+theme:
+  bg: "#121B2D" # the game's background, top
+  bg2: "#202D42" # the cards and buttons
+  text: "#E8EEF4" # the game's text color
+  link: "#6CD5D9" # the cyan piece color
+  font: Lato
+  text_size: Large
+  screenshots_layout: Auto (sidebar)
+  banner_align: Center
+  background_image: none
+
+# PROPOSAL: the description's text, in the HTML subset itch.io phones read well: headings,
+# paragraphs, lists, links, strong, code and one image. Inline markup in the strings: **strong**,
+# `code`, [text](url); {{path}} fills in a value from this file (for example {{author.url}}).
+description:
+  - heading: Think it through
+    blocks:
+      - p: Logic Games is a small bundle of classic logic puzzles that share one calm arcade shell. Pick a puzzle from the hub, solve a level to unlock the next, and chase your best move count. The levels never run out.
+      - image:
+          src: https://raw.githubusercontent.com/vectorviolet/logic-games/main/docs/preview.gif
+          alt: Tower of Hanoi being solved in seven moves
+  - heading: The puzzles
+    blocks:
+      - ul:
+          - "**Water Jug Puzzle:** pour, fill and drain jugs of different sizes to hit a target amount. Choose a free target or an exact split, with or without a faucet and a drain."
+          - "**Tower of Hanoi:** move a stack of disks to the last peg, one at a time, never a big one onto a small one."
+          - "**Traffic Jam:** slide cars and trucks out of the way to drive the red car through the exit."
+          - "**Code Breaker:** deduce a secret color code from black and white peg feedback."
+          - "**Box Pusher:** push boxes onto their targets, one careful step at a time."
+  - heading: Features
+    blocks:
+      - ul:
+          - "**Endless levels:** hand-picked levels first, then generated ones that are solvable by construction."
+          - "**Progress and best scores:** each puzzle remembers how far you got and your fewest moves."
+          - "**A one-time tutorial** the first time you open a puzzle."
+          - "**English and Turkish**, switchable on any screen."
+  - heading: Controls
+    blocks:
+      - ul:
+          - "**Move things:** drag with the mouse (Box Pusher: WASD)."
+          - "**Reset the level:** R."
+          - "**Previous and next level:** the arrow keys or the Prev and Next buttons."
+          - "**Back:** Esc or the Menu button."
+  - heading: Installing
+    blocks:
+      - p: Play it right here in the browser, or download the zip for your system, unzip it and run the game. No Python needed. On Windows you can also use the installer, `logic-games-windows-setup.exe`, from the [GitHub releases]({{repo}}/releases/latest).
+      - ul:
+          - "**Windows:** run `logic-games.exe`. The game isn't code-signed, so the first launch may show \"Windows protected your PC\": click **More info**, then **Run anyway**."
+          - "**macOS:** open `Logic Games.app`. The app isn't signed, so macOS blocks the first launch: open **System Settings → Privacy & Security**, click **Open Anyway** next to Logic Games, then **Open**."
+          - "**Linux:** run `./logic-games/logic-games`."
+      - p: "Your progress is saved: the browser version saves in your browser (clearing the site's data erases it), the downloaded game in your user-data folder."
+  - heading: Credits
+    blocks:
+      - p: "Sound effects from [Freesound](https://freesound.org) (CC0) and [Kenney's UI Pack](https://kenney.nl/assets/ui-pack) (CC0). Font: Selawik by Microsoft (SIL OFL 1.1). The game icon was generated with OpenAI Codex and post-processed. The full list with licenses is in [CREDITS.md]({{repo}}/blob/main/CREDITS.md)."
+  - heading: Source code
+    blocks:
+      - p: "Logic Games is open source (MIT) and built with Python and [pygame-ce](https://github.com/pygame-community/pygame-ce). The code, devlog and changelog are on [GitHub]({{repo}}); bug reports and ideas are welcome in its issues."
+  - heading: Author
+    blocks:
+      - p: "Made by [{{author.name}}]({{author.url}}). Built with Claude Code as a coding assistant; game design, art direction, playtesting and review by me."
