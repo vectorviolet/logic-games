@@ -1,4 +1,5 @@
 # 0002. Saves in the user data folder (packaged build only)
+<!-- index | refs: #3, PR #12 -->
 
 - **Status:** Proposed
 - **Date:** 2026-11-28

@@ -1,4 +1,7 @@
-# Renamed the trademarked puzzles (2026-11-28)
+# Renamed the trademarked puzzles
+<!-- index | refs: #2, PR #10 -->
+
+**Date:** 2026-11-28 · **Area:** Naming · **Issue:** [#2](https://github.com/vectorviolet/logic-games/issues/2) · **PR:** [#10](https://github.com/vectorviolet/logic-games/pull/10)
 
 ## Context
 

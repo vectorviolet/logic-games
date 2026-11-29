@@ -9,6 +9,15 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- A Credits page: a "Credits" button on the hub opens a page that rolls up the sounds, art, fonts
+  and software the game uses with their licenses (the same list as `CREDITS.md`, generated from
+  `assets/SOURCES.yaml`). Esc or the Back button returns to the hub.
+- The repo's docs to the standard: a front-page README with badges, a preview GIF and 1920x1080
+  screenshots, `CONTRIBUTING.md`, `SECURITY.md`, `CLAUDE.md`, an architecture tour, and a devlog
+  and decision-record index generated from the entries.
+- The itch.io page's text, checklist and settings as data in `docs/store/` (`store.yaml`, with a
+  generated description and checklist); the tagline, genre, tags and theme are proposals for the
+  owner.
 - A small version label (`v0.1.0` in a release, `v0.1.0-dev` from source) in the bottom-right
   corner of every menu screen, never in a puzzle. It is always on (the game has no settings page).
   The version comes from `pyproject.toml`, which the Windows build and the web build now bundle.
@@ -28,6 +37,12 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   format), mypy, codespell (American English) and pytest-xdist, with Dependabot and CodeRabbit
   configs. CI now has lint, spelling, type-check, engine-test, app-test (with a coverage badge on
   the `badges` branch), smoke-test and web-staging jobs, and also runs on the merge queue.
+
+### Fixed
+
+- The level title no longer has a gap where an "∞" total was missing: it reads "Level 1: 3 Disks"
+  (Turkish "Bölüm 1: 3 Disks"). A test now checks that every character of both languages has a
+  glyph in the bundled fonts.
 
 ### Changed
 

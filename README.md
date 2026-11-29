@@ -1,18 +1,62 @@
-# Logic Games
+<h1 align="center">
+  <img src="docs/design/banner.png" alt="Logic Games: logic puzzles" width="720">
+</h1>
 
-> **Status:** feature-frozen, pinned to pygamine v1.0.0. Not actively developed.
+<div align="center">
 
-A small pygame-ce bundle of logic puzzle games, sharing one arcade shell:
-pick a game from the hub, progress unlocks level by level with a persisted
-best-move count, and levels never really run out. Currently bundled:
+[![CI](https://github.com/vectorviolet/logic-games/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vectorviolet/logic-games/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/vectorviolet/logic-games)](https://github.com/vectorviolet/logic-games/releases/latest)
+[![License: MIT](https://img.shields.io/github/license/vectorviolet/logic-games)](LICENSE)
+[![Coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/vectorviolet/logic-games/badges/coverage.json)](https://github.com/vectorviolet/logic-games/actions/workflows/ci.yml)
+[![Python 3.12+ | pygame-ce](https://img.shields.io/badge/python-3.12%2B%20%7C%20pygame--ce-3776AB?logo=python&logoColor=white)](https://github.com/pygame-community/pygame-ce)
 
-- **[Water Jug Puzzle](#water-jug-puzzle)** — the classic water-jug measuring problem.
-- **[Tower of Hanoi](#tower-of-hanoi)** — move a stack of disks, one at a time, big never on small.
-- **[Traffic Jam](#traffic-jam)** — slide cars and trucks aside to drive the red car out.
-- **[Code Breaker](#code-breaker)** — deduce a secret color code from black/white peg feedback.
-- **[Box Pusher](#box-pusher)** — push boxes onto their targets, one careful step at a time.
+**[Play it in your browser on itch.io](https://umutcanekinci.itch.io/logic-games)**
 
-![Choose a game](docs/hub.png)
+</div>
+
+A small pygame-ce bundle of logic puzzle games, sharing one arcade shell: pick a game from the hub,
+progress unlocks level by level with a persisted best-move count, and levels never really run out.
+Built with Python and [pygame-ce](https://github.com/pygame-community/pygame-ce) on the author's own
+[pygamine](https://github.com/vectorviolet/pygamine) engine layer. Currently bundled:
+
+- **[Water Jug Puzzle](#water-jug-puzzle)**: the classic water-jug measuring problem.
+- **[Tower of Hanoi](#tower-of-hanoi)**: move a stack of disks, one at a time, big never on small.
+- **[Traffic Jam](#traffic-jam)**: slide cars and trucks aside to drive the red car out.
+- **[Code Breaker](#code-breaker)**: deduce a secret color code from black/white peg feedback.
+- **[Box Pusher](#box-pusher)**: push boxes onto their targets, one careful step at a time.
+
+![Tower of Hanoi solved in seven moves](docs/preview.gif)
+
+## Screenshots
+
+| The hub | Tower of Hanoi | Traffic Jam |
+|---------|----------------|-------------|
+| ![](docs/hub.png) | ![](docs/hanoi_drag.png) | ![](docs/traffic_jam_drag.png) |
+| **Code Breaker** | **Box Pusher** | **Credits** |
+| ![](docs/code_breaker_drag.png) | ![](docs/box_pusher_push.png) | ![](docs/credits.png) |
+
+## Download
+
+[![Available on itch.io](https://static.itch.io/images/badge.svg)](https://umutcanekinci.itch.io/logic-games)
+
+Play it in your browser or grab a ready-to-play build for your OS from
+[itch.io](https://umutcanekinci.itch.io/logic-games) or the
+[latest GitHub release](https://github.com/vectorviolet/logic-games/releases/latest), no Python
+required:
+
+| OS | Run |
+|----|-----|
+| Windows | Run `logic-games-windows-setup.exe` (choose the language and the install folder; it adds a Start Menu shortcut and, if you tick it, a desktop one), or extract `logic-games-windows.zip` and run `logic-games.exe` |
+| macOS | Extract `logic-games-macos.zip`, open `Logic Games.app` |
+| Linux | Extract `logic-games-linux.zip`, run `./logic-games/logic-games` |
+
+> macOS Gatekeeper: the app is unsigned, so the first launch is blocked. Open **System Settings >
+> Privacy & Security**, click **Open Anyway** next to Logic Games, then **Open**.
+>
+> Windows SmartScreen: the app is unsigned, so the first launch shows **"Windows protected your PC."**
+> Click **More info > Run anyway**. This is Microsoft's download-reputation check, not a virus
+> warning: brand-new unsigned executables always trigger it. The installer is unsigned too and shows
+> the same warning.
 
 ## Shared arcade shell
 
@@ -32,6 +76,9 @@ Every game in the bundle gets the same chrome for free (`src/game_screen.py`):
 - **Sound** — a click for menus/buttons, a distinct switch sound for the
   language toggle, and a jingle on solving -- see `src/audio.py`
   (sources in `CREDITS.md` and `assets/SOURCES.yaml`).
+- **Credits** — the hub's Credits button opens a page that rolls up the
+  game's assets and software with their licenses, generated from
+  `assets/SOURCES.yaml` like `CREDITS.md` (`src/credits_screen.py`).
 - **Tutorial** — a one-time onboarding pass the very first time a game is
   ever opened: a glowing ring highlights one point on screen at a time,
   next to a tooltip (its own half-transparent black background) explaining
@@ -205,6 +252,49 @@ second, since -- counterintuitively -- a *bigger* room with a *moderate*
 box count can have a far larger search space than a small room packed
 almost full of boxes.
 
+## Running from source
+
+Needs Python 3.12+ and [uv](https://docs.astral.sh/uv/), which also installs the pygamine engine from
+its submodule.
+
+```bash
+git clone --recurse-submodules https://github.com/vectorviolet/logic-games.git
+cd logic-games
+uv sync
+uv run python __main__.py
+```
+
+If you forgot `--recurse-submodules`, or the engine folder is out of step after a pull:
+`git submodule update --init`.
+
+Tests, code style, bundles, the browser build and releases are in [CONTRIBUTING.md](CONTRIBUTING.md);
+how the code fits together is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Where saves live
+
+- **From source** (`uv run python __main__.py`): `saves/save.json` in the repo folder.
+- **A packaged build** (the zips and the installer): the user data folder, so an update or an
+  uninstall never touches your progress: `%APPDATA%\VectorViolet\logic-games\saves` on
+  Windows, `~/Library/Application Support/VectorViolet/logic-games/saves` on macOS and
+  `$XDG_DATA_HOME` (default `~/.local/share`)`/VectorViolet/logic-games/saves` on Linux. Saves
+  that 0.1.0 wrote inside its own game folder are not moved over.
+- **The browser build**: the browser's localStorage (per browser and per site; clearing site
+  data clears it).
+
+## Links
+
+- [Devlog](docs/devlog/README.md): every feature and design decision, with screenshots; [decision records](docs/decisions/README.md)
+- [Changelog](CHANGELOG.md)
+- [Contributing](CONTRIBUTING.md) and [architecture](docs/ARCHITECTURE.md)
+- [itch.io page](https://umutcanekinci.itch.io/logic-games) and [releases](https://github.com/vectorviolet/logic-games/releases)
+
+## Credits
+
+Sound effects from [Freesound](https://freesound.org) and Kenney's [UI Pack](https://kenney.nl/assets/ui-pack)
+(CC0); the font is [Selawik](https://github.com/microsoft/Selawik) (SIL OFL 1.1); the game icon was
+generated with OpenAI Codex and post-processed. See [CREDITS.md](CREDITS.md) for every asset, font
+and library with its license; it also ships with the game, and the game has a Credits page on its hub.
+
 ## Asset sources
 
 Every file under `assets/` is listed in `assets/SOURCES.yaml` with its source:
@@ -230,80 +320,11 @@ When you add, replace or remove an asset:
 Only ship assets whose license allows bundling them in a distributed game; resolve every
 `unknown` entry before the next release.
 
-## Requirements
+## Author
 
-- Python >= 3.12
-- [uv](https://docs.astral.sh/uv/)
+[Umutcan Ekinci](https://www.linkedin.com/in/umutcanekinci/)
 
-## Running
-
-```bash
-git clone --recurse-submodules <this repo>
-cd logic-games
-uv run python .
-```
-
-(`--recurse-submodules` pulls in [pygamine](https://github.com/vectorviolet/pygamine),
-the small pygame-ce application/ECS toolkit this project is built on. If you
-already cloned without it: `git submodule update --init`.)
-
-## Tests
-
-```bash
-uv run pytest
-uv run python scripts/solve_levels.py
-
-# headless boot check -- also runs the real run(): splash + main loop
-SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy uv run python scripts/smoke_test.py
-
-# retake every screenshot in docs/ (1920x1080, on a throwaway save)
-SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy uv run python scripts/capture_screenshots.py
-```
-
-CI (`.github/workflows/ci.yml`) runs on every pull request to `main`, every push to `main` and
-every merge-queue group: ruff (lint and format check), codespell (American English), mypy,
-pygamine's own suite, this suite with coverage, the smoke test and the web staging check.
-Locally: `uv run --group dev ruff check .`, `ruff format --check .`, `mypy` and `codespell`.
-
-## Where saves live
-
-- **From source** (`uv run python __main__.py`): `saves/save.json` in the repo folder.
-- **A packaged build** (the zips and the installer): the user data folder, so an update or an
-  uninstall never touches your progress: `%APPDATA%\VectorViolet\logic-games\saves` on
-  Windows, `~/Library/Application Support/VectorViolet/logic-games/saves` on macOS and
-  `$XDG_DATA_HOME` (default `~/.local/share`)`/VectorViolet/logic-games/saves` on Linux. Saves
-  that 0.1.0 wrote inside its own game folder are not moved over.
-- **The browser build**: the browser's localStorage (per browser and per site; clearing site
-  data clears it).
-
-## Building a release
-
-```bash
-uv run --group build pyinstaller logic-games.spec --noconfirm
-```
-
-produces a standalone onedir bundle in `dist/logic-games/`. Pushing a
-`v*` tag (`git tag v0.2.0 && git push origin v0.2.0`) makes
-`.github/workflows/release.yml` build Windows/macOS/Linux zips, the browser build and the Windows
-installer, publish them as a GitHub Release and push the browser build to itch.io's `html5`
-channel; "Run workflow" builds them without releasing.
-
-The Windows installer is `packaging/logic-games.iss` (Inno Setup 6, English and Turkish; the
-release workflow compiles it from the Windows zip). To build it by hand after the PyInstaller
-step: `iscc /DAppVersion=0.2.0 packaging\logic-games.iss` (writes `installer-out/`).
-
-### Browser build
-
-```bash
-uv run python scripts/build_web.py              # stage + pygbag (needs internet), result in build/web/
-uv run python scripts/build_web.py --stage-only # stage only, no download
-cd build/web && python -m http.server           # then open http://127.0.0.1:8000 (pygbag fetches the browser runtime differently on "localhost")
-```
-
-The build uses a pinned [pygbag](https://github.com/pygame-web/pygbag) (run through `uvx`).
-Open it through a web server, not by double-clicking `index.html`. Esc on the hub does nothing in
-the browser (there is nothing to quit); close the tab instead. See
-[ADR 0001](docs/decisions/0001-web-build.md).
+Built with Claude Code as a coding assistant; game design, art direction, playtesting and review by me.
 
 ## License
 
