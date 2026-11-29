@@ -153,7 +153,7 @@ def updated_credits(text: str, section: str) -> str:
 # `own` are worded like CREDITS.md (own_phrase) and `unknown` ones are listed as not yet
 # verified, so nothing in those folders is missing from the page.
 DEVELOPER = "Umutcan Ekinci"
-ENGINE_LINES = ("pygame-ce (LGPL 2.1)", "pygamine (MIT)")
+ENGINE_LINES = ("pygame-ce (LGPL 2.1)", "pygamine (MIT)", "PyYAML (MIT)")
 SECTION_OF_FOLDER = {"sounds": "sounds", "images": "art", "fonts": "fonts"}
 
 

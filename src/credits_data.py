@@ -35,6 +35,7 @@ SECTIONS: list[tuple[str, list[str]]] = [
         [
             "pygame-ce (LGPL 2.1)",
             "pygamine (MIT)",
+            "PyYAML (MIT)",
         ],
     ),
 ]

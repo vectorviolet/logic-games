@@ -13,7 +13,7 @@ class _Stop(Exception):
 
 def test_window_icon_is_a_square_image():
     surface = pygame.image.load(WINDOW_ICON)
-    assert surface.get_width() == surface.get_height()
+    assert surface.get_width() == surface.get_height() >= 32
 
 
 def test_the_game_passes_its_icon_to_the_engine(monkeypatch):

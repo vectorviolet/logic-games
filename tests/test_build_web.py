@@ -50,6 +50,13 @@ def test_stage_vendors_pure_python_yaml_only(staged):
     assert not any(f.endswith((".so", ".pyd")) for f in yaml_files)
 
 
+def test_stage_carries_pyyamls_license(staged):
+    text = (
+        staged / "src" / "pygamine" / "pygamine" / "licenses" / "pyyaml.txt"
+    ).read_text(encoding="utf-8")
+    assert "Permission is hereby granted" in text
+
+
 def test_staged_game_boots_on_the_vendored_yaml(staged, tmp_path):
     """The browser has only the stage's PyYAML copy: boot the game headless from the
     stage with its `src` first on the path, and check `yaml` came from there."""
@@ -78,6 +85,7 @@ def test_staged_game_boots_on_the_vendored_yaml(staged, tmp_path):
         env=env,
         capture_output=True,
         text=True,
+        timeout=60,
     )
     assert result.returncode == 0, result.stderr
 

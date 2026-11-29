@@ -1,7 +1,7 @@
 from pathlib import Path
 
 import pygame
-from pygamine import Application, VersionLabelStyle, web
+from pygamine import Application, VersionLabelStyle, resource_path, web
 from pygamine import SplashScreen, standard_splash_media
 from pygamine.app.notice import PRIVATE_WINDOW_KEY
 from pygamine.util.localization import localization
@@ -47,8 +47,8 @@ HUB_OPTIONS = (
     ("box_pusher", "hub_box_pusher_name", "hub_box_pusher_desc"),
 )
 
-#: the window and taskbar icon, a path relative to the resource root (the cwd, see __main__.py)
-WINDOW_ICON = Path("assets") / "images" / "icon" / "icon_64.png"
+#: the window and taskbar icon (absolute: the engine resolves a relative path against the cwd)
+WINDOW_ICON = resource_path("assets", "images", "icon", "icon_64.png")
 
 
 #: while the browser blocks storage the warning comes back this often, on the menus
