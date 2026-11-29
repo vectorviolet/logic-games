@@ -90,3 +90,18 @@ def test_credits_md_asset_section_is_generated_from_sources(sources):
     assert gen_credits.updated_credits(text, gen_credits.render(sources)) == text, (
         "CREDITS.md is out of date: run scripts/gen_credits.py"
     )
+
+
+def test_credits_name_each_generation_tool_and_list_folders_once():
+    sources = {
+        "packs": {},
+        "files": {
+            "images/a.png": {"source": "own", "generated_with": "Tool A"},
+            "images/b.png": {"source": "own", "generated_with": "Tool A"},
+            "ui/c.png": {"source": "own", "generated_with": "Tool B"},
+        },
+    }
+    text = gen_credits.render(sources)
+    assert "with Tool A, not CC0: a.png, b.png (in assets/images)." in text
+    assert "with Tool B, not CC0: c.png (in assets/ui)." in text
+    assert "Codex" not in text

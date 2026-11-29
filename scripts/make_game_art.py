@@ -211,7 +211,6 @@ def jug_piece(w: int, h: int, fill_frac: float) -> Image.Image:
         d.rounded_rectangle((t, t, w * s - 1 - t, h * s - 1 - t), r, fill=(14, 20, 34))
         top = round((1 - fill_frac) * h) * s
         d.rounded_rectangle((t, top, w * s - 1 - t, h * s - 1 - t), r, fill=BLUE)
-        d.rectangle((t, top, w * s - 1 - t, top + 5 * s), fill=(150, 214, 250))
         # Square off the water's top corners.
         d.rectangle((t, top, w * s - 1 - t, top + r), fill=BLUE)
         d.rectangle((t, top, w * s - 1 - t, top + 5 * s), fill=(150, 214, 250))
@@ -459,7 +458,7 @@ def label(img: Image.Image, text: str, xy: tuple[int, int], size: int = 34) -> N
 
 
 def grid_sheet(old: Image.Image, new: Image.Image, path: Path) -> None:
-    """The first grid and the new one: big, then at 64, 32 and 16 px on dark and light."""
+    """The first grid and the new one: big, then at 64, 32 and 16 px on dark and at 64 and 32 px on light."""
     col = 560
     sheet = Image.new("RGBA", (2 * col + 40, 720), (24, 30, 44, 255))
     for n, (name, mark) in enumerate(
