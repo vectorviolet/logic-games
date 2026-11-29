@@ -307,5 +307,6 @@ the browser (there is nothing to quit); close the tab instead. See
 
 ## License
 
-The game's code is released under the MIT License; see [LICENSE](LICENSE). The bundled assets and
-libraries keep their own licenses, listed in [CREDITS.md](CREDITS.md).
+The game's code and its own art (the icon, AI-generated or not) are released under the MIT License;
+see [LICENSE](LICENSE). The bundled third-party assets and libraries keep their own licenses,
+listed in [CREDITS.md](CREDITS.md).

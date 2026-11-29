@@ -79,7 +79,7 @@ def render(data: dict) -> str:
     lines += [""]
     if own:
         lines += [
-            "Made for this game by its developer: "
+            "Made for this game by its developer; MIT, like the code: "
             + ", ".join(rel.split("/")[-1] for rel in own)
             + " (in assets/"
             + ", assets/".join(sorted({rel.rsplit("/", 1)[0] for rel in own}))
@@ -89,7 +89,7 @@ def render(data: dict) -> str:
     for tool, rels in sorted(generated.items()):
         rels.sort()
         lines += [
-            f"AI-generated for this game by its developer with {tool}, not CC0: "
+            f"AI-generated for this game by its developer with {tool}; MIT, like the code: "
             + ", ".join(rel.split("/")[-1] for rel in rels)
             + " (in assets/"
             + ", assets/".join(sorted({rel.rsplit("/", 1)[0] for rel in rels}))
