@@ -1,0 +1,8 @@
+_meta:
+  name: Türkçe
+window_mode:
+  fullscreen: Tam ekran
+  windowed: Pencereli
+  borderless: Çerçevesiz
+notice:
+  private_window: İlerleme bu tarayıcıya kaydedilir. Gizli pencereler bunu saklamaz.

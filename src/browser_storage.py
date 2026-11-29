@@ -1,23 +1,14 @@
-"""The browser side of the web build (pygbag, `sys.platform == "emscripten"`).
+"""The game-specific part of the browser build (pygbag).
 
-Everything that touches the browser lives here, so the game asks `is_web()` and
-calls these functions, and tests replace them (or pygbag's `platform.window`)
-with fakes. On desktop none of them is ever called.
+The browser helpers every game shares (`is_web`, fullscreen, focus) are the
+engine's `pygamine.web`. What stays here is what only this game needs: whether
+the browser lets the page keep its save. A test replaces pygbag's
+`platform.window` with a fake; on desktop nothing here is ever called.
 """
 
 from __future__ import annotations
 
-import logging
-import sys
 from typing import Any
-
-logger = logging.getLogger(__name__)
-
-
-def is_web() -> bool:
-    """True in the browser build. Read at call time (not import time) so a test
-    can pretend to be the browser by patching `sys.platform`."""
-    return sys.platform == "emscripten"
 
 
 def _window() -> Any:
@@ -39,14 +30,3 @@ def storage_available() -> bool:
     except Exception:  # JS errors surface as arbitrary exception types
         return False
     return True
-
-
-def show_notice(message: str) -> None:
-    """Shows `message` in the page's notice box (web/template.tmpl); an empty one hides it."""
-    box = _window().document.getElementById("storage-notice")
-    if box is None:
-        logger.warning(
-            "The page has no #storage-notice element; not showing: %s", message
-        )
-        return
-    box.textContent = message

@@ -42,6 +42,12 @@ def test_stage_has_the_game_engine_and_assets(staged):
     assert (staged / "assets" / "sounds" / "click.ogg").is_file()
 
 
+def test_stage_has_the_version_source_next_to_main_py(staged):
+    assert (staged / "pyproject.toml").read_bytes() == (
+        ROOT / "pyproject.toml"
+    ).read_bytes()
+
+
 def test_stage_leaves_out_the_desktop_window_icon(staged):
     # The favicon reaches pygbag by path (--icon), so the stage does not carry it.
     assert not (staged / "assets" / "images" / "icon").exists()
@@ -50,7 +56,12 @@ def test_stage_leaves_out_the_desktop_window_icon(staged):
 def test_stage_leaves_out_everything_the_browser_never_uses(staged):
     files = _files(staged)
     # no tests, saves or .git
-    assert {f.split("/")[0] for f in files} == {"main.py", "src", "assets"}
+    assert {f.split("/")[0] for f in files} == {
+        "main.py",
+        "pyproject.toml",
+        "src",
+        "assets",
+    }
     assert not any("/tests/" in f for f in files)
     assert not any("__pycache__" in f or f.endswith(".pyc") for f in files)
     assert not any("branding/vectorviolet/splash" in f for f in files)
@@ -90,7 +101,11 @@ def test_stage_replaces_an_old_stage(build_web, tmp_path):
 def _fake_root(build_web, tmp_path, skip=None):
     """A minimal repo root with the web files (except `skip`, a relative path)."""
     root = tmp_path / "repo"
-    for rel in (build_web.ENTRY_POINT_REL, build_web.TEMPLATE_REL):
+    for rel in (
+        build_web.ENTRY_POINT_REL,
+        build_web.TEMPLATE_REL,
+        build_web.VERSION_SOURCE_REL,
+    ):
         if rel != skip:
             (root / rel).parent.mkdir(parents=True, exist_ok=True)
             (root / rel).write_text("")
@@ -103,7 +118,9 @@ def test_stage_stops_with_a_clear_message_without_the_submodule(build_web, tmp_p
         build_web.stage(tmp_path / "out", root=root)
 
 
-@pytest.mark.parametrize("name", ["ENTRY_POINT_REL", "TEMPLATE_REL"])
+@pytest.mark.parametrize(
+    "name", ["ENTRY_POINT_REL", "TEMPLATE_REL", "VERSION_SOURCE_REL"]
+)
 def test_stage_stops_early_when_a_web_file_is_missing(build_web, tmp_path, name):
     root = _fake_root(build_web, tmp_path, skip=getattr(build_web, name))
     with pytest.raises(SystemExit, match="Missing"):
@@ -200,7 +217,6 @@ def test_template_keeps_pygbags_loader_hooks():
         'id="progress"',
         'id="infobox"',
         'id="canvas"',
-        'id="storage-notice"',  # src/web.py show_notice() writes into it
     ):
         assert hook in TEMPLATE_TEXT, hook
 

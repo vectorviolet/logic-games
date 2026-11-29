@@ -9,6 +9,12 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- A small version label (`v0.1.0` in a release, `v0.1.0-dev` from source) in the bottom-right
+  corner of every menu screen, never in a puzzle. It is always on (the game has no settings page).
+  The version comes from `pyproject.toml`, which the Windows build and the web build now bundle.
+- The F11 window-mode label (also on desktop) and, in the browser, a one-time notice that
+  progress is saved in this browser and private windows don't keep it, both in English and
+  Turkish. In the browser, F11 now asks for real browser fullscreen.
 - A browser build: `scripts/build_web.py` stages the game and runs a pinned pygbag, and the release
   attaches `logic-games-web.zip` and pushes it to the itch.io `html5` channel. Progress is kept in
   the browser's localStorage, with a notice when the browser blocks storage. The browser skips the
@@ -25,6 +31,9 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- Notices share one slot at the bottom center of the screen, newest first. The warning that the
+  browser blocks site storage moved there from a box at the top of the page, stays 12 seconds,
+  and is a little shorter. The game now uses pygamine's `pygamine.web` helpers (pygamine bump).
 - Packaged builds (the zips and the installer) keep their saves in the user data folder instead of
   inside the game folder, so an update or uninstall no longer deletes them. Saves that a 0.1.0
   packaged build wrote inside its game folder are not moved over; only runs from source keep

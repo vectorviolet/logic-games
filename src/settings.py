@@ -51,6 +51,11 @@ TEXT = (232, 238, 244)
 TEXT_MUTED = (140, 156, 176)
 TEXT_GOOD = (110, 224, 158)
 
+# The menus' version label (docs/devlog/2026-11-29-version-label.md): the hint text's size and
+# muted color, which is about 7:1 against the darkest-to-lightest gradient behind it.
+VERSION_LABEL_SIZE = 17
+VERSION_LABEL_COLOR = TEXT_MUTED
+
 BUTTON_BG = (32, 45, 66)
 BUTTON_BG_HOVER = (48, 66, 92)
 BUTTON_BORDER = (80, 98, 126)

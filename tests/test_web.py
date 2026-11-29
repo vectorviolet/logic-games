@@ -1,14 +1,20 @@
 """The browser build (issue #3, ADR 0001): where saves live, what the hub does on Esc,
-and the notice for blocked storage. A fake `platform.window` stands in for the page
+and the notices (the engine's bottom-center slot). A fake `platform.window` stands in for the page
 (the `browser` fixture in conftest.py)."""
 
-import pygame
+import asyncio
 
+import pygame
+import pytest
+from pygamine import SaveStore, web
+from pygamine.app.mode_label import ModeLabel
+from pygamine.app.notice import Notice, PillStyle, wrap_text
+from pygamine.util.localization import localization
+
+import browser_storage
 import i18n
 import progress
-import web
 from game import Game
-from pygamine import SaveStore
 
 
 def _block_storage(window):
@@ -61,42 +67,104 @@ def test_an_explicit_store_is_used_as_given(tmp_path):
     assert not (tmp_path / "saves").exists()
 
 
-def test_the_web_game_skips_the_splash_and_shows_no_notice(browser):
+class _Stop(Exception):
+    pass
+
+
+def _run_first_frame(game, monkeypatch):
+    """Runs the real web loop (`run_async`) up to the first `update()`, which is
+    after the engine has shown its first-frame notice."""
+
+    def stop(self):
+        raise _Stop
+
+    monkeypatch.setattr(Game, "update", stop)
+    with pytest.raises(_Stop):
+        asyncio.run(game.run_async())
+
+
+def _engine_text(key):
+    return localization.tr(key)
+
+
+def test_the_web_game_skips_the_splash_and_says_private_windows_dont_keep_progress(
+    browser, monkeypatch
+):
     game = Game()
     assert game.splash is None
-    assert browser.notice.textContent == ""
+    _run_first_frame(game, monkeypatch)
+    assert game.notice.text == (
+        "Progress is saved in this browser. Private windows don't keep it."
+    )
+
+
+def test_the_private_window_notice_is_turkish_too(browser, monkeypatch):
+    i18n.set_language("tr")
+    game = Game()
+    _run_first_frame(game, monkeypatch)
+    assert game.notice.text == (
+        "İlerleme bu tarayıcıya kaydedilir. Gizli pencereler bunu saklamaz."
+    )
 
 
 def test_the_desktop_game_has_the_splash():
     assert Game().splash is not None
 
 
-def test_blocked_storage_shows_the_notice(browser):
-    _block_storage(browser)
-    assert not web.storage_available()
-    Game()
-    assert browser.notice.textContent == i18n.t("storage_unavailable")
-
-
-def test_the_notice_follows_the_language_while_storage_is_blocked(browser):
-    _block_storage(browser)
+def test_every_engine_text_follows_the_game_language():
     game = Game()
-    english = browser.notice.textContent
+    for key in (*Notice.TEXT_KEYS, *ModeLabel.TEXT_KEYS):
+        english = _engine_text(key)
+        i18n.set_language("tr")
+        game.update()
+        assert _engine_text(key) != english
+        i18n.set_language("en")
+        game.update()
+        assert _engine_text(key) == english
+
+
+def test_the_window_mode_label_is_turkish():
+    game = Game()
     i18n.set_language("tr")
     game.update()
-    assert browser.notice.textContent == i18n.t("storage_unavailable") != english
+    assert dict(zip(ModeLabel.TEXT_KEYS, map(_engine_text, ModeLabel.TEXT_KEYS))) == {
+        "window_mode.fullscreen": "Tam ekran",
+        "window_mode.windowed": "Pencereli",
+        "window_mode.borderless": "Çerçevesiz",
+    }
 
 
-def test_a_page_without_a_notice_box_does_not_crash_the_game(browser):
+def test_blocked_storage_shows_the_game_notice_not_the_private_window_one(
+    browser, monkeypatch
+):
     _block_storage(browser)
-    browser.document.getElementById = lambda name: None
-    Game()  # logs a warning and goes on
+    assert not browser_storage.storage_available()
+    game = Game()
+    assert game.notice.text == i18n.t("storage_unavailable")
+    _run_first_frame(game, monkeypatch)  # the engine's own first-frame notice is off
+    assert game.notice.text == i18n.t("storage_unavailable")
+    assert game.notice_slot.owner is game.notice
 
 
-def test_the_storage_notice_is_translated():
-    english = i18n.t("storage_unavailable")
+def test_the_storage_notice_follows_the_language_while_storage_is_blocked(browser):
+    _block_storage(browser)
+    game = Game()
+    english = game.notice.text
     i18n.set_language("tr")
-    assert i18n.t("storage_unavailable") != english
+    game.update()
+    assert game.notice.text == i18n.t("storage_unavailable") != english
+
+
+def test_the_storage_notice_fits_the_notice_pill_in_both_languages():
+    """The pill wraps to two lines and cuts the rest off with an ellipsis."""
+    style = PillStyle()
+    font = pygame.font.Font(None, style.font_size)
+    width = style.max_width - 2 * style.padding[0]
+    for language in i18n.LANGUAGES:
+        i18n.set_language(language)
+        text = i18n.t("storage_unavailable")
+        lines = wrap_text(font, text, width, style.max_lines)
+        assert " ".join(lines) == text, language
 
 
 def test_escape_on_the_hub_quits_on_desktop(monkeypatch):

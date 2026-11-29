@@ -10,7 +10,7 @@ Logic Games had desktop builds only. The sibling games Highrise and Chokepoint a
 the browser through [pygbag](https://github.com/pygame-web/pygbag) and are published on itch.io's
 HTML5 channel; this card brings Logic Games to the same standard (pygamine `docs/STANDARDS.md`).
 The recipe is a fork of Highrise's (`scripts/build_web.py`, `web/main.py`, `web/template.tmpl`,
-the itch.io limit check in `release.yml`, `src/web.py`): a fix to one should be checked against
+the itch.io limit check in `release.yml`, `src/browser_storage.py`): a fix to one should be checked against
 the others.
 
 ## Decision

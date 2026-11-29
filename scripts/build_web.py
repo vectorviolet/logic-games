@@ -4,7 +4,8 @@
     uv run python scripts/build_web.py --stage-only # offline after uv sync; skips pygbag
 
 The staged folder (build/web-stage/logic-games/) holds only what the web build needs:
-`web/main.py` as `main.py`, the app's `src/` modules, pygamine's package
+`web/main.py` as `main.py`, `pyproject.toml` (the game's version, read by the menus'
+version label), the app's `src/` modules, pygamine's package
 (without its splash clip, which the web build never shows) and `assets/`.
 No tests, no .git, no saves.
 
@@ -39,6 +40,8 @@ ENTRY_POINT_REL = Path("web") / "main.py"
 # The loading / "click to play" page (pygbag's stock one is unreadable).
 TEMPLATE_REL = Path("web") / "template.tmpl"
 TEMPLATE = ROOT / TEMPLATE_REL
+# The one source of the game's version: pygamine's version label reads it next to main.py.
+VERSION_SOURCE_REL = Path("pyproject.toml")
 BUILD_TIMEOUT_SECONDS = 300
 # Copied whole into the stage.
 COPIED_DIRS = ("assets",)
@@ -77,6 +80,7 @@ def stage(dest: Path = STAGE_DIR, root: Path = ROOT) -> Path:
     for rel, what in (
         (ENTRY_POINT_REL, "web entry point"),
         (TEMPLATE_REL, "web page template"),
+        (VERSION_SOURCE_REL, "version source"),
     ):
         if not (root / rel).is_file():
             raise SystemExit(f"Missing {what}: {root / rel}")
@@ -91,6 +95,7 @@ def stage(dest: Path = STAGE_DIR, root: Path = ROOT) -> Path:
     dest.mkdir(parents=True)
 
     shutil.copy2(entry, dest / "main.py")
+    shutil.copy2(root / VERSION_SOURCE_REL, dest / VERSION_SOURCE_REL)
     src = dest / "src"
     src.mkdir()
     for item in sorted((root / "src").iterdir()):

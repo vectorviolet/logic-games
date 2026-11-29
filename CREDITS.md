@@ -24,6 +24,8 @@ Thank you to everyone who makes their work freely available.
 - [Triple_Ping_Notification_Sound_Mobile_Optimized](https://freesound.org/people/PiesHelpfulOven/sounds/842513/) by PiesHelpfulOven (Freesound #842513, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/))
 - [Water Swish](https://freesound.org/people/dslrguide/sounds/321489/) by dslrguide (Freesound #321489, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/))
 
+Made for this game by its developer; MIT, like the code: en.yaml, tr.yaml (in assets/localization).
+
 AI-generated for this game by its developer with OpenAI Codex (image generation); MIT, like the code: icon_64.png (in assets/images/icon).
 
 CC0 assets need no attribution; they are credited here anyway. Each pack's own

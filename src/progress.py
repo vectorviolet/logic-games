@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from typing import Any
 
-import web
+from pygamine import web
 from pygamine import SaveStore, packaged_data_dir
 
 _DEFAULT_DIRECTORY = "saves"
