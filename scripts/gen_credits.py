@@ -72,26 +72,27 @@ def render(data: dict) -> str:
     own = sorted(
         rel for rel, entry in own_entries.items() if "generated_with" not in entry
     )
-    generated = sorted(
-        rel for rel, entry in own_entries.items() if "generated_with" in entry
-    )
+    generated: dict[str, list[str]] = {}
+    for rel, entry in own_entries.items():
+        if "generated_with" in entry:
+            generated.setdefault(entry["generated_with"], []).append(rel)
     lines += [""]
     if own:
         lines += [
             "Made for this game by its developer: "
             + ", ".join(rel.split("/")[-1] for rel in own)
             + " (in assets/"
-            + ", assets/".join(rel.rsplit("/", 1)[0] for rel in own)
+            + ", assets/".join(sorted({rel.rsplit("/", 1)[0] for rel in own}))
             + ").",
             "",
         ]
-    if generated:
+    for tool, rels in sorted(generated.items()):
+        rels.sort()
         lines += [
-            "AI-generated for this game by its developer with OpenAI Codex (image generation), "
-            "not CC0: "
-            + ", ".join(rel.split("/")[-1] for rel in generated)
+            f"AI-generated for this game by its developer with {tool}, not CC0: "
+            + ", ".join(rel.split("/")[-1] for rel in rels)
             + " (in assets/"
-            + ", assets/".join(rel.rsplit("/", 1)[0] for rel in generated)
+            + ", assets/".join(sorted({rel.rsplit("/", 1)[0] for rel in rels}))
             + ").",
             "",
         ]
