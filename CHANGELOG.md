@@ -15,6 +15,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   startup splash, and Esc on the hub does nothing there (nothing to quit).
 - A game icon: the window and taskbar icon, the executable's and installer's icon, and the browser
   tab's favicon.
+- Store art: the itch.io cover and banner and the GitHub social preview, in the game's own look.
 - A Windows installer (`logic-games-windows-setup.exe`, English and Turkish) on every release.
 - CI stages the web bundle on every push, so a broken web build shows up before a release.
 - Development tooling to the same standard as the other games: ruff (lint and Black-style

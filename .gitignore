@@ -173,6 +173,3 @@ cython_debug/
 
 # PyCharm
 .idea/
-
-# Raw Codex icon outputs (over 1 MB; the processed candidates are committed)
-/docs/design/candidates/*-raw.png

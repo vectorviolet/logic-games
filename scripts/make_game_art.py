@@ -8,8 +8,9 @@ This script builds that look. Run from the repo root:
 
     uv run --with pillow python scripts/make_game_art.py
 
-It writes docs/design/candidates/{cover,banner,social-preview}-final-proposal.png and the
-before-and-after grid comparison in docs/devlog/img/game-art/. Everything is drawn here from the
+It writes docs/store/cover.png, docs/design/banner.png and docs/design/social-preview.png (the
+full-size masters), 1280 px wide copies of them for the devlog, and the before-and-after grid
+comparison, all in docs/devlog/img/game-art/. Everything is drawn here from the
 game's own palette (src/settings.py) and fonts. Pillow is not a project dependency, so
 `uv run --with pillow` supplies it for this one-off script.
 """
@@ -24,7 +25,8 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
-OUT = DOCS / "design" / "candidates"
+DESIGN = DOCS / "design"
+STORE = DOCS / "store"
 SHEETS = DOCS / "devlog" / "img" / "game-art"
 FONTS = ROOT / "assets" / "fonts"
 
@@ -476,17 +478,27 @@ def grid_sheet(old: Image.Image, new: Image.Image, path: Path) -> None:
 
 
 def main() -> None:
-    OUT.mkdir(parents=True, exist_ok=True)
+    DESIGN.mkdir(parents=True, exist_ok=True)
+    STORE.mkdir(parents=True, exist_ok=True)
     SHEETS.mkdir(parents=True, exist_ok=True)
     mark = mark_grid()
     mark.save(SHEETS / "grid-v2.png", optimize=True)
     old = Image.open(SHEETS / "grid-v1.png").convert("RGBA")
     grid_sheet(old, mark, SHEETS / "grid-comparison.png")
-    sizes = {"cover": (630, 500), "banner": (1920, 600), "social-preview": (1280, 640)}
-    for name, size in sizes.items():
-        kind = "social" if name == "social-preview" else name
+    targets = {
+        "cover": (STORE / "cover.png", (630, 500)),
+        "banner": (DESIGN / "banner.png", (1920, 600)),
+        "social": (DESIGN / "social-preview.png", (1280, 640)),
+    }
+    for kind, (path, size) in targets.items():
         image = look(size, kind, mark).convert("RGB")
-        image.save(OUT / f"{name}-final-proposal.png", optimize=True)
+        image.save(path, optimize=True)
+        # The devlog keeps its images at most 1280 px wide.
+        if image.width > 1280:
+            image = image.resize(
+                (1280, round(image.height * 1280 / image.width)), Image.LANCZOS
+            )
+        image.save(SHEETS / f"final-{path.name}", optimize=True)
 
 
 if __name__ == "__main__":

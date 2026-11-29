@@ -8,9 +8,13 @@ alternatives are in [the devlog entry](../devlog/2026-11-29-game-art.md).
   `packaging/icon.ico` (16-256 px; a build input read by `logic-games.spec` and the installer
   script, not bundled as an asset) and `assets/images/icon/icon_64.png` (the window icon and the
   web favicon) from it.
-- `candidates/*-final-proposal.png`: the cover (630x500), banner (1920x600) and social preview
-  (1280x640), built by `scripts/make_game_art.py`. They wait for the owner's OK before they move
-  to their final paths.
+- `banner.png`: the 1920x600 itch.io banner.
+- `social-preview.png`: the 1280x640 GitHub social preview, uploaded by hand in the repository's
+  settings.
+- `../store/cover.png`: the 630x500 itch.io cover.
+- The banner, the social preview and the cover are built by `scripts/make_game_art.py`
+  (`uv run --with pillow python scripts/make_game_art.py`): the grid of four puzzles, the title
+  and the tagline in one shared definition, so change them there and rerun.
 
 ## Style note
 
