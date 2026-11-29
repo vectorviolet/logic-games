@@ -7,6 +7,8 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.2.0] – 2026-11-29
+
 ### Added
 
 - A Credits page: a "Credits" button on the hub opens a page that rolls up the sounds, art, fonts

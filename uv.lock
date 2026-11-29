@@ -320,7 +320,7 @@ wheels = [
 
 [[package]]
 name = "logic-games"
-version = "0.1.0"
+version = "0.2.0"
 source = { virtual = "." }
 dependencies = [
     { name = "pygame-ce" },
@@ -531,7 +531,7 @@ dev = [
     { name = "pillow" },
     { name = "pytest", specifier = ">=8" },
     { name = "pytest-cov", specifier = ">=5" },
-    { name = "ruff", specifier = "==0.17.4" },
+    { name = "ruff", specifier = "==0.17.6" },
     { name = "types-pyyaml" },
 ]
 
