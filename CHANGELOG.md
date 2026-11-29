@@ -32,8 +32,9 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Changed
 
 - Notices share one slot at the bottom center of the screen, newest first. The warning that the
-  browser blocks site storage moved there from a box at the top of the page, stays 12 seconds,
-  and is a little shorter. The game now uses pygamine's `pygamine.web` helpers (pygamine bump).
+  browser blocks site storage moved there from a box at the top of the page. It shows for 6
+  seconds and comes back every 60 seconds on the menus while storage stays blocked; the text is a
+  little shorter. The game now uses pygamine's `pygamine.web` helpers (pygamine bump).
 - Packaged builds (the zips and the installer) keep their saves in the user data folder instead of
   inside the game folder, so an update or uninstall no longer deletes them. Saves that a 0.1.0
   packaged build wrote inside its game folder are not moved over; only runs from source keep

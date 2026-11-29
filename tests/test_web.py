@@ -78,9 +78,10 @@ def _run_first_frame(game, monkeypatch):
     def stop(self):
         raise _Stop
 
-    monkeypatch.setattr(Game, "update", stop)
-    with pytest.raises(_Stop):
-        asyncio.run(game.run_async())
+    with monkeypatch.context() as patch:  # only this patch is undone afterwards
+        patch.setattr(Game, "update", stop)
+        with pytest.raises(_Stop):
+            asyncio.run(game.run_async())
 
 
 def _engine_text(key):
@@ -146,13 +147,114 @@ def test_blocked_storage_shows_the_game_notice_not_the_private_window_one(
     assert game.notice_slot.owner is game.notice
 
 
-def test_the_storage_notice_follows_the_language_while_storage_is_blocked(browser):
+@pytest.fixture
+def clock(monkeypatch):
+    """pygame's millisecond clock, set by the test."""
+    now = {"ms": 1000}
+    monkeypatch.setattr(pygame.time, "get_ticks", lambda: now["ms"])
+    return now
+
+
+def test_the_storage_notice_follows_the_language_while_it_is_showing(browser, clock):
     _block_storage(browser)
     game = Game()
     english = game.notice.text
+    clock["ms"] += 1000
     i18n.set_language("tr")
     game.update()
     assert game.notice.text == i18n.t("storage_unavailable") != english
+    assert game.notice.opacity() == 255
+
+
+def test_a_language_change_does_not_bring_back_a_faded_storage_notice(browser, clock):
+    _block_storage(browser)
+    game = Game()
+    clock["ms"] += 7000  # held 6 s, faded 0.5 s
+    assert game.notice.opacity() == 0
+    i18n.set_language("tr")
+    game.update()
+    assert game.notice.opacity() == 0
+
+
+def test_a_language_change_does_not_replace_another_notice(browser, clock):
+    _block_storage(browser)
+    game = Game()
+    clock["ms"] += 1000
+    game.mode_label.show("fullscreen")
+    shown = game.notice_slot.text
+    i18n.set_language("tr")
+    game.update()
+    assert game.notice_slot.text == shown
+    assert game.notice_slot.owner is game.mode_label
+
+
+def test_the_private_window_notice_follows_the_language_while_it_is_showing(
+    browser, clock, monkeypatch
+):
+    game = Game()
+    _run_first_frame(game, monkeypatch)
+    english = game.notice.text
+    clock["ms"] += 1000
+    i18n.set_language("tr")
+    game.update()
+    assert game.notice.text == _engine_text("notice.private_window") != english
+    assert game.notice.opacity() == 255
+
+
+def test_a_faded_private_window_notice_is_not_shown_again_on_a_language_change(
+    browser, clock, monkeypatch
+):
+    game = Game()
+    _run_first_frame(game, monkeypatch)
+    clock["ms"] += 7000
+    i18n.set_language("tr")
+    game.update()
+    assert game.notice.opacity() == 0
+
+
+def test_the_storage_warning_comes_back_every_60_seconds_on_a_menu(browser, clock):
+    _block_storage(browser)
+    game = Game()
+    clock["ms"] += 59_999
+    game.update()
+    assert game.notice.opacity() == 0  # not within 60 s
+    clock["ms"] += 1
+    game.update()
+    assert game.notice.opacity() == 255  # again, with the default 6 s hold
+    clock["ms"] += 6_500
+    assert game.notice.opacity() == 0
+    clock["ms"] += 53_499
+    game.update()
+    assert game.notice.opacity() == 0
+    clock["ms"] += 1
+    game.update()
+    assert game.notice.opacity() == 255
+
+
+def test_the_storage_warning_waits_while_a_puzzle_is_open(browser, clock):
+    _block_storage(browser)
+    game = Game()
+    game._choose_game("hanoi")
+    clock["ms"] += 61_000
+    game.update()
+    assert game.notice.opacity() == 0
+    game._return_to_hub()
+    game.update()
+    assert game.notice.opacity() == 255
+
+
+def test_the_storage_warning_stops_once_storage_works(browser, clock):
+    _block_storage(browser)
+    game = Game()
+    del (
+        browser.localStorage.setItem
+    )  # the instance's refusing override: storage works again
+    clock["ms"] += 61_000
+    game.update()
+    assert game.notice.opacity() == 0
+    clock["ms"] += 61_000
+    game.update()
+    assert game.notice.opacity() == 0
 
 
 def test_the_storage_notice_fits_the_notice_pill_in_both_languages():

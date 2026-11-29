@@ -53,15 +53,23 @@ Before and after, on the hub and the mode choice:
 The version itself is `[project] version` in `pyproject.toml`, the only source. The Windows build
 bundles the file (`logic-games.spec`) and the web stage copies it next to `main.py`
 (`scripts/build_web.py`). The smoke test draws a menu with the label on and checks that the text
-starts with "v", so a build that forgets the file fails loudly.
+starts with "v". It runs from source, so it can't tell whether a build bundled the file; the
+tests do that (`test_the_packaged_build_bundles_the_version_source` for the spec,
+`test_stage_has_the_version_source_next_to_main_py` for the web stage), and a build that
+forgets it makes `game_version()` raise on the first menu draw.
 
 ## Also in this PR
 
 - **Notices.** The old warning for blocked browser storage was an HTML box at the top of the page.
   Under the owner's rule (notices at the bottom center, one slot, newest wins) it is now
-  `app.notice`, which stays 12 seconds (the engine's 6 would be short for a warning that progress
-  is lost) and was shortened to fit the pill's two lines. With blocked storage the engine's own
-  "progress is saved in this browser" notice would be false, so the game turns it off then.
+  `app.notice` with the default 6 s hold, shortened to fit the pill's two lines. A 6 s notice
+  alone would be easy to miss, so the owner decided (same rule as Highrise) that while storage is
+  blocked the warning comes back at most every 60 s, on the menus only (not during a puzzle),
+  until storage works again; each time it goes through the one slot, so the newest message wins.
+  A language change shows a notice again in the new language only while it is still on screen
+  (the warning, or the engine's private-window notice), so it never brings back a faded one or
+  replaces the F11 label. With blocked storage the engine's own "progress is saved in this
+  browser" notice would be false, so the game turns it off then.
 - **Turkish.** The game's text is its own (`src/i18n.py`), not pygamine's localization, so the
   engine's few strings (`notice.private_window`, `window_mode.*`) are two small files in
   `assets/localization/` that the game loads, and the game's language switch is copied over to
@@ -72,6 +80,9 @@ starts with "v", so a build that forgets the file fails loudly.
 
 ## Rejected
 
+- **One fading toast, shown once.** Too easy to miss for a warning that progress is lost.
+- **A box held until storage works** (the old page box). It stays in the way of the game, and
+  the owner's rule is one slot at the bottom center.
 - **A toggle.** There is no settings page, and the owner wants it on by default.
 - **The engine default look.** Under 3:1, see above.
 - **Darkening a box behind the label.** Works at any background, but adds a visible plate to an

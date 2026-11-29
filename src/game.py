@@ -4,6 +4,7 @@ from pathlib import Path
 import pygame
 from pygamine import Application, VersionLabelStyle, web
 from pygamine import SplashScreen, standard_splash_media
+from pygamine.app.notice import PRIVATE_WINDOW_KEY
 from pygamine.util.localization import localization
 
 import browser_storage
@@ -62,9 +63,9 @@ def set_window_icon(path: Path = WINDOW_ICON) -> None:
         logger.warning("Could not set the window icon %s: %s", path, error)
 
 
-#: how long the blocked-storage warning stays up (the engine's default, 6 s, is short for
-#: a warning that progress will be lost)
-STORAGE_NOTICE_HOLD_MS = 12_000
+#: while the browser blocks storage the warning comes back this often, on the menus
+#: (owner's rule, same as highrise); it shows for the notice's default 6 s
+STORAGE_NOTICE_REPEAT_MS = 60_000
 
 #: the strings pygamine itself shows (F11 window-mode label, web private-window notice)
 ENGINE_TEXT_FOLDER = Path("assets") / "localization"
@@ -82,6 +83,8 @@ VERSION_LABEL_STYLE = VersionLabelStyle(
 
 class Game(Application):
     _storage_blocked = False  # web only: the browser refuses localStorage
+    _storage_notice_ms = 0  # when the blocked-storage warning was last shown
+    _storage_notice_text = ""
     STATE_HUB = "hub"
     STATE_TARGET = "target"
     STATE_MECHANIC = "mechanic"
@@ -106,6 +109,7 @@ class Game(Application):
             private_window_notice=not storage_blocked,
         )
         localization.load(ENGINE_TEXT_FOLDER)
+        self._notice_language = i18n.get_language()
         self._sync_engine_language()
         self.version_label.style = VERSION_LABEL_STYLE
         self.version_label.enabled = True  # no settings page: always on
@@ -118,7 +122,6 @@ class Game(Application):
             self._storage_blocked = True
             self._show_storage_notice()
         self.state = self.STATE_HUB
-        self._notice_language = i18n.get_language()
         self._target_key: str | None = None
         self.hub_screen = ChoiceScreen(
             "app_title", "hub_subtitle", HUB_OPTIONS, self._choose_game
@@ -197,13 +200,42 @@ class Game(Application):
             self.puzzle.handle_event(event, self.mouse.position)
 
     def _show_storage_notice(self) -> None:
-        self._notice_language = i18n.get_language()
+        self._storage_notice_ms = pygame.time.get_ticks()
+        self._storage_notice_text = i18n.t("storage_unavailable")
         # not an engine key: the game's own i18n text is the notice
-        self.notice.show(
-            "storage_unavailable",
-            i18n.t("storage_unavailable"),
-            hold_ms=STORAGE_NOTICE_HOLD_MS,
-        )
+        self.notice.show("storage_unavailable", self._storage_notice_text)
+
+    def _repeat_storage_notice(self) -> None:
+        """While storage is blocked, on a menu, show the warning again every
+        STORAGE_NOTICE_REPEAT_MS (through the one notice slot, so a newer notice may replace
+        it). Storage that works again ends it."""
+        if not self._storage_blocked or self.state == self.STATE_PLAY:
+            return
+        if pygame.time.get_ticks() - self._storage_notice_ms < STORAGE_NOTICE_REPEAT_MS:
+            return
+        if browser_storage.storage_available():
+            self._storage_blocked = False
+        else:
+            self._show_storage_notice()
+
+    def _retranslate_notice(self) -> None:
+        """A notice is text fixed when shown. After a language change, show again in the
+        new language the notice that is still on screen and is one of ours (the blocked-
+        storage warning or the engine's private-window notice); one that has faded, or a
+        different message (the F11 label), stays as it is."""
+        language = i18n.get_language()
+        if language == self._notice_language:
+            return
+        old_private = localization.table(self._notice_language)[PRIVATE_WINDOW_KEY]
+        self._notice_language = language
+        if self.notice.opacity() == 0:
+            return
+        if self._storage_blocked and self.notice.text == self._storage_notice_text:
+            self._show_storage_notice()
+        elif self.notice.text == old_private:
+            self.notice.show(
+                PRIVATE_WINDOW_KEY, localization.table("en")[PRIVATE_WINDOW_KEY]
+            )
 
     @staticmethod
     def _sync_engine_language() -> None:
@@ -214,9 +246,8 @@ class Game(Application):
 
     def update(self) -> None:
         self._sync_engine_language()
-        # a notice is text fixed when shown: show it again in the new language
-        if self._storage_blocked and self._notice_language != i18n.get_language():
-            self._show_storage_notice()
+        self._retranslate_notice()
+        self._repeat_storage_notice()
         if self.state == self.STATE_PLAY:
             dt = self.clock.get_time() / 1000.0
             assert self.puzzle is not None

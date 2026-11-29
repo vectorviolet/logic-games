@@ -21,7 +21,9 @@ def boot_game() -> None:
     game.update()
     game.draw()
     print(f"  Game() + one update/draw frame ({game.state}): OK")
-    # A build that forgot to bundle pyproject.toml fails here: the label reads the version.
+    # The label reads its version (from source here, so `-dev`). That the builds bundle
+    # pyproject.toml is checked by tests/test_version_label.py (the PyInstaller spec) and
+    # tests/test_build_web.py (the web stage).
     assert game.version_label.enabled, "the menus' version label must be on"
     version = game.version_label.text
     assert version.startswith("v"), f"unexpected version label text {version!r}"
