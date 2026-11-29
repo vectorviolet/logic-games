@@ -2,12 +2,14 @@ import logging
 from pathlib import Path
 
 import pygame
-from pygamine import Application
+from pygamine import Application, VersionLabelStyle, web
 from pygamine import SplashScreen, standard_splash_media
+from pygamine.app.notice import PRIVATE_WINDOW_KEY
+from pygamine.util.localization import localization
 
+import browser_storage
 import i18n
 import settings
-import web
 from box_pusher_board import BoxPusherBoard
 from choice_screen import ChoiceScreen
 from classic_mode import ClassicPuzzle
@@ -61,8 +63,28 @@ def set_window_icon(path: Path = WINDOW_ICON) -> None:
         logger.warning("Could not set the window icon %s: %s", path, error)
 
 
+#: while the browser blocks storage the warning comes back this often, on the menus
+#: (owner's rule, same as highrise); it shows for the notice's default 6 s
+STORAGE_NOTICE_REPEAT_MS = 60_000
+
+#: the strings pygamine itself shows (F11 window-mode label, web private-window notice)
+ENGINE_TEXT_FOLDER = Path("assets") / "localization"
+
+#: The version label's look, chosen against what the menus really draw behind it (the
+#: gradient in background.py, darkest at the bottom): the game's muted text color, fully
+#: opaque, in its own font. tests/test_version_label.py measures the contrast.
+VERSION_LABEL_STYLE = VersionLabelStyle(
+    font_file=settings.FONT_REGULAR,
+    font_size=settings.VERSION_LABEL_SIZE,
+    color=settings.VERSION_LABEL_COLOR,
+    opacity=255,
+)
+
+
 class Game(Application):
     _storage_blocked = False  # web only: the browser refuses localStorage
+    _storage_notice_ms = 0  # when the blocked-storage warning was last shown
+    _storage_notice_text = ""
     STATE_HUB = "hub"
     STATE_TARGET = "target"
     STATE_MECHANIC = "mechanic"
@@ -76,22 +98,30 @@ class Game(Application):
         if not web.is_web():
             Application._set_windows_dpi_aware()
             set_window_icon()
+        # The engine tells a player their progress is saved in the browser; with blocked
+        # storage that would be false, so the game's own warning replaces it.
+        storage_blocked = web.is_web() and not browser_storage.storage_available()
         super().__init__(
             size=(settings.VIRTUAL_W, settings.VIRTUAL_H),
             title=settings.TITLE,
             fps=settings.FPS,
             fixed_aspect=True,
+            private_window_notice=not storage_blocked,
         )
+        localization.load(ENGINE_TEXT_FOLDER)
+        self._notice_language = i18n.get_language()
+        self._sync_engine_language()
+        self.version_label.style = VERSION_LABEL_STYLE
+        self.version_label.enabled = True  # no settings page: always on
         # The shared publisher + pygame-logo splash every game opens with;
         # Application.run() shows it before the main loop. The web build skips
         # it (its video frames aren't staged, see scripts/build_web.py).
         if not web.is_web():
             self.splash = SplashScreen(standard_splash_media(), skip_completely=True)
-        elif not web.storage_available():
+        if storage_blocked:
             self._storage_blocked = True
             self._show_storage_notice()
         self.state = self.STATE_HUB
-        self._notice_language = i18n.get_language()
         self._target_key: str | None = None
         self.hub_screen = ChoiceScreen(
             "app_title", "hub_subtitle", HUB_OPTIONS, self._choose_game
@@ -170,13 +200,54 @@ class Game(Application):
             self.puzzle.handle_event(event, self.mouse.position)
 
     def _show_storage_notice(self) -> None:
-        self._notice_language = i18n.get_language()
-        web.show_notice(i18n.t("storage_unavailable"))
+        self._storage_notice_ms = pygame.time.get_ticks()
+        self._storage_notice_text = i18n.t("storage_unavailable")
+        # not an engine key: the game's own i18n text is the notice
+        self.notice.show("storage_unavailable", self._storage_notice_text)
+
+    def _repeat_storage_notice(self) -> None:
+        """While storage is blocked, on a menu, show the warning again every
+        STORAGE_NOTICE_REPEAT_MS (through the one notice slot, so a newer notice may replace
+        it). Storage that works again ends it."""
+        if not self._storage_blocked or self.state == self.STATE_PLAY:
+            return
+        if pygame.time.get_ticks() - self._storage_notice_ms < STORAGE_NOTICE_REPEAT_MS:
+            return
+        if browser_storage.storage_available():
+            self._storage_blocked = False
+        else:
+            self._show_storage_notice()
+
+    def _retranslate_notice(self) -> None:
+        """A notice is text fixed when shown. After a language change, show again in the
+        new language the notice that is still on screen and is one of ours (the blocked-
+        storage warning or the engine's private-window notice); one that has faded, or a
+        different message (the F11 label), stays as it is."""
+        language = i18n.get_language()
+        if language == self._notice_language:
+            return
+        old_private = localization.table(self._notice_language)[PRIVATE_WINDOW_KEY]
+        self._notice_language = language
+        if self.notice.opacity() == 0:
+            return
+        if self._storage_blocked and self.notice.text == self._storage_notice_text:
+            self._show_storage_notice()
+        elif self.notice.text == old_private:
+            self.notice.show(
+                PRIVATE_WINDOW_KEY, localization.table("en")[PRIVATE_WINDOW_KEY]
+            )
+
+    @staticmethod
+    def _sync_engine_language() -> None:
+        """The engine reads its own few strings from `localization`; the game's language
+        (i18n, switched by the language button) is the one source, so follow it."""
+        if localization.language != i18n.get_language():
+            localization.set_language(i18n.get_language())
 
     def update(self) -> None:
-        # the notice is page text, not drawn by the game: keep it in the current language
-        if self._storage_blocked and self._notice_language != i18n.get_language():
-            self._show_storage_notice()
+        self._sync_engine_language()
+        self._retranslate_notice()
+        self._repeat_storage_notice()
         if self.state == self.STATE_PLAY:
             dt = self.clock.get_time() / 1000.0
             assert self.puzzle is not None
@@ -192,3 +263,6 @@ class Game(Application):
         else:
             assert self.puzzle is not None
             self.puzzle.draw(self.window, self.mouse.position)
+            return  # a puzzle is gameplay: no version label
+        # a menu screen: the label goes under the notice, which the engine draws last
+        self.version_label.draw(self.window)

@@ -34,6 +34,8 @@ datas = [
     (str(ROOT / "CREDITS.md"), "."),
     (str(ROOT / "LICENSE"), "."),
     (str(ROOT / "licenses"), "licenses"),
+    # The one source of the game's version (pygamine's version label reads it).
+    (str(ROOT / "pyproject.toml"), "."),
 ]
 
 # Optional per-OS application icon. Windows: the committed packaging/icon.ico (built from

@@ -17,6 +17,7 @@ os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
 
 import pygame
 import pytest
+from pygamine import web as pygamine_web
 
 pygame.init()
 # Jug._render_body() uses SRCALPHA surfaces + font rendering, both of which
@@ -81,14 +82,35 @@ class FakeStorage:
         self.items.pop(key, None)
 
 
+class FakeDocument:
+    """The part of the page's `document` the engine and the game use."""
+
+    fullscreenElement = None
+    hidden = False
+
+    def hasFocus(self):  # noqa: N802, PLR6301 -- the page's method name
+        return True
+
+
+class FakeWindow(SimpleNamespace):
+    """pygbag's `platform.window`. `eval` stands in for the engine's page
+    scripts, which only create the state the engine polls."""
+
+    def eval(self, script):
+        if "pygamineFullscreen" in script and not hasattr(self, "pygamineFullscreen"):
+            self.pygamineFullscreen = SimpleNamespace(failed=False, changed=False)
+            self.pygamineSetFullscreen = lambda on: None
+        if "pygamineFocus" in script and not hasattr(self, "pygamineFocus"):
+            self.pygamineFocus = SimpleNamespace(lost=False)
+
+
 @pytest.fixture
 def browser(monkeypatch):
-    """The page (`platform.window`), with the process pretending to run in it."""
-    notice = SimpleNamespace(textContent="")
-    document = SimpleNamespace(getElementById=lambda name: notice)
-    window = SimpleNamespace(
-        localStorage=FakeStorage(), document=document, notice=notice
-    )
+    """The page (`platform.window`), with the process pretending to run in it.
+    The engine's private-window notice is shown once per page load; every test
+    is a new page load."""
+    window = FakeWindow(localStorage=FakeStorage(), document=FakeDocument())
     monkeypatch.setattr(platform, "window", window, raising=False)
     monkeypatch.setattr(sys, "platform", "emscripten")
+    monkeypatch.setattr(pygamine_web, "private_window_notice_shown", lambda: False)
     return window

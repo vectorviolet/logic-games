@@ -18,7 +18,7 @@ import pygame
 import audio
 import i18n
 import settings
-import web
+from pygamine import web
 from background import build_gradient
 from language_toggle import LanguageToggle
 from text_wrap import wrap_text
