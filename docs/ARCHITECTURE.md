@@ -23,7 +23,7 @@ assets/                Fonts, sounds, icon, engine strings (every file listed in
 scripts/               Smoke test, screenshots, level checks, credits, store and devlog generators, builds
 tests/                 The app's own pytest suite
 docs/                  Devlog, decision records, design art, store page text, screenshots
-web/                   The browser build's entry point and page template
+web/                   The browser build's entry point (the loading page is pygamine's)
 packaging/             The Windows installer script and the icon
 licenses/              License texts of the asset packs (the build adds pygamine's software licenses)
 ```
@@ -91,7 +91,8 @@ library. `tests/test_sources.py` fails when anything is missing or stale.
 ## Builds
 
 PyInstaller builds the desktop bundles from `logic-games.spec`; Inno Setup builds the Windows
-installer from `packaging/logic-games.iss`; `scripts/build_web.py` stages the game and runs a
+installer from `packaging/logic-games.iss`; `scripts/build_web.py` (pygamine's shared web build,
+configured for this game) stages the game and runs a
 pinned pygbag for the browser build ([ADR 0001](decisions/0001-web-build.md)). A `v*` tag runs
 `.github/workflows/release.yml`, which builds everything and publishes to a GitHub release and to
 itch.io. CONTRIBUTING.md has the commands.
@@ -99,6 +100,6 @@ itch.io. CONTRIBUTING.md has the commands.
 ## Docs
 
 The devlog (one entry per feature or design decision) and the decision records have tables generated
-from the entry files by `scripts/gen_devlog_index.py`. The itch.io page's text and checklist are
-generated from `docs/store/store.yaml` by `scripts/gen_store.py`. The README's screenshots and
+from the entry files by pygamine's `devlog_index` tool. The itch.io page's text and checklist are
+generated from `docs/store/store.yaml` by `scripts/gen_store.py` (pygamine's store tool). The README's screenshots and
 preview GIF come from `scripts/capture_screenshots.py` and `scripts/capture_preview_gif.py`.

@@ -17,10 +17,10 @@ import pygame
 import audio
 import i18n
 import settings
+from pygamine import wrap_text
 from background import build_gradient
 from credits_data import SECTIONS
 from language_toggle import LanguageToggle
-from text_wrap import wrap_text
 
 PANEL = pygame.Rect(340, 150, 600, 360)
 #: where the text scrolls: the panel without its padding
@@ -71,7 +71,7 @@ class CreditsScreen:
                 )
             )
             for row in rows:
-                for line in wrap_text(row, VIEW.width, self.font_row):
+                for line in wrap_text(self.font_row, row, VIEW.width):
                     blocks.append((line, self.font_row, settings.TEXT, ROW_H))
             blocks.append(("", self.font_row, settings.TEXT, SECTION_GAP))
         height = sum(step for _, _, _, step in blocks)

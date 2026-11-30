@@ -58,6 +58,13 @@ saves surviving a reload), but only a desktop browser has been tried; touch is u
 the bundle on every push but does not run pygbag (it needs internet), so a pygbag-only failure
 shows up when the release workflow runs.
 
+## Later
+
+The build script, the loading page and the browser-storage probe moved into pygamine
+(`pygamine.devtools.web_build`, `pygamine.web.storage_available()`; its ADR 0008): this game keeps
+only `web/main.py` and a `WebBuildConfig` in `scripts/build_web.py`, so `web/template.tmpl` and
+`src/browser_storage.py` are gone. The decisions below still hold.
+
 ## Alternatives considered
 
 - Keeping WAV on desktop and shipping Ogg only in the web stage: two files per sound to track for

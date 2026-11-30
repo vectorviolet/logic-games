@@ -63,8 +63,8 @@ license allows bundling them in a distributed game.
 4. A feature or design-decision PR adds or updates an entry in [`docs/devlog/`](docs/devlog/README.md)
    (`YYYY-MM-DD-short-title.md`: context, options with screenshots, decision, rejected, result);
    an architecture choice gets an ADR in [`docs/decisions/`](docs/decisions/README.md). Add the file,
-   then run `uv run python scripts/gen_devlog_index.py` to rebuild the index tables (never edit them
-   by hand; `tests/test_devlog_index.py` fails when they are stale). Add a line to
+   then run `uv run python -m pygamine.devtools.devlog_index --generator "python -m pygamine.devtools.devlog_index gen" gen` to rebuild the index tables (never
+   edit them by hand; `tests/test_devlog_index.py` fails when they are stale). Add a line to
    [CHANGELOG.md](CHANGELOG.md) for what players see.
 5. `main` is protected: changes land through a pull request whose required checks pass.
 
@@ -96,7 +96,10 @@ To change the title, tagline, colors or positions, edit the script and rerun it.
 ## Store page
 
 The itch.io page's text and checklist are generated from `docs/store/store.yaml` by
-`uv run python scripts/gen_store.py`; see [docs/store/README.md](docs/store/README.md).
+`uv run python scripts/gen_store.py gen` (`check` and `drift` compare it with the repo and the live page);
+see [docs/store/README.md](docs/store/README.md). The generator, the web build and the devlog index
+are [pygamine's](src/pygamine/docs/decisions/0008-shared-web-build.md); the spelling word list is
+pygamine's too, so `codespell` needs the submodule checked out.
 
 ## Building a standalone bundle
 
@@ -115,7 +118,7 @@ turns the Windows `dist\logic-games` into `installer-out\logic-games-windows-set
 ### Cutting a release
 
 A release goes through a "Release x.y.z" PR (version and changelog), then the owner tags the merged
-commit `vx.y.z`. The Release PR also reruns `uv run python scripts/gen_store.py`, because the store
+commit `vx.y.z`. The Release PR also reruns `uv run python scripts/gen_store.py gen`, because the store
 checklist's release status comes from the version (`tests/test_store.py` fails otherwise). The tag
 triggers [`.github/workflows/release.yml`](.github/workflows/release.yml), which builds each OS,
 the browser build and the Windows installer, attaches them to a GitHub release and pushes the
@@ -127,6 +130,7 @@ with [Butler](https://itch.io/docs/butler/). **Run workflow** builds without pub
 ```bash
 uv run python scripts/build_web.py              # stage + pygbag (needs internet), result in build/web/
 uv run python scripts/build_web.py --stage-only # stage only, no download
+uv run python scripts/build_web.py --check-limits # check an existing build/web against itch.io's limits
 uv run python -m http.server 8765 --bind 127.0.0.1 --directory build/web
 ```
 
