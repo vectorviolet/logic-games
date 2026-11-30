@@ -17,7 +17,7 @@ PR. "Owner" is the project owner; "Claude" is the Claude Code session that imple
 | 2026-11-29 | [A CREDITS page and the level title without a total](2026-11-29-credits-page-and-level-title.md) | UI, Localization | #5, #11 |
 | 2026-11-29 | [Game art: icon, cover, banner and social preview](2026-11-29-game-art.md) | Art | #15, PR #17 |
 | 2026-11-29 | [A version label in the menus](2026-11-29-version-label.md) | Menus, web | #16, PR #20 |
-| 2026-11-30 | [A game mouse cursor with pointer, hand and grab](2026-11-30-mouse-cursor.md) | UI, Art | #32 |
+| 2026-11-30 | [A game mouse cursor with pointer, hand and grab](2026-11-30-mouse-cursor.md) | UI, Art | #32, PR #33 |
 <!-- index:end -->
 
 ## Adding an entry

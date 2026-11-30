@@ -238,3 +238,18 @@ def test_box_pusher_hand_on_the_cells_the_player_can_step_to():
     assert HAND in states
     assert board.cursor_state(board._cell_rect((pr + 2, pc + 2)).center) == POINTER
     assert board.cursor_state(board._cell_rect(board.player).center) == POINTER
+
+
+def test_box_pusher_a_box_that_cannot_be_pushed_stays_a_pointer():
+    board = BoxPusherBoard()
+    pr, pc = board.player
+    board.walls = frozenset()
+    box, beyond = (pr, pc + 1), (pr, pc + 2)
+    board.boxes = frozenset({box})
+    center = board._cell_rect(box).center
+    assert board.cursor_state(center) == HAND  # free cell behind it: a push
+    board.walls = frozenset({beyond})
+    assert board.cursor_state(center) == POINTER  # wall behind it
+    board.walls = frozenset()
+    board.boxes = frozenset({box, beyond})
+    assert board.cursor_state(center) == POINTER  # another box behind it

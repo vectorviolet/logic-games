@@ -1,5 +1,5 @@
 # A game mouse cursor with pointer, hand and grab
-<!-- index | refs: #32 -->
+<!-- index | refs: #32, PR #33 -->
 
 **Date:** 2026-11-30 · **Area:** UI, Art · **Issue:** [#32](https://github.com/vectorviolet/logic-games/issues/32)
 
@@ -32,7 +32,7 @@ lighter buttons.
 - `hand` over anything a click acts on: buttons, the language toggle, hub and mode cards, a piece
   that can be picked up (a jug with water, or any jug with a faucet and drain; the top disk's peg; a
   car or truck that can slide; a palette color or a filled slot), and, in Box Pusher, the cells the
-  player can step to. The hotspot is the fingertip, (10, 3). A disabled button, a boxed-in car (a
+  player can step to, or push a box into. The hotspot is the fingertip, (10, 3). A disabled button, a boxed-in car or a stuck box (a
   click only shakes it) and the tutorial overlay stay a pointer.
 - `grab` while a piece is dragged, wherever the mouse is; the hotspot is the middle of the palm,
   (16, 16). Box Pusher has no drag, so it never shows it.
