@@ -18,6 +18,7 @@ import pygame
 import audio
 import i18n
 import settings
+from cursors import HAND, POINTER
 from pygamine import web, wrap_text
 from background import build_gradient
 from language_toggle import LanguageToggle
@@ -103,6 +104,16 @@ class ChoiceScreen:
                     audio.play("click")
                     self.on_select(card.key)
                     return
+
+    def cursor_state(self, mouse_pos: tuple[float, float]) -> str:
+        """The mouse cursor over `mouse_pos`: a hand over everything a click acts on."""
+        if self._language_toggle.rect.collidepoint(mouse_pos):
+            return HAND
+        if self.on_credits is not None and CREDITS_BUTTON.collidepoint(mouse_pos):
+            return HAND
+        if any(card.rect.collidepoint(mouse_pos) for card in self._cards):
+            return HAND
+        return POINTER
 
     # -- drawing ------------------------------------------------------------
 

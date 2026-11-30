@@ -7,6 +7,10 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- A game mouse cursor (Kenney's Cursor Pack): an arrow, a pointing hand over anything you can click or pick up, and a closed hand while you drag a piece. It is the operating system's cursor, so it follows the mouse without lag at any window size.
+
 ### Changed
 
 - The browser build, store tools, devlog index and spelling list now come from pygamine (same

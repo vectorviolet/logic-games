@@ -130,6 +130,10 @@ class BoxPusherBoard(GameScreen):
 
     # -- movement ------------------------------------------------------------
 
+    def _push_is_blocked(self, beyond: Cell) -> bool:
+        """A box can't move into a wall or another box."""
+        return beyond in self.walls or beyond in self.boxes
+
     def _try_move(self, delta: Cell) -> None:
         dr, dc = delta
         pr, pc = self.player
@@ -138,7 +142,7 @@ class BoxPusherBoard(GameScreen):
             return
         if dest in self.boxes:
             beyond = (dest[0] + dr, dest[1] + dc)
-            if beyond in self.walls or beyond in self.boxes:
+            if self._push_is_blocked(beyond):
                 audio.play("error")
                 self._shake_box = dest
                 self._shake_t = _SHAKE_DURATION
@@ -173,14 +177,36 @@ class BoxPusherBoard(GameScreen):
         if delta is not None:
             self._try_move(delta)
 
-    def _handle_playfield_mouse_down(self, pos: tuple[float, float]) -> None:
+    def _step_toward(self, pos: tuple[float, float]) -> Cell | None:
+        """The move (row, column delta) a click at `pos` makes: the player's
+        neighbor cell it lands on, or None for any other spot."""
         cell = self._cell_at(pos)
         if cell is None:
-            return
+            return None
         pr, pc = self.player
         delta = (cell[0] - pr, cell[1] - pc)
-        if delta in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+        return delta if delta in ((-1, 0), (1, 0), (0, -1), (0, 1)) else None
+
+    def _handle_playfield_mouse_down(self, pos: tuple[float, float]) -> None:
+        delta = self._step_toward(pos)
+        if delta is not None:
             self._try_move(delta)
+
+    def _is_dragging(self) -> bool:  # noqa: PLR6301 -- overrides the hook
+        return False  # every move resolves on mouse-down: there is no drag
+
+    def _playfield_is_clickable_at(self, pos: tuple[float, float]) -> bool:
+        """The neighbor cells a click really moves into: not a wall, and not a
+        box that can't be pushed (that click only shakes it, like _try_move)."""
+        delta = self._step_toward(pos)
+        if delta is None:
+            return False
+        dest = (self.player[0] + delta[0], self.player[1] + delta[1])
+        if dest in self.walls:
+            return False
+        if dest in self.boxes:
+            return not self._push_is_blocked((dest[0] + delta[0], dest[1] + delta[1]))
+        return True
 
     def _handle_mouse_up(self, _pos: tuple[float, float]) -> None:
         pass  # every move already resolves on mouse-down -- there's no drag

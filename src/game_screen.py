@@ -22,6 +22,7 @@ import audio
 import i18n
 import settings
 from background import build_gradient
+from cursors import GRAB, HAND, POINTER
 from language_toggle import LanguageToggle
 from particles import ParticleSystem
 from progress import Progress
@@ -172,6 +173,15 @@ class GameScreen:
     def _update_playfield(self, dt: float, mouse_pos: tuple[float, float]) -> None:
         raise NotImplementedError
 
+    def _is_dragging(self) -> bool:
+        """True while the player holds a piece (the cursor is a closed hand)."""
+        raise NotImplementedError
+
+    def _playfield_is_clickable_at(self, pos: tuple[float, float]) -> bool:
+        """True when a click at `pos` on the playfield would act: pick a piece
+        up, or step the player (the cursor is a pointing hand)."""
+        raise NotImplementedError
+
     def _draw_playfield(self, surface: pygame.Surface) -> None:
         raise NotImplementedError
 
@@ -262,6 +272,30 @@ class GameScreen:
         audio.play("click")
         self._press_key = key
         self._press_started_ms = pygame.time.get_ticks()
+
+    # -- mouse cursor ---------------------------------------------------------
+
+    def cursor_state(self, mouse_pos: tuple[float, float]) -> str:
+        """Which cursor state (see cursors.py) the mouse shows at `mouse_pos`:
+        grab while dragging, hand over what a click acts on, else pointer. Under
+        the tutorial every click only advances it, so the pointer stays."""
+        if self._tutorial is not None and self._tutorial.active:
+            return POINTER
+        if self._is_dragging():
+            return GRAB
+        if self._language_toggle.rect.collidepoint(mouse_pos):
+            return HAND
+        if self.on_menu is not None and self._menu_button_rect().collidepoint(
+            mouse_pos
+        ):
+            return HAND
+        buttons = self._overlay_buttons() if self.solved else self._buttons()
+        for button in buttons:
+            if button.rect.collidepoint(mouse_pos):
+                return POINTER if button.disabled else HAND
+        if not self.solved and self._playfield_is_clickable_at(mouse_pos):
+            return HAND
+        return POINTER
 
     # -- per-frame ------------------------------------------------------------
 

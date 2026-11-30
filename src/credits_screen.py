@@ -17,6 +17,7 @@ import pygame
 import audio
 import i18n
 import settings
+from cursors import HAND, POINTER
 from pygamine import wrap_text
 from background import build_gradient
 from credits_data import SECTIONS
@@ -119,6 +120,14 @@ class CreditsScreen:
                 self._scroll_by(STEP)
             elif event.key == pygame.K_UP:
                 self._scroll_by(-STEP)
+
+    def cursor_state(self, mouse_pos: tuple[float, float]) -> str:
+        """The mouse cursor over `mouse_pos`: a hand over the buttons."""
+        if BACK_BUTTON.collidepoint(
+            mouse_pos
+        ) or self._language_toggle.rect.collidepoint(mouse_pos):
+            return HAND
+        return POINTER
 
     def update(self, dt: float) -> None:
         self._scroll_by(AUTO_SPEED * dt)
