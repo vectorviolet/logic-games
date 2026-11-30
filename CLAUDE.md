@@ -48,14 +48,14 @@ Every feature or design-decision PR adds or updates an entry in `docs/devlog/`
 rejected alternatives, result); architecture choices get an ADR in `docs/decisions/`
 (`NNNN-short-title.md`). Each entry carries an `<!-- index | refs: #N, PR #M -->` comment right under
 its heading (see the READMEs' templates). The index tables are generated: add your entry file, run
-`uv run python -m pygamine.devtools.devlog_index gen` (pygamine's tool; `check` is what the test runs) and never edit the tables by hand. Add a line to
+`uv run python -m pygamine.devtools.devlog_index --generator "python -m pygamine.devtools.devlog_index gen" gen` (pygamine's tool; the same line with `check` is what the test runs) and never edit the tables by hand. Add a line to
 `CHANGELOG.md` for what players see. Devlog images are at most 1280 px wide; the README's and the
 store's screenshots and GIF stay 1920x1080.
 
 ## Store page and README media
 
 The itch.io page's settings are `docs/store/store.yaml`; `docs/store/description.html` and
-`CHECKLIST.md` are generated from it by `uv run python scripts/gen_store.py` (pygamine's store tool
+`CHECKLIST.md` are generated from it by `uv run python scripts/gen_store.py gen` (pygamine's store tool
 with this game's languages; never edit them by hand; `tests/test_store.py` fails when they're stale or the YAML disagrees with the repo). A change
 players see updates the YAML in the same PR; the owner pastes. The README's screenshots and
 `docs/preview.gif` come from `scripts/capture_screenshots.py` and `scripts/capture_preview_gif.py`;

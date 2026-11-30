@@ -1,6 +1,6 @@
 """Render the itch.io page's description and checklist from docs/store/store.yaml.
 
-    uv run python scripts/gen_store.py          # rewrite the generated files
+    uv run python scripts/gen_store.py gen      # rewrite the generated files
     uv run python scripts/gen_store.py check    # exit 1 if one is out of date
     uv run python scripts/gen_store.py drift    # compare the public page with the YAML
 
@@ -18,7 +18,9 @@ sys.path.insert(0, str(ROOT / "src"))
 import i18n  # noqa: E402
 from pygamine.devtools.store import StoreConfig, main  # noqa: E402
 
-CONFIG = StoreConfig(root=ROOT, languages=i18n.LANGUAGES)
+CONFIG = StoreConfig(
+    root=ROOT, languages=i18n.LANGUAGES, generator="scripts/gen_store.py gen"
+)
 
 if __name__ == "__main__":
     raise SystemExit(main(config=CONFIG))

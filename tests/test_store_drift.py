@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 from pygamine.devtools import store_drift
-from pygamine.devtools.store_testing import DESCRIPTION, StoreDriftChecks
+from pygamine.devtools.store_testing import StoreDriftChecks
 from store_config import ROOT, load_config
 
 FIXTURE: Path = ROOT / "tests" / "fixtures" / "itch_logic_games.html"
@@ -25,8 +25,3 @@ class TestStoreDrift(StoreDriftChecks):
     def test_the_saved_page_is_this_game(page):
         assert page["title"] == "Logic Games"
         assert "HTML5" in page["platforms"]
-
-    @staticmethod
-    def test_the_saved_page_matches_store_yaml(data, version, page):
-        want = store_drift.expected(data, version)
-        assert store_drift.compare(want, page, DESCRIPTION) == []

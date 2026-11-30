@@ -26,7 +26,7 @@ embed, the AI disclosure, the LinkedIn author link and the macOS install text.
 
 ## Changing the page
 
-1. Edit `store.yaml` (the facts) and run `uv run python scripts/gen_store.py`. The script also checks
+1. Edit `store.yaml` (the facts) and run `uv run python scripts/gen_store.py gen`. The script also checks
    the YAML against the repo and fails with one message per mismatch: the version in `pyproject.toml`
    (and the latest git tag), the release workflow's butler channels and platforms, the tag count,
    and that every listed file exists. `check` fails when the committed outputs are stale;

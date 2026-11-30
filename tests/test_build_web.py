@@ -86,11 +86,19 @@ def test_stage_leaves_out_the_desktop_window_icon(staged):
 
 
 def test_stage_holds_only_what_the_browser_needs(staged):
-    assert {f.split("/")[0] for f in _files(staged)} == {
+    files = _files(staged)
+    assert {f.split("/")[0] for f in files} == {
         "main.py",
         "pyproject.toml",
         "src",
         "assets",
+    }
+    assert not any("/tests/" in f for f in files)
+    assert not any("__pycache__" in f or f.endswith(".pyc") for f in files)
+    assert not any("branding/vectorviolet/splash" in f for f in files)
+    # Only the engine's package is staged, not its repo (docs, tests, lock file).
+    assert {f.split("/")[2] for f in files if f.startswith("src/pygamine/")} == {
+        "pygamine"
     }
 
 

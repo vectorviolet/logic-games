@@ -11,4 +11,6 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class TestDevlogIndex(DevlogIndexChecks):
-    config = DevlogIndexConfig(root=ROOT)
+    config = DevlogIndexConfig(
+        root=ROOT, generator="python -m pygamine.devtools.devlog_index gen"
+    )
