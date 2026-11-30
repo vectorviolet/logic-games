@@ -6,7 +6,6 @@ from pygamine import SplashScreen, standard_splash_media
 from pygamine.app.notice import PRIVATE_WINDOW_KEY
 from pygamine.util.localization import localization
 
-import browser_storage
 import i18n
 import settings
 from box_pusher_board import BoxPusherBoard
@@ -82,7 +81,7 @@ class Game(Application):
     def __init__(self) -> None:
         # The engine tells a player their progress is saved in the browser; with blocked
         # storage that would be false, so the game's own warning replaces it.
-        storage_blocked = web.is_web() and not browser_storage.storage_available()
+        storage_blocked = web.is_web() and not web.storage_available()
         super().__init__(
             size=(settings.VIRTUAL_W, settings.VIRTUAL_H),
             title=settings.TITLE,
@@ -207,7 +206,7 @@ class Game(Application):
             return
         if pygame.time.get_ticks() - self._storage_notice_ms < STORAGE_NOTICE_REPEAT_MS:
             return
-        if browser_storage.storage_available():
+        if web.storage_available():
             self._storage_blocked = False
         else:
             self._show_storage_notice()

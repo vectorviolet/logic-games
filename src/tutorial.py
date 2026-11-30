@@ -27,7 +27,7 @@ if TYPE_CHECKING:
 import audio
 import i18n
 import settings
-from text_wrap import wrap_text
+from pygamine import wrap_text
 
 _RING_RADIUS = 34
 _RING_PULSE = 6
@@ -111,7 +111,7 @@ class Tutorial:
         font_small: pygame.font.Font,
         step: TutorialStep,
     ) -> None:
-        lines = wrap_text(i18n.t(step.text_key), _BOX_MAX_WIDTH - _BOX_PAD * 2, font)
+        lines = wrap_text(font, i18n.t(step.text_key), _BOX_MAX_WIDTH - _BOX_PAD * 2)
         footer = i18n.t(
             "tutorial_step_progress", index=self.index + 1, total=len(self.steps)
         )

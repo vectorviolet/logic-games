@@ -24,7 +24,7 @@ a rule about game time vs real time, a data format, a performance trade-off. Tak
 and name the file `NNNN-short-title.md`.
 
 The table above is generated: add your ADR file, then run
-`uv run python scripts/gen_devlog_index.py`. Never edit the table by hand; CI fails if it is out of
+`uv run python -m pygamine.devtools.devlog_index gen`. Never edit the table by hand; CI fails if it is out of
 date (`tests/test_devlog_index.py`). The number comes from the file name; the title, status and
 date from the ADR's heading and its `Status` and `Date` lines; the Issues / PRs cell from the
 comment right under the heading: `<!-- index | refs: #N, PR #M -->` (optional `title` and `status`

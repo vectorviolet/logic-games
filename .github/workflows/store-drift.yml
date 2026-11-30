@@ -1,0 +1,27 @@
+name: Store drift
+
+# Compares the public itch.io page with docs/store/store.yaml once a week (and on demand)
+# and keeps ONE issue open while they differ. The job is pygamine's reusable workflow
+# (ADR 0009); this file is the schedule, the permissions and the pin. Read-only for the
+# page: itch.io has no API for editing one, so the owner pastes docs/store/description.html
+# and sets the fields in docs/store/CHECKLIST.md by hand.
+on:
+  schedule:
+    - cron: "23 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+# No `concurrency:` here: the called workflow has its own group, and a caller's group of
+# the same name would deadlock it.
+
+jobs:
+  drift:
+    # The same ref after the @ and in pygamine-ref, so the workflow and the tools are one version.
+    uses: vectorviolet/pygamine/.github/workflows/store-drift.yml@3a4671736791e39a17ad6cfdb323dfadfa27ee94
+    with:
+      pygamine-ref: 3a4671736791e39a17ad6cfdb323dfadfa27ee94
+      # Logic Games' languages come from src/i18n.py, so the game's own script runs.
+      script: scripts/gen_store.py

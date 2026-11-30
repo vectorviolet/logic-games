@@ -26,7 +26,7 @@ existing one. Bug fixes get an entry when there was a real choice to make or the
 remembering.
 
 The table above is generated: add your entry file, then run
-`uv run python scripts/gen_devlog_index.py`. Never edit the table by hand; CI fails if it is out of
+`uv run python -m pygamine.devtools.devlog_index gen`. Never edit the table by hand; CI fails if it is out of
 date (`tests/test_devlog_index.py`).
 
 - File name: `YYYY-MM-DD-short-title.md`, dated by the merge (or decision) day.

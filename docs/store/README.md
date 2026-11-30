@@ -13,7 +13,8 @@ has no API for editing a game page. What goes into it lives in data, not prose:
   `scripts/make_game_art.py` (see [`docs/design/README.md`](../design/README.md)).
 
 The pattern is Highrise's (its issue #109, [ADR 0005 there](https://github.com/vectorviolet/highrise/blob/main/docs/decisions/0005-store-settings-as-data.md)):
-`scripts/gen_store.py` and `scripts/check_store_drift.py` are copies of its scripts.
+the generator and the drift check are now pygamine's (`pygamine.devtools.store`, its ADR 0009);
+`scripts/gen_store.py` only holds this game's config (its languages come from `src/i18n.py`).
 
 ## Proposals
 
@@ -28,14 +29,14 @@ embed, the AI disclosure, the LinkedIn author link and the macOS install text.
 1. Edit `store.yaml` (the facts) and run `uv run python scripts/gen_store.py`. The script also checks
    the YAML against the repo and fails with one message per mismatch: the version in `pyproject.toml`
    (and the latest git tag), the release workflow's butler channels and platforms, the tag count,
-   and that every listed file exists. `--check` fails when the committed outputs are stale;
-   `tests/test_store.py` runs it in CI, and also checks the store's languages against
-   `src/i18n.py` (the game has no `config/lang/` folder for the script to read).
+   and that every listed file exists. `check` fails when the committed outputs are stale;
+   `tests/test_store.py` runs it in CI. The store's languages are checked against `src/i18n.py`
+   (the game has no `config/lang/` folder, so the script's config names them).
 2. Paste `description.html` into the description field and set the fields `CHECKLIST.md` lists.
-3. Once the page is public, `uv run python scripts/check_store_drift.py` compares it with the YAML.
-   Highrise also runs this weekly (a `store-drift` workflow that keeps one issue open while they
-   differ); that workflow and a saved copy of the live page for the script's test are not added
-   here because there is no public page yet.
+3. `uv run python scripts/gen_store.py drift` compares the public page with the YAML. The
+   `store-drift` workflow runs it weekly (pygamine's reusable workflow, pinned to a commit) and keeps
+   one issue open while they differ. `tests/fixtures/itch_logic_games.html` is a saved copy of the
+   live page for the drift tests; save a new one when the page's layout changes.
 
 The release status in the checklist comes from the version in `pyproject.toml`, so a "Release
 x.y.z" PR reruns the generator ("as of x.y.z"). The release workflow only uploads builds with

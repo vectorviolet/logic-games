@@ -6,12 +6,11 @@ import asyncio
 
 import pygame
 import pytest
-from pygamine import SaveStore, web
+from pygamine import SaveStore, web, wrap_text
 from pygamine.app.mode_label import ModeLabel
-from pygamine.app.notice import Notice, PillStyle, wrap_text
+from pygamine.app.notice import Notice, PillStyle
 from pygamine.util.localization import localization
 
-import browser_storage
 import i18n
 import progress
 from game import Game
@@ -139,7 +138,7 @@ def test_blocked_storage_shows_the_game_notice_not_the_private_window_one(
     browser, monkeypatch
 ):
     _block_storage(browser)
-    assert not browser_storage.storage_available()
+    assert not web.storage_available()
     game = Game()
     assert game.notice.text == i18n.t("storage_unavailable")
     _run_first_frame(game, monkeypatch)  # the engine's own first-frame notice is off
@@ -265,7 +264,7 @@ def test_the_storage_notice_fits_the_notice_pill_in_both_languages():
     for language in i18n.LANGUAGES:
         i18n.set_language(language)
         text = i18n.t("storage_unavailable")
-        lines = wrap_text(font, text, width, style.max_lines)
+        lines = wrap_text(font, text, width, style.max_lines, break_words=True)
         assert " ".join(lines) == text, language
 
 

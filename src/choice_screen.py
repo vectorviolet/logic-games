@@ -18,10 +18,9 @@ import pygame
 import audio
 import i18n
 import settings
-from pygamine import web
+from pygamine import web, wrap_text
 from background import build_gradient
 from language_toggle import LanguageToggle
-from text_wrap import wrap_text
 
 #: _CARD_W is a cap, not a fixed size -- _build_cards() shrinks cards below
 #: it once enough options are on one screen that laying them out at full
@@ -160,14 +159,14 @@ class ChoiceScreen:
         # rather than letting the name overflow past the card's own edges
         y = card.rect.top + 28
         for line in wrap_text(
-            i18n.t(card.name_key), card.rect.width - 24, self.font_name
+            self.font_name, i18n.t(card.name_key), card.rect.width - 24
         ):
             rendered = self.font_name.render(line, True, settings.TEXT)
             surface.blit(rendered, rendered.get_rect(midtop=(card.rect.centerx, y)))
             y += 30
         y += 22
         for line in wrap_text(
-            i18n.t(card.desc_key), card.rect.width - 56, self.font_small
+            self.font_small, i18n.t(card.desc_key), card.rect.width - 56
         ):
             rendered = self.font_small.render(line, True, settings.TEXT_MUTED)
             surface.blit(rendered, rendered.get_rect(midtop=(card.rect.centerx, y)))
