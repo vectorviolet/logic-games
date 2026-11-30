@@ -16,6 +16,12 @@ packs:
     license: CC0-1.0
     used_for: "game sound effects"
     license_file: "freesound-cc0.txt"
+  kenney-cursor-pack:
+    name: "Cursor Pack"
+    author: "Kenney"
+    url: https://kenney.nl/assets/cursor-pack
+    license: CC0-1.0
+    used_for: "mouse cursors"
   kenney-ui-pack:
     name: "UI Pack"
     author: "Kenney"
@@ -80,6 +86,15 @@ files:
   "sounds/switch.ogg":
     source: kenney-ui-pack
     original: "Sounds/switch-a.ogg"
+  "images/cursors/pointer.png":
+    source: kenney-cursor-pack
+    original: "PNG/Outline/Default/pointer_c.png"
+  "images/cursors/hand.png":
+    source: kenney-cursor-pack
+    original: "PNG/Outline/Default/hand_point.png"
+  "images/cursors/grab.png":
+    source: kenney-cursor-pack
+    original: "PNG/Outline/Default/hand_closed.png"
   "images/icon/icon_64.png":
     source: own
     generated_with: "OpenAI Codex (image generation)"

@@ -161,6 +161,7 @@ description:
           - "**Endless levels:** hand-picked levels first, then generated ones that are solvable by construction."
           - "**Progress and best scores:** each puzzle remembers how far you got and your fewest moves."
           - "**A one-time tutorial** the first time you open a puzzle."
+          - "**A hand cursor** that shows what you can click or pick up, and closes while you drag."
           - "**English and Turkish**, switchable on any screen."
   - heading: Controls
     blocks:
@@ -179,7 +180,7 @@ description:
       - p: "Your progress is saved: the browser version saves in your browser (clearing the site's data erases it), the downloaded game in your user-data folder."
   - heading: Credits
     blocks:
-      - p: "Sound effects from [Freesound](https://freesound.org) (CC0) and [Kenney's UI Pack](https://kenney.nl/assets/ui-pack) (CC0). Font: Selawik by Microsoft (SIL OFL 1.1). The game icon was generated with OpenAI Codex and post-processed. The full list with licenses is in [CREDITS.md]({{repo}}/blob/main/CREDITS.md)."
+      - p: "Sound effects from [Freesound](https://freesound.org) (CC0) and [Kenney's UI Pack](https://kenney.nl/assets/ui-pack) (CC0). Mouse cursors from [Kenney's Cursor Pack](https://kenney.nl/assets/cursor-pack) (CC0). Font: Selawik by Microsoft (SIL OFL 1.1). The game icon was generated with OpenAI Codex and post-processed. The full list with licenses is in [CREDITS.md]({{repo}}/blob/main/CREDITS.md)."
   - heading: Source code
     blocks:
       - p: "Logic Games is open source (MIT) and built with Python and [pygame-ce](https://github.com/pygame-community/pygame-ce). The code, devlog and changelog are on [GitHub]({{repo}}); bug reports and ideas are welcome in its issues."

@@ -255,6 +255,16 @@ class CodeBreakerBoard(GameScreen):
 
     # -- input ------------------------------------------------------------------
 
+    def _is_dragging(self) -> bool:
+        return self._drag_color is not None
+
+    def _playfield_is_clickable_at(self, pos: tuple[float, float]) -> bool:
+        """A palette color, or a slot that already holds one."""
+        slot = self._slot_at(pos)
+        if slot is not None and self.guess[slot] is not None:
+            return True
+        return self._palette_at(pos) is not None
+
     def _handle_playfield_mouse_down(self, pos: tuple[float, float]) -> None:
         slot = self._slot_at(pos)
         if slot is not None and self.guess[slot] is not None:

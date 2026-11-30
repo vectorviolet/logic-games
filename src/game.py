@@ -13,6 +13,7 @@ from choice_screen import ChoiceScreen
 from classic_mode import ClassicPuzzle
 from code_breaker_board import CodeBreakerBoard
 from credits_screen import CreditsScreen
+from cursors import CURSOR_STATES, POINTER
 from exact_mode import ExactPuzzle
 from game_screen import GameScreen
 from hanoi_board import HanoiBoard
@@ -90,6 +91,8 @@ class Game(Application):
             private_window_notice=not storage_blocked,
             window_icon=WINDOW_ICON,
         )
+        # the OS draws the mouse cursor (no lag, no stall); update() picks its state
+        self.mouse.set_cursors(CURSOR_STATES, initial=POINTER)
         localization.load(ENGINE_TEXT_FOLDER)
         self._notice_language = i18n.get_language()
         self._sync_engine_language()
@@ -237,7 +240,22 @@ class Game(Application):
         if localization.language != i18n.get_language():
             localization.set_language(i18n.get_language())
 
+    def _cursor_state(self) -> str:
+        """The mouse cursor state for the screen showing now."""
+        pos = self.mouse.position
+        if self.state == self.STATE_HUB:
+            return self.hub_screen.cursor_state(pos)
+        if self.state == self.STATE_TARGET:
+            return self.target_screen.cursor_state(pos)
+        if self.state == self.STATE_MECHANIC:
+            return self.mechanic_screen.cursor_state(pos)
+        if self.state == self.STATE_CREDITS:
+            return self.credits_screen.cursor_state(pos)
+        assert self.puzzle is not None
+        return self.puzzle.cursor_state(pos)
+
     def update(self) -> None:
+        self.mouse.set_cursor_state(self._cursor_state())
         self._sync_engine_language()
         self._retranslate_notice()
         self._repeat_storage_notice()

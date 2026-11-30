@@ -14,6 +14,7 @@ Thank you to everyone who makes their work freely available.
 | Pack | Author | License | Used for | Files |
 |---|---|---|---|---|
 | [Freesound](https://freesound.org) | various (credited per file below) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | game sound effects | 4 |
+| [Cursor Pack](https://kenney.nl/assets/cursor-pack) | Kenney | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | mouse cursors | 3 |
 | [Selawik (font)](https://github.com/microsoft/Selawik) | Microsoft | [SIL Open Font License 1.1](https://openfontlicense.org) | fonts | 3 |
 | [UI Pack](https://kenney.nl/assets/ui-pack) | Kenney | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | menu click and switch sounds | 2 |
 
@@ -29,7 +30,7 @@ Made for this game by its developer; MIT, like the code: en.yaml, tr.yaml (in as
 AI-generated for this game by its developer with OpenAI Codex (image generation); MIT, like the code: icon_64.png (in assets/images/icon).
 
 CC0 assets need no attribution; they are credited here anyway. Each pack's own
-license text ships with the game: `licenses/assets/freesound-cc0.txt`, `licenses/assets/kenney-ui-pack.txt`, `licenses/assets/microsoft-selawik.txt`.
+license text ships with the game: `licenses/assets/freesound-cc0.txt`, `licenses/assets/kenney-cursor-pack.txt`, `licenses/assets/kenney-ui-pack.txt`, `licenses/assets/microsoft-selawik.txt`.
 [assets/SOURCES.yaml](https://github.com/vectorviolet/logic-games/blob/main/assets/SOURCES.yaml) in the source repository lists every asset
 file with its pack and its original file name there.
 <!-- assets:end -->

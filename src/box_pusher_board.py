@@ -173,14 +173,30 @@ class BoxPusherBoard(GameScreen):
         if delta is not None:
             self._try_move(delta)
 
-    def _handle_playfield_mouse_down(self, pos: tuple[float, float]) -> None:
+    def _step_toward(self, pos: tuple[float, float]) -> Cell | None:
+        """The move (row, column delta) a click at `pos` makes: the player's
+        neighbor cell it lands on, or None for any other spot."""
         cell = self._cell_at(pos)
         if cell is None:
-            return
+            return None
         pr, pc = self.player
         delta = (cell[0] - pr, cell[1] - pc)
-        if delta in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+        return delta if delta in ((-1, 0), (1, 0), (0, -1), (0, 1)) else None
+
+    def _handle_playfield_mouse_down(self, pos: tuple[float, float]) -> None:
+        delta = self._step_toward(pos)
+        if delta is not None:
             self._try_move(delta)
+
+    def _is_dragging(self) -> bool:  # noqa: PLR6301 -- overrides the hook
+        return False  # every move resolves on mouse-down: there is no drag
+
+    def _playfield_is_clickable_at(self, pos: tuple[float, float]) -> bool:
+        """The four cells next to the player, unless a wall is in the way."""
+        delta = self._step_toward(pos)
+        if delta is None:
+            return False
+        return (self.player[0] + delta[0], self.player[1] + delta[1]) not in self.walls
 
     def _handle_mouse_up(self, _pos: tuple[float, float]) -> None:
         pass  # every move already resolves on mouse-down -- there's no drag

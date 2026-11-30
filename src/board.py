@@ -144,6 +144,13 @@ class PuzzleBoard(GameScreen):
     # -- input ------------------------------------------------------------------
 
     def _handle_playfield_mouse_down(self, pos: tuple[float, float]) -> None:
+        jug = self._pickable_jug_at(pos)
+        if jug is not None:
+            self.dragging_index = jug.index
+            jug.dragging = True
+            audio.play("clink")
+
+    def _pickable_jug_at(self, pos: tuple[float, float]) -> Jug | None:
         for jug in self.jugs:
             # in pour-only mode an empty jug has nothing to give, so there's
             # no point letting it be picked up; fill/drain mode allows it
@@ -151,10 +158,14 @@ class PuzzleBoard(GameScreen):
             if jug.home_rect.collidepoint(pos) and (
                 jug.amount > 0 or self.allow_fill_drain
             ):
-                self.dragging_index = jug.index
-                jug.dragging = True
-                audio.play("clink")
-                return
+                return jug
+        return None
+
+    def _is_dragging(self) -> bool:
+        return self.dragging_index is not None
+
+    def _playfield_is_clickable_at(self, pos: tuple[float, float]) -> bool:
+        return self._pickable_jug_at(pos) is not None
 
     def _handle_mouse_up(self, _pos: tuple[float, float]) -> None:
         if self.dragging_index is None:

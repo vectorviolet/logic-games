@@ -161,16 +161,31 @@ class TrafficJamBoard(GameScreen):
                     return i
         return None
 
+    def _vehicle_range(self, index: int) -> tuple[int, int]:
+        """How far vehicle `index` can slide: (lowest, highest) row or column."""
+        exit_bonus = TARGET_EXIT_BONUS if index == 0 else 0
+        return movable_range(
+            self.vehicles, tuple(self.positions), index, GRID_SIZE, exit_bonus
+        )
+
     # -- input ------------------------------------------------------------------
+
+    def _is_dragging(self) -> bool:
+        return self._drag_index is not None
+
+    def _playfield_is_clickable_at(self, pos: tuple[float, float]) -> bool:
+        """A vehicle that can slide; a blocked one only shakes when pressed."""
+        index = self._vehicle_at(pos)
+        if index is None:
+            return False
+        low, high = self._vehicle_range(index)
+        return low != high
 
     def _handle_playfield_mouse_down(self, pos: tuple[float, float]) -> None:
         index = self._vehicle_at(pos)
         if index is None:
             return
-        exit_bonus = TARGET_EXIT_BONUS if index == 0 else 0
-        low, high = movable_range(
-            self.vehicles, tuple(self.positions), index, GRID_SIZE, exit_bonus
-        )
+        low, high = self._vehicle_range(index)
         if low == high:
             audio.play("error")
             self._shake = (index, _PICKUP_SHAKE_DURATION)

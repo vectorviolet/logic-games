@@ -138,11 +138,22 @@ class HanoiBoard(GameScreen):
                 return peg
         return None
 
+    def _pickable_peg_at(self, pos: tuple[float, float]) -> int | None:
+        """The peg whose top disk a press at `pos` picks up, if any."""
+        peg = self._peg_at(pos)
+        return peg if peg is not None and self.pegs[peg] else None
+
     # -- input ------------------------------------------------------------------
 
+    def _is_dragging(self) -> bool:
+        return self._drag_peg is not None
+
+    def _playfield_is_clickable_at(self, pos: tuple[float, float]) -> bool:
+        return self._pickable_peg_at(pos) is not None
+
     def _handle_playfield_mouse_down(self, pos: tuple[float, float]) -> None:
-        peg = self._peg_at(pos)
-        if peg is None or not self.pegs[peg]:
+        peg = self._pickable_peg_at(pos)
+        if peg is None:
             return
         self._drag_peg = peg
         self._drag_disk = self.pegs[peg][-1]

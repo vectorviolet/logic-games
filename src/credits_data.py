@@ -21,6 +21,7 @@ SECTIONS: list[tuple[str, list[str]]] = [
     (
         "art",
         [
+            "Cursor Pack - Kenney (CC0 1.0)",
             "AI-generated for this game by its developer with OpenAI Codex (image generation); MIT",
         ],
     ),

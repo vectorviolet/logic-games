@@ -16,6 +16,7 @@ src/*_board.py         One puzzle each: board.py (Water Jug), hanoi_board.py, tr
 src/*_generator.py     Level generators, src/*_solver.py: the searches that check them
 src/choice_screen.py   The card picker used by the hub and the Water Jug wizard
 src/credits_screen.py  The CREDITS page; its text is src/credits_data.py (generated)
+src/cursors.py         The mouse cursor: the pointer, hand and grab states; each screen picks one (`cursor_state`), Game.update() sets it
 src/i18n.py            Every player-visible string, English and Turkish
 src/progress.py        Unlocked levels, best move counts, tutorials seen (a pygamine SaveStore)
 src/pygamine/          Engine submodule (Application, SaveStore, VersionLabel, splash, web helpers)
