@@ -141,3 +141,7 @@ visible, focused desktop browser, and not by double-clicking `index.html`. The b
 Esc on the hub does nothing in the browser (there is nothing to quit). After the first release, the
 owner enables **This file will be played in the browser** on the itch.io upload and sets the embed
 to 960x540 with the fullscreen button; leave mobile support off.
+
+The `web-smoke` workflow builds the bundle and starts it in headless Chrome (pygamine's reusable
+workflow) on pushes to `main` and on demand; it is not a required check and doesn't run on pull
+requests. Locally, after a build: `uv run --frozen python -m pygamine.devtools.web_smoke`.

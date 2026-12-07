@@ -15,6 +15,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - The browser build, store tools, devlog index and spelling list now come from pygamine (same
   browser page); a weekly check compares the itch.io page with `docs/store/store.yaml`.
+- Updated the engine (pygamine 1.1.0). Nothing changes in how the game plays or looks.
 
 ## [0.2.1] – 2026-11-30
 
