@@ -17,6 +17,10 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   browser page); a weekly check compares the itch.io page with `docs/store/store.yaml`.
 - Updated the engine (pygamine 1.1.0). Nothing changes in how the game plays or looks.
 
+### Development
+
+- Docs: the itch.io description ends with a Support section linking to Buy Me a Coffee ([#37](https://github.com/vectorviolet/logic-games/pull/37)).
+
 ## [0.2.1] – 2026-11-30
 
 ### Fixed
