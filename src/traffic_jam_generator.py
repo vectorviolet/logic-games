@@ -83,17 +83,26 @@ _MAX_DESIRED_DEPTH = 5
 #: amount of extra search time changes which -- so this favors more,
 #: shorter-budgeted attempts over fewer, longer ones.
 _ATTEMPTS = 12
-#: wall-clock budget per attempt, split evenly between reachable_states'
-#: own forward search and min_moves_to_solved's correction pass over
-#: whatever that found -- see each function's own max_seconds docs. The
-#: second pass tends to cost more than the first for the same node count
-#: (the forward search is itself time-capped, so it can leave many
-#: discovered-but-unexpanded nodes in its queue for the second pass to
-#: finish), which is exactly why it needs its own budget rather than
-#: assuming it'll be cheap because the first pass was.
-_SECONDS_PER_ATTEMPT = 0.05
-_SEARCH_SECONDS = _SECONDS_PER_ATTEMPT / 2
-_CORRECTION_SECONDS = _SECONDS_PER_ATTEMPT / 2
+#: work budget for each of an attempt's two passes, as a number of expanded
+#: states divided among the board's vehicles (see _node_budget()): the
+#: forward reachable_states search and min_moves_to_solved's correction
+#: pass over whatever that found each get their own budget. The second pass
+#: needs one of its own rather than assuming it'll be cheap because the
+#: first was: the forward search is itself capped, so it can leave many
+#: discovered-but-unexpanded states for the second pass to finish.
+#:
+#: This is a count of work, not seconds, on purpose: a wall-clock budget made
+#: the board for a given level index depend on how fast (or how busy) the
+#: machine was, so the same index could give different boards or move counts
+#: on different runs. The cost of expanding one state grows with the number
+#: of vehicles, so the budget shrinks with it; measured on a desktop, that
+#: keeps an attempt near the 0.05 s the old time budget aimed for (about
+#: 0.55 s for all _ATTEMPTS) across the vehicle counts generated.
+_NODE_BUDGET = 3000
+
+
+def _node_budget(vehicle_count: int) -> int:
+    return _NODE_BUDGET // vehicle_count
 
 
 @dataclass(frozen=True)
@@ -241,12 +250,13 @@ def _generate_procedural(index: int) -> TrafficJamLevel:
     best: tuple[tuple[Vehicle, ...], State, int] | None = None
     for _ in range(_ATTEMPTS):
         vehicles, solved_state = _place_vehicles_solved(rng, extra_count)
+        nodes = _node_budget(len(vehicles))
         states = reachable_states(
             vehicles,
             solved_state,
             GRID_SIZE,
             target_exit_bonus=TARGET_EXIT_BONUS,
-            max_seconds=_SEARCH_SECONDS,
+            max_nodes=nodes,
         )
         # the *true* difficulty of every state discovered above -- distance
         # to the *nearest* solved arrangement, not merely to solved_state
@@ -256,7 +266,7 @@ def _generate_procedural(index: int) -> TrafficJamLevel:
             states,
             GRID_SIZE,
             TARGET_EXIT_BONUS,
-            max_seconds=_CORRECTION_SECONDS,
+            max_nodes=nodes,
         )
         # exclude every state that's already solved -- distance 0 in
         # true_depths, by construction -- starting a level already "won"

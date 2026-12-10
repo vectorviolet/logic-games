@@ -14,6 +14,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- Traffic Jam levels past the hand-picked ones are now the same on every computer: the board for a given level number no longer depends on how fast or busy the machine is. Those later boards differ from the ones earlier versions generated; the hand-picked levels are unchanged.
 - The browser build, store tools, devlog index and spelling list now come from pygamine (same
   browser page); a weekly check compares the itch.io page with `docs/store/store.yaml`.
 - Updated the engine (pygamine 2.0.0), which fixes some window-size problems. Nothing else changes in how the game plays or looks.

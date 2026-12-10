@@ -1,6 +1,7 @@
 from traffic_jam_solver import (
     Vehicle,
     is_solved,
+    min_moves_to_solved,
     movable_range,
     moves_for_vehicle,
     occupied_cells,
@@ -109,3 +110,27 @@ def test_reachable_states_respects_a_max_states_cap():
     start = ((2, 0),)
     states = reachable_states(vehicles, start, GRID, max_states=2)
     assert len(states) <= 2
+
+
+def test_reachable_states_respects_a_max_nodes_cap():
+    # one H car on an empty row: 5 positions, each expanded state discovers the rest
+    vehicles = (Vehicle("H", 2),)
+    start = ((2, 0),)
+    assert len(reachable_states(vehicles, start, GRID)) == GRID - 1
+    # expanding only the start discovers every state it can reach in one move
+    assert reachable_states(vehicles, start, GRID, max_nodes=1) == {
+        ((2, c),): (0 if c == 0 else 1) for c in range(GRID - 1)
+    }
+    assert reachable_states(vehicles, start, GRID, max_nodes=0) == {start: 0}
+
+
+def test_min_moves_to_solved_respects_a_max_nodes_cap():
+    vehicles = (Vehicle("H", 2),)
+    start = ((2, 0),)
+    states = reachable_states(vehicles, start, GRID, target_exit_bonus=1)
+    full = min_moves_to_solved(vehicles, states, GRID, 1)
+    assert full[start] == 1
+    # a zero budget expands nothing: only the already-solved states are known
+    capped = min_moves_to_solved(vehicles, states, GRID, 1, max_nodes=0)
+    assert start not in capped
+    assert all(d == 0 for d in capped.values())
