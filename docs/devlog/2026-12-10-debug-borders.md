@@ -34,8 +34,12 @@ drawing, the hit test and F2 all call. Nothing in how the game looks or plays ch
   hub and wizard cards, the credits panel; Water Jug jugs, faucet and drain; Hanoi pegs and disks;
   Traffic Jam board, cells, exit and vehicles; Code Breaker slots and palette; Box Pusher cells,
   boxes and the player. While the "Solved!" overlay is up only its buttons are outlined, as only
-  they take clicks.
-- F1 gets the screen name, how many objects F2 outlines and per-screen counts (cards, jugs and
+  they take clicks; the same goes for the first-level tutorial, where every click only advances it, so
+  only its text box is outlined. A dragged jug, disk or vehicle is outlined where it is drawn, last,
+  so the hover label names the piece on top.
+- F1 gets the screen name, how many objects F2 outlines, a "Hovered:" line with the object F2
+  highlights (the engine's own "Under mouse" line only knows `PanelManager` objects, so it stays "-"
+  here) and per-screen counts (cards, jugs and
   liters, disks per peg, boxed-in vehicles, guesses made, boxes on targets, credits scroll).
 - No cost while off: the engine calls both hooks only while F2 or F1 is on, and the game keeps no
   list between frames, so with both off nothing runs, nothing is allocated and nothing is drawn.

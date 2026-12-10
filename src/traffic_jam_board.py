@@ -300,15 +300,20 @@ class TrafficJamBoard(GameScreen):
     # -- debug (F2, F1) -------------------------------------------------------
 
     def _debug_playfield_objects(self) -> list[DebugObject]:
-        """The grid, its cells and the exit, then the vehicles as drawn."""
+        """The grid, its cells and the exit, then the vehicles as drawn (the dragged
+        one last)."""
         objects = [debug_object("board", _board_rect())]
         for row in range(GRID_SIZE):
             for col in range(GRID_SIZE):
                 objects.append(debug_object(f"cell {row},{col}", _cell_rect(row, col)))
         objects.append(debug_object("exit", _exit_rect()))
-        for i, vehicle in enumerate(self.vehicles):
+        # the dragged vehicle is drawn last, on top, so it is listed last too
+        order = [i for i in range(len(self.vehicles)) if i != self._drag_index]
+        if self._drag_index is not None:
+            order.append(self._drag_index)
+        for i in order:
             name = "target vehicle" if i == 0 else f"vehicle {i}"
-            rect = self._vehicle_rect(i, vehicle, self.visual[i])
+            rect = self._vehicle_rect(i, self.vehicles[i], self.visual[i])
             objects.append(debug_object(name, rect))
         return objects
 

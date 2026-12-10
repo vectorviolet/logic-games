@@ -241,8 +241,9 @@ class PuzzleBoard(GameScreen):
     # -- debug (F2, F1) -------------------------------------------------------
 
     def _debug_playfield_objects(self) -> list[DebugObject]:
-        """The jugs' home rects (what a pick-up and a drop hit-test against)
-        and, with fill/drain, the faucet and drain."""
+        """The jugs' home rects (what a pick-up and a drop hit-test against),
+        with fill/drain the faucet and drain, and the dragged jug where it is
+        drawn."""
         objects = [
             debug_object(
                 f"jug {jug.index} ({jug.amount}/{jug.capacity} L)", jug.home_rect
@@ -252,6 +253,12 @@ class PuzzleBoard(GameScreen):
         if self.faucet_rect is not None and self.drain_rect is not None:
             objects.append(debug_object("faucet", self.faucet_rect))
             objects.append(debug_object("drain", self.drain_rect))
+        if self.dragging_index is not None:
+            # drawn last, on top, around the mouse (its tilt is not outlined)
+            jug = self.jugs[self.dragging_index]
+            rect = pygame.Rect((0, 0), jug.home_rect.size)
+            rect.center = (round(jug.pos.x), round(jug.pos.y))
+            objects.append(debug_object(f"jug {jug.index} (dragged)", rect))
         return objects
 
     def _debug_playfield_lines(self) -> list[str]:

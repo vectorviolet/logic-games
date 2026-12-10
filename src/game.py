@@ -1,7 +1,7 @@
 from pathlib import Path
 
 import pygame
-from pygamine import Application, VersionLabelStyle, resource_path, web
+from pygamine import Application, Debug, VersionLabelStyle, resource_path, web
 from pygamine import SplashScreen, standard_splash_media
 from pygamine.app.notice import PRIVATE_WINDOW_KEY
 from pygamine.util.localization import localization
@@ -290,9 +290,13 @@ class Game(Application):
     def debug_lines(self) -> list[str]:
         """F1: the screen's name and what it holds. Called only while F1 is on."""
         screen = self._screen()
+        objects = screen.debug_objects()
+        # the engine's own "Under mouse" line only knows PanelManager objects
+        hovered = Debug.object_at(objects, self.mouse.position)
         return [
             f"Screen: {self.state}",
-            f"Outlined objects: {len(screen.debug_objects())}",
+            f"Outlined objects: {len(objects)}",
+            f"Hovered: {hovered.name if hovered is not None else '-'}",
             *screen.debug_lines(),
         ]
 

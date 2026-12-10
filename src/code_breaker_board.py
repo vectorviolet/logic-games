@@ -337,8 +337,6 @@ class CodeBreakerBoard(GameScreen):
                 pygame.Vector2(x, self._last_row_y), settings.WATER_SOLVED
             )
 
-    # -- drawing ------------------------------------------------------------
-
     # -- debug (F2, F1) -------------------------------------------------------
 
     def _debug_playfield_objects(self) -> list[DebugObject]:

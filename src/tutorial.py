@@ -97,6 +97,13 @@ class Tutorial:
         self._draw_ring(surface, step.point)
         self._draw_box(surface, font, font_small, step)
 
+    def box_rect(
+        self, font: pygame.font.Font, font_small: pygame.font.Font
+    ) -> pygame.Rect:
+        """Where the current step's text box is drawn (for F2's outline)."""
+        assert self.active
+        return self._box_layout(font, font_small, self.steps[self.index])[0]
+
     def _draw_ring(self, surface: pygame.Surface, point: Point) -> None:
         radius = round(
             _RING_RADIUS + math.sin(self._t * _RING_PULSE_SPEED) * _RING_PULSE
@@ -104,19 +111,18 @@ class Tutorial:
         pygame.draw.circle(surface, _RING_COLOR, point, radius, 3)
         pygame.draw.circle(surface, _RING_COLOR, point, 5)
 
-    def _draw_box(
+    def _box_layout(
         self,
-        surface: pygame.Surface,
         font: pygame.font.Font,
         font_small: pygame.font.Font,
         step: TutorialStep,
-    ) -> None:
+    ) -> tuple[pygame.Rect, list[str], str]:
+        """The box rect, its wrapped text lines and its footer."""
         lines = wrap_text(font, i18n.t(step.text_key), _BOX_MAX_WIDTH - _BOX_PAD * 2)
         footer = i18n.t(
             "tutorial_step_progress", index=self.index + 1, total=len(self.steps)
         )
         line_h = font.get_linesize()
-
         content_h = len(lines) * line_h + 10 + font_small.get_height()
         box = pygame.Rect(0, 0, _BOX_MAX_WIDTH, content_h + _BOX_PAD * 2)
 
@@ -134,6 +140,17 @@ class Tutorial:
                 settings.VIRTUAL_H - _SCREEN_MARGIN * 2,
             )
         )
+        return box, lines, footer
+
+    def _draw_box(
+        self,
+        surface: pygame.Surface,
+        font: pygame.font.Font,
+        font_small: pygame.font.Font,
+        step: TutorialStep,
+    ) -> None:
+        box, lines, footer = self._box_layout(font, font_small, step)
+        line_h = font.get_linesize()
 
         panel = pygame.Surface(box.size, pygame.SRCALPHA)
         pygame.draw.rect(panel, _BOX_BG, panel.get_rect(), border_radius=12)

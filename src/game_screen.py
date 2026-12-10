@@ -314,7 +314,13 @@ class GameScreen:
     def debug_objects(self) -> list[DebugObject]:
         """Everything F2 outlines, bottom to top: the playfield, then the
         buttons showing now (the win overlay's while solved, as in
-        _handle_mouse_down()), the Menu button and the language toggle."""
+        _handle_mouse_down()), the Menu button and the language toggle. While
+        the tutorial is active every click only advances it, so only its text
+        box is outlined."""
+        if self._tutorial is not None and self._tutorial.active:
+            # every click only advances the tutorial: the box is all there is
+            box = self._tutorial.box_rect(self.font, self.font_small)
+            return [debug_object("tutorial box", box)]
         objects = [] if self.solved else self._debug_playfield_objects()
         buttons = self._overlay_buttons() if self.solved else self._buttons()
         for button in buttons:

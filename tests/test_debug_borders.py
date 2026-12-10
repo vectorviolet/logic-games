@@ -7,9 +7,12 @@ import pygame
 import pytest
 from pygamine import Debug
 
+import credits_screen as credits_screen_module
 import settings
+import tutorial as tutorial_module
 from debug_borders import debug_object, draw_borders
 from game import Game
+from tutorial import Tutorial
 
 GREEN = Debug.GIZMO_COLOR
 YELLOW = Debug.HOVER_COLOR
@@ -117,9 +120,8 @@ def test_credits_screen_outlines_panel_and_buttons(game):
         "back button",
         "language toggle",
     ]
-    assert rect_of(credits_screen, "back button").collidepoint(
-        credits_screen.debug_objects()[2].rect.center
-    )
+    assert rect_of(credits_screen, "back button") == credits_screen_module.BACK_BUTTON
+    assert rect_of(credits_screen, "panel") == credits_screen_module.PANEL
 
 
 def test_puzzle_buttons_are_the_rects_a_click_uses(game):
@@ -325,6 +327,87 @@ def test_f1_and_f2_alone_and_together_on_every_screen(game, keys):
         show()
         for _ in range(2):
             run_frame(game)
+        if pygame.K_F1 in keys:
+            assert game._debug_panel is not None, f"no F1 panel on {label}"
+            assert game.debug_lines()[0] == f"Screen: {game.state}", label
+        else:
+            assert game._debug_panel is None, label
         if pygame.K_F2 in keys:
             green = pygame.mask.from_threshold(game.window, GREEN, (1, 1, 1, 255))
             assert green.count() > 0, f"no F2 outline on {label}"
+
+
+def test_f1_lines_name_the_screen_and_what_it_holds(game):
+    game.mouse.position = (-100, -100)
+    lines = game.debug_lines()
+    assert lines[0] == "Screen: hub"
+    assert "Outlined objects: 7" in lines  # 5 cards, credits button, toggle
+    assert "Cards: 5" in lines
+    game._choose_game("box_pusher")
+    lines = game.debug_lines()
+    assert lines[0] == "Screen: play"
+    assert any(line.startswith("Boxes: ") for line in lines)
+    assert "Level: 1 (unlocked 1)" in lines
+
+
+def test_every_screen_gives_f1_lines(game):
+    for label, show in all_screens(game):
+        show()
+        lines = game.debug_lines()
+        assert lines and all(isinstance(line, str) for line in lines), label
+
+
+def test_f1_names_the_hovered_object_like_f2(game):
+    card = game.hub_screen._cards[2]
+    game.mouse.position = card.rect.center
+    assert "Hovered: card traffic_jam" in game.debug_lines()
+    game.mouse.position = (-100, -100)
+    assert "Hovered: -" in game.debug_lines()
+    game._choose_game("hanoi")
+    game.mouse.position = game.puzzle._menu_button_rect().center
+    assert "Hovered: menu button" in game.debug_lines()
+
+
+def test_dragged_water_jug_is_outlined_where_it_is_drawn(game):
+    game._choose_game("water_jug")
+    game._choose_target("classic")
+    game._choose_mechanic("pour")
+    puzzle = game.puzzle
+    jug = puzzle.jugs[0]
+    assert not any("dragged" in name for name in names(puzzle))
+    puzzle._handle_playfield_mouse_down(jug.home_rect.center)
+    jug.pos = pygame.Vector2(700, 300)
+    shown = puzzle._debug_playfield_objects()
+    assert shown[-1].name == "jug 0 (dragged)"  # on top, so hover picks it
+    assert shown[-1].rect.center == (700, 300)
+    assert shown[-1].rect.size == jug.home_rect.size
+    # the home slot (the drop target) stays outlined too
+    assert any(obj.rect == jug.home_rect for obj in shown[:-1])
+
+
+def test_dragged_traffic_jam_vehicle_is_the_last_vehicle_listed(game):
+    game._choose_game("traffic_jam")
+    puzzle = game.puzzle
+    puzzle._drag_index = 1
+    listed = [obj.name for obj in puzzle._debug_playfield_objects()]
+    assert listed[-1] == "vehicle 1"
+    assert listed.count("vehicle 1") == 1
+    assert "target vehicle" in listed[:-1]
+
+
+def test_active_tutorial_outlines_only_its_box(game):
+    game._choose_game("hanoi")
+    puzzle = game.puzzle
+    puzzle._tutorial = Tutorial(puzzle._tutorial_steps())
+    shown = puzzle.debug_objects()
+    assert [obj.name for obj in shown] == ["tutorial box"]
+    assert shown[0].rect == puzzle._tutorial.box_rect(puzzle.font, puzzle.font_small)
+    # the box is where the tutorial draws its border
+    surface = canvas()
+    puzzle.draw(surface, (-100, -100))
+    box = shown[0].rect
+    ring = pygame.Color(*tutorial_module._RING_COLOR)
+    assert surface.get_at((box.centerx, box.top)) == ring
+    puzzle._tutorial.skip()
+    assert "tutorial box" not in names(puzzle)
+    assert "menu button" in names(puzzle)
