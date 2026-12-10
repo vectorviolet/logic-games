@@ -95,10 +95,13 @@ _ATTEMPTS = 12
 #: the board for a given level index depend on how fast (or how busy) the
 #: machine was, so the same index could give different boards or move counts
 #: on different runs. The cost of expanding one state grows with the number
-#: of vehicles, so the budget shrinks with it; measured on a desktop, that
-#: keeps an attempt near the 0.05 s the old time budget aimed for (about
-#: 0.55 s for all _ATTEMPTS) across the vehicle counts generated.
-_NODE_BUDGET = 3000
+#: of vehicles, so the budget shrinks with it. The count was picked so that
+#: loading a level stays under about a second in the browser build (the
+#: slowest target, a few times slower than a desktop: 0.25-0.45 s measured
+#: in headless Chrome for indices 10-65) while the boards keep about the
+#: depth the old 0.05 s time budget found; a larger budget found deeper
+#: boards but took about 2 s per level in a (loaded) browser.
+_NODE_BUDGET = 1200
 
 
 def _node_budget(vehicle_count: int) -> int:
