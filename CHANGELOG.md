@@ -15,6 +15,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Changed
 
 - Traffic Jam levels past the hand-picked ones are now the same on every computer: the board for a given level number no longer depends on how fast or busy the machine is. Those later boards differ from the ones earlier versions generated; the hand-picked levels are unchanged. A best move count you saved for a Traffic Jam level 10 or higher may belong to the previous board of that level.
+- Box Pusher levels are now the same on every computer: the board for a given level number no longer depends on how fast or busy the machine is. About a third of the levels from 7 up get a different board than earlier versions generated (32 of levels 0 to 99); levels 0 to 6 are unchanged. A best push count you saved for a Box Pusher level may belong to the previous board of that level.
 - The browser build, store tools, devlog index and spelling list now come from pygamine (same
   browser page); a weekly check compares the itch.io page with `docs/store/store.yaml`.
 - Updated the engine (pygamine 2.0.0), which fixes some window-size problems. Nothing else changes in how the game plays or looks.

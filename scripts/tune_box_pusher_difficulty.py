@@ -6,7 +6,7 @@ unlike Traffic Jam, this single measure is already the true difficulty, no
 correction pass needed) and how long generation took.
 
 Rerun this after changing any of box_pusher_generator.py's tuning constants
-(_BASE_DESIRED_PUSHES, _MAX_DESIRED_PUSHES, _ATTEMPTS, _VERIFY_SECONDS,
+(_BASE_DESIRED_PUSHES, _MAX_DESIRED_PUSHES, _ATTEMPTS, _VERIFY_NODES,
 _MAX_BOXES) to see the real effect before trusting it.
 
 Usage: uv run python scripts/tune_box_pusher_difficulty.py
@@ -59,7 +59,7 @@ def main() -> int:
         f"\ntotal generation time for {len(SAMPLE_INDICES)} samples: {total_time:.2f}s"
     )
     print(
-        "'None' means _VERIFY_SECONDS ran out before finding any solved state within reach --"
+        "'None' means the script's _VERIFY_SECONDS ran out before finding any solved state within reach --"
     )
     print(
         "  would mean an unsolvable board if it ever happens for real (generate_level"

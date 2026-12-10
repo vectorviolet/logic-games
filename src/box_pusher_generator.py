@@ -58,17 +58,27 @@ _ATTEMPTS = 8
 #: if every walk attempt on it dead-ended immediately -- see the "a
 #: placement can..." comment in _generate_procedural()
 _PLACEMENT_ATTEMPTS = 5
-#: wall-clock budget for min_pushes_to_solve()'s own re-verification of one
-#: attempt's result -- the random walk that produces a candidate is itself
-#: effectively instant, so nearly this entire budget is spent confirming
-#: (not searching for) that candidate's true difficulty. BFS distances are
-#: correct even when cut short (a real BFS discovers states in non-
-#: decreasing distance order, so anything it's already found has its true
-#: shortest distance) -- a tight budget here only risks *missing* a deep
-#: solved state within reach, never reporting a wrong depth for one it
-#: already found, so this can stay small without any risk of corrupting a
-#: level's claimed difficulty
-_VERIFY_SECONDS = 0.1
+#: work budget for min_pushes_to_solve()'s own re-verification of one
+#: attempt's result, as a number of expanded states -- the random walk that
+#: produces a candidate is itself effectively instant, so nearly all the work
+#: is spent confirming (not searching for) that candidate's true difficulty.
+#: BFS distances are correct even when cut short (a real BFS discovers
+#: states in non-decreasing distance order, so anything it's already found
+#: has its true shortest distance) -- a tight budget here only risks
+#: *missing* a deep solved state within reach, never reporting a wrong depth
+#: for one it already found, so this can stay small without any risk of
+#: corrupting a level's claimed difficulty.
+#:
+#: This is a count of work, not seconds, on purpose: a wall-clock budget made
+#: the board for a given level index depend on how fast (or how busy) the
+#: machine was, so the same index could give different boards on different
+#: runs. The count was picked so that loading a level stays well under a
+#: second in the browser build (the slowest target). The boards come out
+#: slightly easier than with the old 0.1 s time budget (mean 4.31 real pushes
+#: over levels 0-99, against 4.79); the owner chose 150 over 200, which is
+#: closer to the old difficulty, to keep the worst browser load well under 1 s.
+#: See docs/devlog/2026-12-10-box-pusher-work-budget.md for the measurements.
+_VERIFY_NODES = 150
 
 
 @dataclass(frozen=True)
@@ -182,7 +192,7 @@ def _generate_procedural(index: int) -> BoxPusherLevel:
                 height,
                 boxes,
                 player,
-                max_seconds=_VERIFY_SECONDS,
+                max_nodes=_VERIFY_NODES,
             )
             if not true_pushes:
                 continue

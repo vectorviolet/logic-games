@@ -94,3 +94,18 @@ def test_min_pushes_to_solve_returns_none_when_the_target_is_unreachable():
         _WALLS, frozenset({(1, 1)}), _WIDTH, _HEIGHT, frozenset({(1, 3)}), (1, 2)
     )
     assert result is None
+
+
+def test_reachable_states_respects_a_max_nodes_cap():
+    args = (_WALLS, _WIDTH, _HEIGHT, frozenset({(1, 2)}), (1, 1))
+    assert len(reachable_states(*args)) == 2
+    # expanding only the start discovers the state one push away
+    assert len(reachable_states(*args, max_nodes=1)) == 2
+    # expanding nothing leaves just the start
+    assert len(reachable_states(*args, max_nodes=0)) == 1
+
+
+def test_min_pushes_to_solve_gives_up_within_a_max_nodes_budget():
+    args = (_WALLS, frozenset({(1, 3)}), _WIDTH, _HEIGHT, frozenset({(1, 2)}), (1, 1))
+    assert min_pushes_to_solve(*args, max_nodes=1) == 1
+    assert min_pushes_to_solve(*args, max_nodes=0) is None
