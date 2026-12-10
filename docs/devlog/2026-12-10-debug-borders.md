@@ -1,7 +1,7 @@
 # Debug borders (F2) for the game's own buttons and pieces
 <!-- index | refs: #35, PR #39 -->
 
-**Date:** 2026-12-10 · **Area:** Debugging · &  · **PR:** [#39](https://github.com/vectorviolet/logic-games/pull/39)
+**Date:** 2026-12-10 · **Area:** Debugging · **Issue:** [#35](https://github.com/vectorviolet/logic-games/issues/35) · **PR:** [#39](https://github.com/vectorviolet/logic-games/pull/39)
 
 ## Context
 
