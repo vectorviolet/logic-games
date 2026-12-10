@@ -17,12 +17,14 @@ from dataclasses import dataclass
 from typing import Any, Callable
 
 import pygame
+from pygamine.app.debug import DebugObject
 
 import audio
 import i18n
 import settings
 from background import build_gradient
 from cursors import GRAB, HAND, POINTER
+from debug_borders import debug_object
 from language_toggle import LanguageToggle
 from particles import ParticleSystem
 from progress import Progress
@@ -188,6 +190,16 @@ class GameScreen:
     def _spawn_win_fountain(self) -> None:
         raise NotImplementedError
 
+    def _debug_playfield_objects(self) -> list[DebugObject]:
+        """What F2 outlines on this game's playfield (pieces, cells, drop
+        targets), named and in draw order, from the rects the game draws and
+        hit-tests with."""
+        raise NotImplementedError
+
+    def _debug_playfield_lines(self) -> list[str]:
+        """This game's own F1 lines (what the board holds)."""
+        raise NotImplementedError
+
     # -- level lifecycle ------------------------------------------------------
 
     def _load_level(self, index: int) -> None:
@@ -296,6 +308,34 @@ class GameScreen:
         if not self.solved and self._playfield_is_clickable_at(mouse_pos):
             return HAND
         return POINTER
+
+    # -- debug (F2, F1) -------------------------------------------------------
+
+    def debug_objects(self) -> list[DebugObject]:
+        """Everything F2 outlines, bottom to top: the playfield, then the
+        buttons showing now (the win overlay's while solved, as in
+        _handle_mouse_down()), the Menu button and the language toggle."""
+        objects = [] if self.solved else self._debug_playfield_objects()
+        buttons = self._overlay_buttons() if self.solved else self._buttons()
+        for button in buttons:
+            name = f"button {button.label_key}"
+            if button.disabled:
+                name += " (disabled)"
+            objects.append(debug_object(name, button.rect))
+        if self.on_menu is not None:
+            objects.append(debug_object("menu button", self._menu_button_rect()))
+        objects.append(self._language_toggle.debug_object())
+        return objects
+
+    def debug_lines(self) -> list[str]:
+        """Extra F1 lines: the level, moves and particles, then the game's own."""
+        return [
+            f"Puzzle: {self.MODE_KEY} / {self.mechanic_key}",
+            f"Level: {self.level_index + 1} (unlocked {self._unlocked_count})",
+            f"Moves: {self.moves}, solved: {self.solved}",
+            f"Particles: {len(self._particles)}",
+            *self._debug_playfield_lines(),
+        ]
 
     # -- per-frame ------------------------------------------------------------
 

@@ -14,6 +14,7 @@ from classic_mode import ClassicPuzzle
 from code_breaker_board import CodeBreakerBoard
 from credits_screen import CreditsScreen
 from cursors import CURSOR_STATES, POINTER
+from debug_borders import draw_borders
 from exact_mode import ExactPuzzle
 from game_screen import GameScreen
 from hanoi_board import HanoiBoard
@@ -265,6 +266,35 @@ class Game(Application):
             dt = self.clock.get_time() / 1000.0
             assert self.puzzle is not None
             self.puzzle.update(dt, self.mouse.position)
+
+    # -- debug (F2 borders, F1 lines) ------------------------------------------
+
+    def _screen(self) -> ChoiceScreen | CreditsScreen | GameScreen:
+        """The screen showing now."""
+        if self.state == self.STATE_HUB:
+            return self.hub_screen
+        if self.state == self.STATE_TARGET:
+            return self.target_screen
+        if self.state == self.STATE_MECHANIC:
+            return self.mechanic_screen
+        if self.state == self.STATE_CREDITS:
+            return self.credits_screen
+        assert self.puzzle is not None
+        return self.puzzle
+
+    def draw_debug_borders(self) -> None:
+        """F2: outlines the screen's buttons, cards and pieces. Called by the
+        engine only while F2 is on, so nothing is built or drawn otherwise."""
+        draw_borders(self.window, self._screen().debug_objects(), self.mouse.position)
+
+    def debug_lines(self) -> list[str]:
+        """F1: the screen's name and what it holds. Called only while F1 is on."""
+        screen = self._screen()
+        return [
+            f"Screen: {self.state}",
+            f"Outlined objects: {len(screen.debug_objects())}",
+            *screen.debug_lines(),
+        ]
 
     def draw(self) -> None:
         if self.state == self.STATE_HUB:

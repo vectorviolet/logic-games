@@ -23,10 +23,12 @@ import math
 from typing import Callable
 
 import pygame
+from pygamine.app.debug import DebugObject
 
 import audio
 import i18n
 import settings
+from debug_borders import debug_object
 from game_screen import GameScreen
 from progress import Progress
 from box_pusher_generator import generate_level
@@ -225,6 +227,35 @@ class BoxPusherBoard(GameScreen):
                 pygame.Vector2(*self._cell_center(cell)), settings.WATER_SOLVED
             )
 
+    # -- debug (F2, F1) -------------------------------------------------------
+
+    def _debug_playfield_objects(self) -> list[DebugObject]:
+        """Every cell (named by what it is), then the boxes and the player."""
+        objects = []
+        for row in range(self.height):
+            for col in range(self.width):
+                cell = (row, col)
+                if cell in self.walls:
+                    kind = "wall"
+                elif cell in self.targets:
+                    kind = "target"
+                else:
+                    kind = "floor"
+                objects.append(
+                    debug_object(f"{kind} {row},{col}", self._cell_rect(cell))
+                )
+        for row, col in sorted(self.boxes):
+            objects.append(debug_object(f"box {row},{col}", self._box_rect((row, col))))
+        objects.append(debug_object("player", self._player_rect()))
+        return objects
+
+    def _debug_playfield_lines(self) -> list[str]:
+        done = len(self.boxes & self.targets)
+        return [
+            f"Board: {self.width}x{self.height}, {len(self.walls)} walls",
+            f"Boxes: {len(self.boxes)}, on targets: {done}/{len(self.targets)}",
+        ]
+
     # -- drawing ------------------------------------------------------------
 
     def _draw_playfield(self, surface: pygame.Surface) -> None:
@@ -251,10 +282,21 @@ class BoxPusherBoard(GameScreen):
             return 0.0
         return math.sin(self._shake_t * 55) * 6 * (self._shake_t / _SHAKE_DURATION)
 
-    def _draw_box(self, surface: pygame.Surface, box: Cell) -> None:
+    def _box_rect(self, box: Cell) -> pygame.Rect:
+        """Where a box is drawn (shaken sideways after a rejected push)."""
         rect = self._cell_rect(box).inflate(-14, -14)
         if box == self._shake_box:
             rect.centerx += round(self._shake_offset())
+        return rect
+
+    def _player_rect(self) -> pygame.Rect:
+        """The square around the player's circle."""
+        rect = pygame.Rect(0, 0, 2 * (_CELL // 3), 2 * (_CELL // 3))
+        rect.center = self._cell_center(self.player)
+        return rect
+
+    def _draw_box(self, surface: pygame.Surface, box: Cell) -> None:
+        rect = self._box_rect(box)
         color = _BOX_ON_TARGET_COLOR if box in self.targets else _BOX_COLOR
         pygame.draw.rect(surface, color, rect, border_radius=8)
         pygame.draw.rect(surface, settings.JUG_OUTLINE, rect, 2, border_radius=8)

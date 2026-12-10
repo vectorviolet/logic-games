@@ -16,10 +16,12 @@ import math
 from typing import Callable
 
 import pygame
+from pygamine.app.debug import DebugObject
 
 import audio
 import i18n
 import settings
+from debug_borders import debug_object
 from game_screen import GameScreen
 from progress import Progress
 from tutorial import TutorialStep
@@ -197,6 +199,34 @@ class HanoiBoard(GameScreen):
             self._record_win()
             audio.play("solved")
 
+    # -- debug (F2, F1) -------------------------------------------------------
+
+    def _debug_playfield_objects(self) -> list[DebugObject]:
+        """The pegs' hit areas, then the disks as drawn (the dragged one last,
+        where it follows the mouse)."""
+        objects = [
+            debug_object(f"peg {peg} ({len(stack)} disks)", self._peg_hit_rect(peg))
+            for peg, stack in enumerate(self.pegs)
+        ]
+        for peg, stack in enumerate(self.pegs):
+            for index, disk in enumerate(stack):
+                if peg == self._drag_peg and index == len(stack) - 1:
+                    continue
+                rect = self._disk_rect(
+                    disk,
+                    self._disk_center(peg, index),
+                    self._shake_offset(peg, index),
+                )
+                objects.append(debug_object(f"disk {disk}", rect))
+        if self._drag_disk is not None:
+            rect = self._disk_rect(self._drag_disk, self._drag_pos)
+            objects.append(debug_object(f"disk {self._drag_disk} (dragged)", rect))
+        return objects
+
+    def _debug_playfield_lines(self) -> list[str]:
+        sizes = "/".join(str(len(stack)) for stack in self.pegs)
+        return [f"Disks: {self._disk_count()} (per peg: {sizes})"]
+
     # -- per-frame ------------------------------------------------------------
 
     def _update_playfield(self, dt: float, mouse_pos: tuple[float, float]) -> None:
@@ -269,6 +299,15 @@ class HanoiBoard(GameScreen):
         base.midtop = (x, settings.BASELINE_Y)
         pygame.draw.rect(surface, settings.JUG_SLOT, base, border_radius=6)
 
+    def _disk_rect(
+        self, rank: int, center: pygame.Vector2, shake_x: float = 0.0
+    ) -> pygame.Rect:
+        """Where a disk of `rank` is drawn when its center is `center`."""
+        w, h = self._disk_width(rank), self._disk_height()
+        rect = pygame.Rect(0, 0, round(w), round(h - 4))
+        rect.center = (round(center.x + shake_x), round(center.y))
+        return rect
+
     def _draw_disk(
         self,
         surface: pygame.Surface,
@@ -278,9 +317,7 @@ class HanoiBoard(GameScreen):
         shake_x: float = 0.0,
         lifted: bool = False,
     ) -> None:
-        w, h = self._disk_width(rank), self._disk_height()
-        rect = pygame.Rect(0, 0, round(w), round(h - 4))
-        rect.center = (round(center.x + shake_x), round(center.y))
+        rect = self._disk_rect(rank, center, shake_x)
         color = _disk_color(rank, total)
         border_color = settings.JUG_OUTLINE_SOURCE if lifted else settings.JUG_OUTLINE
         pygame.draw.rect(surface, color, rect, border_radius=8)
