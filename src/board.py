@@ -13,10 +13,12 @@ import math
 from typing import Any, Callable
 
 import pygame
+from pygamine.app.debug import DebugObject
 
 import audio
 import i18n
 import settings
+from debug_borders import debug_object
 from game_screen import GameScreen
 from jug import Jug
 from progress import Progress
@@ -235,6 +237,33 @@ class PuzzleBoard(GameScreen):
             if jug.index != exclude and jug.home_rect.collidepoint(pos):
                 return jug
         return None
+
+    # -- debug (F2, F1) -------------------------------------------------------
+
+    def _debug_playfield_objects(self) -> list[DebugObject]:
+        """The jugs' home rects (what a pick-up and a drop hit-test against),
+        with fill/drain the faucet and drain, and the dragged jug where it is
+        drawn."""
+        objects = [
+            debug_object(
+                f"jug {jug.index} ({jug.amount}/{jug.capacity} L)", jug.home_rect
+            )
+            for jug in self.jugs
+        ]
+        if self.faucet_rect is not None and self.drain_rect is not None:
+            objects.append(debug_object("faucet", self.faucet_rect))
+            objects.append(debug_object("drain", self.drain_rect))
+        if self.dragging_index is not None:
+            # drawn last, on top, around the mouse (its tilt is not outlined)
+            jug = self.jugs[self.dragging_index]
+            rect = pygame.Rect((0, 0), jug.home_rect.size)
+            rect.center = (round(jug.pos.x), round(jug.pos.y))
+            objects.append(debug_object(f"jug {jug.index} (dragged)", rect))
+        return objects
+
+    def _debug_playfield_lines(self) -> list[str]:
+        held = sum(jug.amount for jug in self.jugs)
+        return [f"Jugs: {len(self.jugs)}, liters held: {held}"]
 
     # -- per-frame ------------------------------------------------------------
 

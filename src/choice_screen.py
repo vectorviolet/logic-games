@@ -14,11 +14,13 @@ from dataclasses import dataclass
 from typing import Callable, Sequence
 
 import pygame
+from pygamine.app.debug import DebugObject
 
 import audio
 import i18n
 import settings
 from cursors import HAND, POINTER
+from debug_borders import debug_object
 from pygamine import web, wrap_text
 from background import build_gradient
 from language_toggle import LanguageToggle
@@ -114,6 +116,21 @@ class ChoiceScreen:
         if any(card.rect.collidepoint(mouse_pos) for card in self._cards):
             return HAND
         return POINTER
+
+    # -- debug (F2, F1) -------------------------------------------------------
+
+    def debug_objects(self) -> list[DebugObject]:
+        """The cards and buttons F2 outlines: the rects the screen draws and
+        clicks with."""
+        objects = [debug_object(f"card {card.key}", card.rect) for card in self._cards]
+        if self.on_credits is not None:
+            objects.append(debug_object("credits button", CREDITS_BUTTON))
+        objects.append(self._language_toggle.debug_object())
+        return objects
+
+    def debug_lines(self) -> list[str]:
+        """Extra F1 lines: how many cards this screen shows."""
+        return [f"Cards: {len(self._cards)}"]
 
     # -- drawing ------------------------------------------------------------
 

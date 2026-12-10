@@ -13,6 +13,7 @@ from __future__ import annotations
 from collections.abc import Callable
 
 import pygame
+from pygamine.app.debug import DebugObject
 
 import audio
 import i18n
@@ -21,6 +22,7 @@ from cursors import HAND, POINTER
 from pygamine import wrap_text
 from background import build_gradient
 from credits_data import SECTIONS
+from debug_borders import debug_object
 from language_toggle import LanguageToggle
 
 PANEL = pygame.Rect(340, 150, 600, 360)
@@ -131,6 +133,21 @@ class CreditsScreen:
 
     def update(self, dt: float) -> None:
         self._scroll_by(AUTO_SPEED * dt)
+
+    # -- debug (F2, F1) ------------------------------------------------------
+
+    def debug_objects(self) -> list[DebugObject]:
+        """The panel, the scrolling text area and the buttons F2 outlines."""
+        return [
+            debug_object("panel", PANEL),
+            debug_object("text area", VIEW),
+            debug_object("back button", BACK_BUTTON),
+            self._language_toggle.debug_object(),
+        ]
+
+    def debug_lines(self) -> list[str]:
+        """Extra F1 lines: where the credits text is scrolled to."""
+        return [f"Scroll: {round(self.scroll)} / {round(self.max_scroll)} px"]
 
     # -- drawing -------------------------------------------------------------
 

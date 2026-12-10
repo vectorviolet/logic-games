@@ -18,6 +18,7 @@ PR. "Owner" is the project owner; "Claude" is the Claude Code session that imple
 | 2026-11-29 | [Game art: icon, cover, banner and social preview](2026-11-29-game-art.md) | Art | #15, PR #17 |
 | 2026-11-29 | [A version label in the menus](2026-11-29-version-label.md) | Menus, web | #16, PR #20 |
 | 2026-11-30 | [A game mouse cursor with pointer, hand and grab](2026-11-30-mouse-cursor.md) | UI, Art | #32, PR #33 |
+| 2026-12-10 | [Debug borders (F2) for the game's own buttons and pieces](2026-12-10-debug-borders.md) | Debugging | #35, PR #39 |
 <!-- index:end -->
 
 ## Adding an entry

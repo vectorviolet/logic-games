@@ -33,10 +33,12 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING, Callable
 
 import pygame
+from pygamine.app.debug import DebugObject
 
 import audio
 import i18n
 import settings
+from debug_borders import debug_object
 from game_screen import GameScreen
 from progress import Progress
 from tutorial import TutorialStep
@@ -231,10 +233,15 @@ class CodeBreakerBoard(GameScreen):
     def _active_row_index(self) -> int:
         return len(self._shown_history())
 
-    def _slot_rect(self, col: int) -> pygame.Rect:
+    def _row_slot_rect(self, col: int, row_index: int) -> pygame.Rect:
+        """The slot in column `col` of row `row_index`, as drawn."""
         rect = pygame.Rect(0, 0, _SLOT_SIZE, _SLOT_SIZE)
-        rect.center = (self._slot_x[col], self._row_y(self._active_row_index()))
+        rect.center = (self._slot_x[col], self._row_y(row_index))
         return rect
+
+    def _slot_rect(self, col: int) -> pygame.Rect:
+        """A slot of the active row, the only row a press or drop hits."""
+        return self._row_slot_rect(col, self._active_row_index())
 
     def _slot_at(self, pos: tuple[float, float]) -> int | None:
         for col in range(len(self._slot_x)):
@@ -329,6 +336,29 @@ class CodeBreakerBoard(GameScreen):
             self._particles.fountain(
                 pygame.Vector2(x, self._last_row_y), settings.WATER_SOLVED
             )
+
+    # -- debug (F2, F1) -------------------------------------------------------
+
+    def _debug_playfield_objects(self) -> list[DebugObject]:
+        """The scored rows' slots, the active row's slots (what a drop hits)
+        and the palette pegs, as drawn."""
+        objects = []
+        for row_index in range(self._active_row_index()):
+            for col in range(len(self._slot_x)):
+                rect = self._row_slot_rect(col, row_index)
+                objects.append(debug_object(f"row {row_index} slot {col}", rect))
+        for col in range(len(self._slot_x)):
+            objects.append(debug_object(f"guess slot {col}", self._slot_rect(col)))
+        for index in range(len(self._palette_x)):
+            objects.append(debug_object(f"palette {index}", self._palette_rect(index)))
+        return objects
+
+    def _debug_playfield_lines(self) -> list[str]:
+        filled = sum(color is not None for color in self.guess)
+        return [
+            f"Code: {len(self.secret)} slots, {self._colors_count} colors",
+            f"Guesses made: {len(self.history)}, slots filled: {filled}",
+        ]
 
     # -- drawing ------------------------------------------------------------
 

@@ -25,10 +25,12 @@ import math
 from typing import Callable
 
 import pygame
+from pygamine.app.debug import DebugObject
 
 import audio
 import i18n
 import settings
+from debug_borders import debug_object
 from game_screen import GameScreen
 from progress import Progress
 from traffic_jam_generator import (
@@ -53,6 +55,28 @@ _SNAP_EASE_SPEED = 18.0
 
 def _board_left() -> int:
     return (settings.VIRTUAL_W - GRID_SIZE * _CELL) // 2
+
+
+def _board_rect() -> pygame.Rect:
+    """The whole grid, as drawn."""
+    return pygame.Rect(_board_left(), _BOARD_TOP, GRID_SIZE * _CELL, GRID_SIZE * _CELL)
+
+
+def _cell_rect(row: int, col: int) -> pygame.Rect:
+    """One grid cell: what a press hit-tests against and the grid lines frame."""
+    return pygame.Rect(
+        _board_left() + col * _CELL, _BOARD_TOP + row * _CELL, _CELL, _CELL
+    )
+
+
+def _exit_rect() -> pygame.Rect:
+    """The green marker in the wall where the target vehicle leaves."""
+    return pygame.Rect(
+        _board_left() + GRID_SIZE * _CELL - 2,
+        _BOARD_TOP + TARGET_ROW * _CELL,
+        16,
+        _CELL,
+    )
 
 
 def _cell_center(row: int, col: int) -> pygame.Vector2:
@@ -155,9 +179,7 @@ class TrafficJamBoard(GameScreen):
             zip(self.vehicles, self.positions, strict=True)
         ):
             for cell_row, cell_col in occupied_cells(vehicle, vp):
-                rect = pygame.Rect(0, 0, _CELL, _CELL)
-                rect.center = _cell_center(cell_row, cell_col)
-                if rect.collidepoint(pos):
+                if _cell_rect(cell_row, cell_col).collidepoint(pos):
                     return i
         return None
 
@@ -275,6 +297,33 @@ class TrafficJamBoard(GameScreen):
                 _vehicle_center(vehicle, pos), settings.WATER_SOLVED
             )
 
+    # -- debug (F2, F1) -------------------------------------------------------
+
+    def _debug_playfield_objects(self) -> list[DebugObject]:
+        """The grid, its cells and the exit, then the vehicles as drawn (the dragged
+        one last)."""
+        objects = [debug_object("board", _board_rect())]
+        for row in range(GRID_SIZE):
+            for col in range(GRID_SIZE):
+                objects.append(debug_object(f"cell {row},{col}", _cell_rect(row, col)))
+        objects.append(debug_object("exit", _exit_rect()))
+        # the dragged vehicle is drawn last, on top, so it is listed last too
+        order = [i for i in range(len(self.vehicles)) if i != self._drag_index]
+        if self._drag_index is not None:
+            order.append(self._drag_index)
+        for i in order:
+            name = "target vehicle" if i == 0 else f"vehicle {i}"
+            rect = self._vehicle_rect(i, self.vehicles[i], self.visual[i])
+            objects.append(debug_object(name, rect))
+        return objects
+
+    def _debug_playfield_lines(self) -> list[str]:
+        blocked = 0
+        for i in range(len(self.vehicles)):
+            low, high = self._vehicle_range(i)
+            blocked += low == high
+        return [f"Vehicles: {len(self.vehicles)} ({blocked} boxed in)"]
+
     # -- drawing ------------------------------------------------------------
 
     def _draw_playfield(self, surface: pygame.Surface) -> None:
@@ -297,7 +346,7 @@ class TrafficJamBoard(GameScreen):
     @staticmethod
     def _draw_board(surface: pygame.Surface) -> None:
         left = _board_left()
-        board_rect = pygame.Rect(left, _BOARD_TOP, GRID_SIZE * _CELL, GRID_SIZE * _CELL)
+        board_rect = _board_rect()
         pygame.draw.rect(surface, settings.BG_BOTTOM, board_rect, border_radius=6)
         for i in range(GRID_SIZE + 1):
             x = left + i * _CELL
@@ -313,10 +362,8 @@ class TrafficJamBoard(GameScreen):
             )
         pygame.draw.rect(surface, settings.JUG_OUTLINE, board_rect, 3, border_radius=6)
 
-        exit_y = _BOARD_TOP + TARGET_ROW * _CELL
-        exit_rect = pygame.Rect(left + GRID_SIZE * _CELL - 2, exit_y, 16, _CELL)
         pygame.draw.rect(
-            surface, settings.JUG_OUTLINE_TARGET_OK, exit_rect, border_radius=4
+            surface, settings.JUG_OUTLINE_TARGET_OK, _exit_rect(), border_radius=4
         )
 
     def _shake_offset(self, index: int) -> float:
@@ -324,6 +371,19 @@ class TrafficJamBoard(GameScreen):
             return 0.0
         t = self._shake[1]
         return math.sin(t * 55) * 6 * (t / _PICKUP_SHAKE_DURATION)
+
+    def _vehicle_rect(
+        self, index: int, vehicle: Vehicle, center: pygame.Vector2
+    ) -> pygame.Rect:
+        """Where vehicle `index` is drawn when its center is `center` (the
+        shake of a boxed-in pick-up included)."""
+        if vehicle.orientation == "H":
+            w, h = vehicle.length * _CELL - _GAP * 2, _CELL - _GAP * 2
+        else:
+            w, h = _CELL - _GAP * 2, vehicle.length * _CELL - _GAP * 2
+        rect = pygame.Rect(0, 0, w, h)
+        rect.center = (round(center.x + self._shake_offset(index)), round(center.y))
+        return rect
 
     def _draw_vehicle(
         self,
@@ -334,12 +394,7 @@ class TrafficJamBoard(GameScreen):
         total: int,
         lifted: bool = False,
     ) -> None:
-        if vehicle.orientation == "H":
-            w, h = vehicle.length * _CELL - _GAP * 2, _CELL - _GAP * 2
-        else:
-            w, h = _CELL - _GAP * 2, vehicle.length * _CELL - _GAP * 2
-        rect = pygame.Rect(0, 0, w, h)
-        rect.center = (round(center.x + self._shake_offset(index)), round(center.y))
+        rect = self._vehicle_rect(index, vehicle, center)
 
         color = _vehicle_color(index, total)
         border = settings.JUG_OUTLINE_SOURCE if lifted else settings.JUG_OUTLINE

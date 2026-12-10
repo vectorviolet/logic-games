@@ -6,15 +6,21 @@ this updates the whole screen immediately with no reload."""
 from __future__ import annotations
 
 import pygame
+from pygamine.app.debug import DebugObject
 
 import audio
 import i18n
 import settings
+from debug_borders import debug_object
 
 
 class LanguageToggle:
     def __init__(self, rect: pygame.Rect) -> None:
         self.rect = rect
+
+    def debug_object(self) -> DebugObject:
+        """The toggle's outline for F2 (see debug_borders.py)."""
+        return debug_object("language toggle", self.rect)
 
     def try_toggle(self, pos: tuple[float, float]) -> bool:
         """If `pos` is inside this toggle, cycle the language (with a UI
