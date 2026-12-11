@@ -121,6 +121,7 @@ def reachable_states(
     max_states: int | None = None,
     target_exit_bonus: int = 0,
     max_seconds: float | None = None,
+    max_nodes: int | None = None,
 ) -> dict[State, int]:
     """Maps every reachable state to the fewest macro-moves needed to reach
     it. An open board (few vehicles relative to the grid) can have a
@@ -131,22 +132,30 @@ def reachable_states(
     tend to only turn up after exploring deep into a large space. A flat
     `max_states` cap cuts every board off at the same point regardless of
     how large its own space actually is, throwing away exactly the states
-    that would make a board worth using; `max_seconds`, when given, instead
-    stops expanding once that much wall-clock time has passed, so a small
-    board still explores to completion quickly while a large one spends the
-    same real time budget going as deep as it can. Checked once per
-    dequeued state (not per move) to keep the overhead of asking the clock
-    negligible against the search itself. `max_states` still exists for
-    ports that want a hard, reproducible cap instead of wall-clock time
-    (traffic_jam_board.py's own drag-clamping call never sets either, since a
-    single vehicle's reachable stops within one row/column is tiny)."""
+    that would make a board worth using; `max_nodes`, when given, instead
+    stops after expanding that many states, so a small board still explores
+    to completion quickly while a large one spends the same amount of work
+    going as deep as it can. Because it counts work rather than time, the
+    result depends only on the inputs -- never on how fast or how busy the
+    machine is -- which is what a seeded level generator needs.
+    `max_seconds` does the same with wall-clock time (checked once per
+    dequeued state, not per move, to keep the clock's overhead negligible);
+    it is for offline tools only, since a result cut off by the clock
+    differs from machine to machine. `max_states` is a hard cap on the
+    number of *discovered* states (traffic_jam_board.py's own drag-clamping
+    call never sets any of the three, since a single vehicle's reachable
+    stops within one row/column is tiny)."""
     deadline = time.perf_counter() + max_seconds if max_seconds is not None else None
     dist = {start: 0}
     queue = deque([start])
+    expanded = 0
     while queue:
         if deadline is not None and time.perf_counter() >= deadline:
             break
+        if max_nodes is not None and expanded >= max_nodes:
+            break
         state = queue.popleft()
+        expanded += 1
         for i in range(len(vehicles)):
             bonus = target_exit_bonus if i == 0 else 0
             for new_pos in moves_for_vehicle(vehicles, state, i, grid_size, bonus):
@@ -174,6 +183,7 @@ def min_moves_to_solved(
     grid_size: int,
     target_exit_bonus: int = 0,
     max_seconds: float | None = None,
+    max_nodes: int | None = None,
 ) -> dict[State, int]:
     """For every state in `states` (typically reachable_states()'s own
     output -- only the keys matter, its distances are ignored here), the
@@ -196,12 +206,14 @@ def min_moves_to_solved(
     from "genuinely hard to solve," and traffic_jam_generator.py's difficulty
     search needs the latter.
 
-    `max_seconds`, when given, stops expanding once that much time has
-    passed (checked once per dequeued state, same as reachable_states'
-    own) -- every state in `states` is guaranteed reachable already
-    (that's what produced it), so a state left unexpanded here just keeps
-    whatever distance a partial search leaves it with (never too low,
-    possibly too high) rather than this call running unbounded."""
+    `max_nodes`, when given, stops after expanding that many states (a
+    count of work, so the result never depends on machine speed);
+    `max_seconds` stops once that much wall-clock time has passed (checked
+    once per dequeued state, offline tools only). Every state in `states`
+    is guaranteed reachable already (that's what produced it), so a state
+    left unexpanded here just keeps whatever distance a partial search
+    leaves it with (never too low, possibly too high) rather than this
+    call running unbounded."""
     deadline = time.perf_counter() + max_seconds if max_seconds is not None else None
     dist: dict[State, int] = {}
     queue: deque[State] = deque()
@@ -210,10 +222,14 @@ def min_moves_to_solved(
             dist[state] = 0
             queue.append(state)
 
+    expanded = 0
     while queue:
         if deadline is not None and time.perf_counter() >= deadline:
             break
+        if max_nodes is not None and expanded >= max_nodes:
+            break
         state = queue.popleft()
+        expanded += 1
         for i in range(len(vehicles)):
             bonus = target_exit_bonus if i == 0 else 0
             for new_pos in moves_for_vehicle(vehicles, state, i, grid_size, bonus):

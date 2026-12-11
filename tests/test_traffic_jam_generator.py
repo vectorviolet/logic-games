@@ -5,6 +5,8 @@ an unsolvable or already-solved board -- everything here is really in
 service of that, mirroring tests/test_level_generator.py's role for Water
 Jug's generator."""
 
+import time
+
 import pytest
 
 from traffic_jam_generator import (
@@ -113,6 +115,18 @@ def test_every_vehicle_start_is_within_the_grid(sample_levels):
 
 def test_generation_is_deterministic_for_the_same_index(sample_levels):
     assert generate_level(PROCEDURAL_INDICES[0]) == sample_levels[PROCEDURAL_INDICES[0]]
+
+
+def test_generation_ignores_how_slow_the_clock_runs(sample_levels, monkeypatch):
+    """The result depends on the index alone, never on machine speed: with a
+    clock that jumps a thousand seconds on every reading (a hopelessly slow
+    machine, were generation timed), every procedural board and its move count
+    still match the normal run (the whole clock is patched, not just the solver's)."""
+    ticks = iter(range(0, 10**9, 1000))
+    # patch the clock itself, so a read anywhere during generation sees it
+    monkeypatch.setattr(time, "perf_counter", lambda: float(next(ticks)))
+    for index in PROCEDURAL_INDICES:
+        assert generate_level(index) == sample_levels[index], index
 
 
 def test_procedural_vehicle_count_grows_with_level_index_and_is_capped(sample_levels):

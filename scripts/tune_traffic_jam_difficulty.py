@@ -7,7 +7,7 @@ docstring for why a naive single-source distance is not the same thing
 and can badly overstate difficulty) -- and how long generation took.
 
 Rerun this after changing any of traffic_jam_generator.py's tuning constants
-(_BASE_DESIRED_DEPTH, _MAX_DESIRED_DEPTH, _ATTEMPTS, _SECONDS_PER_ATTEMPT,
+(_BASE_DESIRED_DEPTH, _MAX_DESIRED_DEPTH, _ATTEMPTS, _NODE_BUDGET,
 _MAX_EXTRA_VEHICLES) to see the real effect on *procedurally generated*
 levels before trusting it. CURATED_LEVELS' own depths are independently
 re-verified by scripts/verify_traffic_jam_levels.py instead.
