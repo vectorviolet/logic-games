@@ -126,20 +126,33 @@ def reachable_states(
     start_player: Cell,
     max_states: int | None = None,
     max_seconds: float | None = None,
+    max_nodes: int | None = None,
 ) -> dict[State, int]:
     """Forward BFS over push-moves from the real starting position,
     canonical-player-deduped. Distance is in *pushes* -- walking between
     pushes is free, matching how push-puzzle difficulty is normally measured
-    (see the module docstring)."""
+    (see the module docstring).
+
+    Three optional limits cut the search short. `max_nodes` stops after
+    expanding that many states: a count of work, so the result depends only
+    on the inputs, never on machine speed -- which is what the seeded level
+    generator needs. `max_seconds` stops after that much wall-clock time and
+    is for offline tools and tests only, since a result cut off by the clock
+    differs from machine to machine. `max_states` caps the number of
+    *discovered* states."""
     deadline = time.perf_counter() + max_seconds if max_seconds is not None else None
     start_region = reachable_region(walls, start_boxes, width, height, start_player)
     start_key = (start_boxes, canonical_player(start_region))
     dist = {start_key: 0}
     queue = deque([start_key])
+    expanded = 0
     while queue:
         if deadline is not None and time.perf_counter() >= deadline:
             break
+        if max_nodes is not None and expanded >= max_nodes:
+            break
         boxes, player = queue.popleft()
+        expanded += 1
         for box_from, box_to, new_player in push_moves(
             walls, boxes, width, height, player
         ):
@@ -163,9 +176,11 @@ def min_pushes_to_solve(
     start_player: Cell,
     max_states: int | None = None,
     max_seconds: float | None = None,
+    max_nodes: int | None = None,
 ) -> int | None:
     """True minimum push count to reach boxes == targets from the given
-    start, or None if no solved state was found within the given budget."""
+    start, or None if no solved state was found within the given budget
+    (see reachable_states() for the three kinds of limit)."""
     states = reachable_states(
         walls,
         width,
@@ -174,6 +189,7 @@ def min_pushes_to_solve(
         start_player,
         max_states=max_states,
         max_seconds=max_seconds,
+        max_nodes=max_nodes,
     )
     best = None
     for (boxes, _player), dist in states.items():

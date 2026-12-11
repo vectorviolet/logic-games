@@ -6,6 +6,8 @@ attempt, see the module's own docstring), so this samples a modest spread
 of indices, computed once and shared, rather than every index in a range.
 """
 
+import time
+
 import pytest
 
 from box_pusher_generator import _box_count, _room_size, generate_level
@@ -75,3 +77,14 @@ def test_generation_is_deterministic_for_the_same_index(sample_levels):
 def test_different_indices_produce_different_boards(sample_levels):
     a, b = sample_levels[SAMPLE_INDICES[0]], sample_levels[SAMPLE_INDICES[1]]
     assert (a.boxes, a.targets, a.player) != (b.boxes, b.targets, b.player)
+
+
+def test_generation_ignores_how_slow_the_clock_runs(sample_levels, monkeypatch):
+    """The result depends on the index alone, never on machine speed: with a
+    clock that jumps a thousand seconds on every reading (a hopelessly slow
+    machine, were generation timed), every board still matches the normal run
+    (the whole clock is patched, not just the solver's)."""
+    ticks = iter(range(0, 10**9, 1000))
+    monkeypatch.setattr(time, "perf_counter", lambda: float(next(ticks)))
+    for index in SAMPLE_INDICES:
+        assert generate_level(index) == sample_levels[index], index
