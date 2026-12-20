@@ -14,6 +14,9 @@ import pygame
 import pytest
 from pygamine import SaveStore
 
+import i18n
+import prompt_text
+import settings
 from box_pusher_board import BoxPusherBoard
 from code_breaker_board import CodeBreakerBoard
 from game_screen import GameScreen
@@ -219,3 +222,23 @@ def test_a_player_with_existing_progress_is_grandfathered_in_without_seeing_it(
 
     assert board._tutorial is None
     assert progress.has_seen_tutorial("hanoi") is True
+
+
+@pytest.mark.parametrize("lang", i18n.LANGUAGES)
+def test_every_tutorial_footer_fits_inside_the_box(lang):
+    """The "Step 1/3 • click to continue • Esc skips" footer wraps like the
+    text (the Turkish one is wider than the box's content area on one line)."""
+    import tutorial as tutorial_module
+
+    i18n.set_language(lang)
+    font = pygame.font.Font(settings.FONT_REGULAR, 22)
+    small = pygame.font.Font(settings.FONT_REGULAR, 16)
+    width = tutorial_module._BOX_MAX_WIDTH - 2 * tutorial_module._BOX_PAD
+    for total in (1, 3, 12):
+        tutorial = Tutorial([TutorialStep((100, 200), "hanoi_tutorial_drag")] * total)
+        box, lines, footer = tutorial._box_layout(font, small, tutorial.steps[0])
+        assert footer
+        assert all(prompt_text.measure(small, line) <= width for line in footer)
+        text_h = len(lines) * font.get_linesize()
+        footer_h = len(footer) * small.get_linesize()
+        assert box.height >= 2 * tutorial_module._BOX_PAD + text_h + footer_h

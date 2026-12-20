@@ -31,6 +31,9 @@ from particles import ParticleSystem
 from progress import Progress
 from tutorial import Tutorial, TutorialStep
 
+#: space kept free on each side of the HUD hint line
+_HINT_MARGIN = 20
+
 # ease-out-back: overshoots past 1.0 before settling there -- used for the
 # "Solved!" title's pop-in
 _BACK_C1 = 1.70158
@@ -404,7 +407,12 @@ class GameScreen:
         hint_text = self._hint_text()
         if self._next_is_locked():
             hint_text += "  •  " + i18n.t("unlock_hint")
-        hint = prompt_text.render(self.font_small, hint_text, settings.TEXT_MUTED)
+        hint = prompt_text.render_fit(
+            self.font_small,
+            hint_text,
+            settings.TEXT_MUTED,
+            settings.VIRTUAL_W - 2 * _HINT_MARGIN,
+        )
         surface.blit(
             hint,
             hint.get_rect(midbottom=(settings.VIRTUAL_W // 2, settings.VIRTUAL_H - 16)),

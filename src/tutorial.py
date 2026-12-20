@@ -116,16 +116,20 @@ class Tutorial:
         font: pygame.font.Font,
         font_small: pygame.font.Font,
         step: TutorialStep,
-    ) -> tuple[pygame.Rect, list[str], str]:
-        """The box rect, its wrapped text lines and its footer."""
+    ) -> tuple[pygame.Rect, list[str], list[str]]:
+        """The box rect, its wrapped text lines and its wrapped footer lines."""
         lines = prompt_text.wrap(
             font, i18n.t(step.text_key), _BOX_MAX_WIDTH - _BOX_PAD * 2
         )
-        footer = i18n.t(
-            "tutorial_step_progress", index=self.index + 1, total=len(self.steps)
+        footer = prompt_text.wrap(
+            font_small,
+            i18n.t(
+                "tutorial_step_progress", index=self.index + 1, total=len(self.steps)
+            ),
+            _BOX_MAX_WIDTH - _BOX_PAD * 2,
         )
         line_h = font.get_linesize()
-        content_h = len(lines) * line_h + 10 + font_small.get_height()
+        content_h = len(lines) * line_h + 10 + len(footer) * font_small.get_linesize()
         box = pygame.Rect(0, 0, _BOX_MAX_WIDTH, content_h + _BOX_PAD * 2)
 
         px, py = step.point[0], step.point[1]
@@ -165,5 +169,7 @@ class Tutorial:
             surface.blit(rendered, (box.left + _BOX_PAD, y))
             y += line_h
         y += 10
-        rendered = prompt_text.render(font_small, footer, settings.TEXT_MUTED)
-        surface.blit(rendered, (box.left + _BOX_PAD, y))
+        for line in footer:
+            rendered = prompt_text.render(font_small, line, settings.TEXT_MUTED)
+            surface.blit(rendered, (box.left + _BOX_PAD, y))
+            y += font_small.get_linesize()

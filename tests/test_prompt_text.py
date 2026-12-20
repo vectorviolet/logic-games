@@ -77,3 +77,37 @@ def test_every_string_with_icons_renders_in_every_language(lang):
             sample = text.format(index=1, total=3)
             width = prompt_text.render(font, sample, (255, 255, 255)).get_width()
             assert 0 < width <= settings.VIRTUAL_W, key
+
+
+def test_render_fit_scales_a_too_wide_line_down_and_keeps_its_proportions():
+    font = pygame.font.Font(settings.FONT_REGULAR, 16)
+    natural = prompt_text.render(font, "[[r]] reset  •  [[esc]] menu", (255, 255, 255))
+    fitted = prompt_text.render_fit(
+        font, "[[r]] reset  •  [[esc]] menu", (255, 255, 255), natural.get_width() // 2
+    )
+    assert fitted.get_width() == natural.get_width() // 2
+    assert fitted.get_height() == round(natural.get_height() / 2)
+
+
+def test_render_fit_leaves_a_line_that_fits_alone():
+    font = pygame.font.Font(settings.FONT_REGULAR, 16)
+    natural = prompt_text.render(font, "[[r]] reset", (255, 255, 255))
+    fitted = prompt_text.render_fit(font, "[[r]] reset", (255, 255, 255), 1000)
+    assert fitted.get_size() == natural.get_size()
+
+
+@pytest.mark.parametrize("lang", i18n.LANGUAGES)
+def test_every_hud_hint_with_the_unlock_hint_fits_the_canvas(lang):
+    """game_screen draws a hint, plus the unlock hint at the frontier, on one
+    line; the Turkish Code Breaker one was 1310 px at 16 px on a 1280 px canvas."""
+    import game_screen
+
+    i18n.set_language(lang)
+    font = pygame.font.Font(settings.FONT_REGULAR, 16)
+    limit = settings.VIRTUAL_W - 2 * game_screen._HINT_MARGIN
+    hints = [key for key in i18n._STRINGS[lang] if key.startswith("hint_")]
+    assert hints
+    for key in hints:
+        text = i18n.t(key) + "  •  " + i18n.t("unlock_hint")
+        surface = prompt_text.render_fit(font, text, (255, 255, 255), limit)
+        assert surface.get_width() <= limit, key

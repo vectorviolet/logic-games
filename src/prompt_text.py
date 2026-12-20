@@ -105,6 +105,21 @@ def render(
     return surface
 
 
+def render_fit(
+    font: pygame.font.Font,
+    text: str,
+    color: pygame.typing.ColorLike,
+    max_width: int,
+) -> pygame.Surface:
+    """`render()`, scaled down (keeping its proportions) when it is wider than
+    `max_width`, for a single line that has no room to wrap."""
+    surface = render(font, text, color)
+    if surface.get_width() <= max_width:
+        return surface
+    height = max(1, round(surface.get_height() * max_width / surface.get_width()))
+    return pygame.transform.smoothscale(surface, (max_width, height))
+
+
 def wrap(font: pygame.font.Font, text: str, width: int) -> list[str]:
     """`text` broken at spaces into lines no wider than `width`. A word (icons
     included: "[[w]][[a]][[s]][[d]]" is one) that is wider than `width` stays
