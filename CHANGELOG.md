@@ -7,6 +7,10 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- The instructions show the keys and the mouse as icons (Kenney's Input Prompts) instead of key names: the hub footer, the tutorial and each puzzle's help line, in English and Turkish.
+
 ## [0.3.0] – 2026-12-11
 
 ### Added

@@ -4,6 +4,7 @@ import pytest
 
 import credits_data
 import i18n
+import prompt_text
 import settings
 from pygamine.util.localization import missing_glyphs
 
@@ -31,6 +32,26 @@ def test_every_translation_of_a_key_uses_the_same_format_placeholders():
             assert placeholders == english, (
                 f"{lang}.{key} placeholders {placeholders} != en's {english}"
             )
+
+
+def test_every_translation_of_a_key_has_the_same_icon_tokens():
+    """Each language places the icons where its grammar wants them, but every
+    language of a string shows the same icons."""
+    for key in i18n._STRINGS["en"]:
+        token_lists = {
+            lang: sorted(prompt_text.tokens(i18n._STRINGS[lang][key]))
+            for lang in i18n.LANGUAGES
+        }
+        english = token_lists["en"]
+        for lang, found in token_lists.items():
+            assert found == english, f"{lang}.{key} icons {found} != en's {english}"
+
+
+def test_every_icon_token_names_an_icon():
+    for lang in i18n.LANGUAGES:
+        for key, text in i18n._STRINGS[lang].items():
+            for name in prompt_text.tokens(text):
+                assert name in prompt_text.ICONS, f"{lang}.{key}: [[{name}]]"
 
 
 def test_get_language_defaults_to_english():
@@ -69,7 +90,10 @@ FONTS = [settings.FONT_REGULAR, settings.FONT_BOLD]
 
 def _literal_text(template: str) -> str:
     """A template's text without its {placeholders} ("{{" stays a "{")."""
-    return "".join(literal for literal, _, _, _ in string.Formatter().parse(template))
+    return "".join(
+        literal
+        for literal, _, _, _ in string.Formatter().parse(prompt_text.strip(template))
+    )
 
 
 @pytest.mark.parametrize("font", FONTS)
