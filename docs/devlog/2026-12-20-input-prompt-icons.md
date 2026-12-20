@@ -1,7 +1,7 @@
 # Key and mouse icons in the instructions
-<!-- index | refs: #23 -->
+<!-- index | refs: #23, PR #46 -->
 
-**Date:** 2026-12-20 · **Area:** UI, Localization · **Issue:** [#23](https://github.com/vectorviolet/logic-games/issues/23)
+**Date:** 2026-12-20 · **Area:** UI, Localization · **Issue:** [#23](https://github.com/vectorviolet/logic-games/issues/23) · **PR:** [#46](https://github.com/vectorviolet/logic-games/pull/46)
 
 ## Context
 
