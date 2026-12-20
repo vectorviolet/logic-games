@@ -26,8 +26,8 @@ if TYPE_CHECKING:
 
 import audio
 import i18n
+import prompt_text
 import settings
-from pygamine import wrap_text
 
 _RING_RADIUS = 34
 _RING_PULSE = 6
@@ -116,14 +116,20 @@ class Tutorial:
         font: pygame.font.Font,
         font_small: pygame.font.Font,
         step: TutorialStep,
-    ) -> tuple[pygame.Rect, list[str], str]:
-        """The box rect, its wrapped text lines and its footer."""
-        lines = wrap_text(font, i18n.t(step.text_key), _BOX_MAX_WIDTH - _BOX_PAD * 2)
-        footer = i18n.t(
-            "tutorial_step_progress", index=self.index + 1, total=len(self.steps)
+    ) -> tuple[pygame.Rect, list[str], list[str]]:
+        """The box rect, its wrapped text lines and its wrapped footer lines."""
+        lines = prompt_text.wrap(
+            font, i18n.t(step.text_key), _BOX_MAX_WIDTH - _BOX_PAD * 2
+        )
+        footer = prompt_text.wrap(
+            font_small,
+            i18n.t(
+                "tutorial_step_progress", index=self.index + 1, total=len(self.steps)
+            ),
+            _BOX_MAX_WIDTH - _BOX_PAD * 2,
         )
         line_h = font.get_linesize()
-        content_h = len(lines) * line_h + 10 + font_small.get_height()
+        content_h = len(lines) * line_h + 10 + len(footer) * font_small.get_linesize()
         box = pygame.Rect(0, 0, _BOX_MAX_WIDTH, content_h + _BOX_PAD * 2)
 
         px, py = step.point[0], step.point[1]
@@ -159,9 +165,11 @@ class Tutorial:
 
         y = box.top + _BOX_PAD
         for line in lines:
-            rendered = font.render(line, True, settings.TEXT)
+            rendered = prompt_text.render(font, line, settings.TEXT)
             surface.blit(rendered, (box.left + _BOX_PAD, y))
             y += line_h
         y += 10
-        rendered = font_small.render(footer, True, settings.TEXT_MUTED)
-        surface.blit(rendered, (box.left + _BOX_PAD, y))
+        for line in footer:
+            rendered = prompt_text.render(font_small, line, settings.TEXT_MUTED)
+            surface.blit(rendered, (box.left + _BOX_PAD, y))
+            y += font_small.get_linesize()

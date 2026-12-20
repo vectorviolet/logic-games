@@ -13,6 +13,7 @@ from pygamine.util.localization import localization
 
 import i18n
 import progress
+import prompt_text
 from game import Game
 
 
@@ -292,30 +293,30 @@ def test_escape_still_goes_back_a_step_on_the_web(browser):
     assert game.state == Game.STATE_HUB
 
 
-def _drawn_texts(screen):
-    """Every text the screen renders with its small font in one draw()."""
+def _drawn_texts(screen, monkeypatch):
+    """Every text the screen draws with its small font in one draw() (icon
+    tokens still in it)."""
     drawn = []
-    real = screen.font_small
+    real = prompt_text.render
 
-    class Spy:
-        def render(self, text, *args, **kwargs):  # noqa: PLR6301 -- a stand-in for Font
+    def spy(font, text, color):
+        if font is screen.font_small:
             drawn.append(text)
-            return real.render(text, *args, **kwargs)
+        return real(font, text, color)
 
-        def __getattr__(self, name):
-            return getattr(real, name)
-
-    screen.font_small = Spy()
+    monkeypatch.setattr(prompt_text, "render", spy)
     screen.draw(pygame.Surface((1280, 720)), (0, 0))
     return drawn
 
 
 def test_the_hub_shows_the_quit_hint_on_desktop_only(browser, monkeypatch):
     hub = Game().hub_screen
-    assert i18n.t("esc_quit") not in _drawn_texts(hub)
+    assert i18n.t("esc_quit") not in _drawn_texts(hub, monkeypatch)
     monkeypatch.setattr("sys.platform", "win32")
-    assert i18n.t("esc_quit") in _drawn_texts(hub)
+    assert i18n.t("esc_quit") in _drawn_texts(hub, monkeypatch)
 
 
-def test_a_screen_with_a_back_target_shows_the_back_hint_on_the_web_too(browser):
-    assert i18n.t("esc_back") in _drawn_texts(Game().target_screen)
+def test_a_screen_with_a_back_target_shows_the_back_hint_on_the_web_too(
+    browser, monkeypatch
+):
+    assert i18n.t("esc_back") in _drawn_texts(Game().target_screen, monkeypatch)

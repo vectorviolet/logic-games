@@ -23,6 +23,7 @@ SECTIONS: list[tuple[str, list[str]]] = [
         [
             "Cursor Pack - Kenney (CC0 1.0)",
             "AI-generated for this game by its developer with OpenAI Codex (image generation); MIT",
+            "Input Prompts - Kenney (CC0 1.0)",
         ],
     ),
     (

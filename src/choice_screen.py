@@ -18,6 +18,7 @@ from pygamine.app.debug import DebugObject
 
 import audio
 import i18n
+import prompt_text
 import settings
 from cursors import HAND, POINTER
 from debug_borders import debug_object
@@ -148,7 +149,9 @@ class ChoiceScreen:
         # a browser tab can't be quit from the game, so the hub has no hint there
         hint_key = "esc_back" if self.on_back else "esc_quit"
         if self.on_back or not web.is_web():
-            hint = self.font_small.render(i18n.t(hint_key), True, settings.TEXT_MUTED)
+            hint = prompt_text.render(
+                self.font_small, i18n.t(hint_key), settings.TEXT_MUTED
+            )
             surface.blit(
                 hint,
                 hint.get_rect(

@@ -21,6 +21,7 @@ PR. "Owner" is the project owner; "Claude" is the Claude Code session that imple
 | 2026-12-10 | [Box Pusher levels from a work budget, not a time budget](2026-12-10-box-pusher-work-budget.md) | Level generation | #42, PR #43 |
 | 2026-12-10 | [Debug borders (F2) for the game's own buttons and pieces](2026-12-10-debug-borders.md) | Debugging | #35, PR #39 |
 | 2026-12-10 | [Traffic Jam levels from a work budget, not a time budget](2026-12-10-traffic-jam-work-budget.md) | Level generation | #40, PR #41 |
+| 2026-12-20 | [Key and mouse icons in the instructions](2026-12-20-input-prompt-icons.md) | UI, Localization | #23, PR #46 |
 <!-- index:end -->
 
 ## Adding an entry

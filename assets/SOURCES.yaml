@@ -22,6 +22,12 @@ packs:
     url: https://kenney.nl/assets/cursor-pack
     license: CC0-1.0
     used_for: "mouse cursors"
+  kenney-input-prompts:
+    name: "Input Prompts"
+    author: "Kenney"
+    url: https://kenney.nl/assets/input-prompts
+    license: CC0-1.0
+    used_for: "key and mouse icons in the instructions"
   kenney-ui-pack:
     name: "UI Pack"
     author: "Kenney"
@@ -95,6 +101,27 @@ files:
   "images/cursors/grab.png":
     source: kenney-cursor-pack
     original: "PNG/Outline/Default/hand_closed.png"
+  "images/prompts/keyboard_a.png":
+    source: kenney-input-prompts
+    original: "Keyboard & Mouse/Default/keyboard_a.png"
+  "images/prompts/keyboard_d.png":
+    source: kenney-input-prompts
+    original: "Keyboard & Mouse/Default/keyboard_d.png"
+  "images/prompts/keyboard_escape.png":
+    source: kenney-input-prompts
+    original: "Keyboard & Mouse/Default/keyboard_escape.png"
+  "images/prompts/keyboard_r.png":
+    source: kenney-input-prompts
+    original: "Keyboard & Mouse/Default/keyboard_r.png"
+  "images/prompts/keyboard_s.png":
+    source: kenney-input-prompts
+    original: "Keyboard & Mouse/Default/keyboard_s.png"
+  "images/prompts/keyboard_w.png":
+    source: kenney-input-prompts
+    original: "Keyboard & Mouse/Default/keyboard_w.png"
+  "images/prompts/mouse_left.png":
+    source: kenney-input-prompts
+    original: "Keyboard & Mouse/Default/mouse_left.png"
   "images/icon/icon_64.png":
     source: own
     generated_with: "OpenAI Codex (image generation)"

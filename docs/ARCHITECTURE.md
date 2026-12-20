@@ -19,6 +19,7 @@ src/credits_screen.py  The CREDITS page; its text is src/credits_data.py (genera
 src/debug_borders.py    F2/F1 debug view: each screen lists its named rects (`debug_objects()`), drawn with pygamine's look
 src/cursors.py         The mouse cursor: the pointer, hand and grab states; each screen picks one (`cursor_state`), Game.update() sets it
 src/i18n.py            Every player-visible string, English and Turkish
+src/prompt_text.py     Text with inline key and mouse icons: `[[esc]]` tokens in i18n strings, drawn and wrapped
 src/progress.py        Unlocked levels, best move counts, tutorials seen (a pygamine SaveStore)
 src/pygamine/          Engine submodule (Application, SaveStore, VersionLabel, splash, web helpers)
 assets/                Fonts, sounds, icon, engine strings (every file listed in assets/SOURCES.yaml)
@@ -72,7 +73,9 @@ levels; the README's puzzle sections describe each puzzle's difficulty curve.
 Every player-visible string is a key in `src/i18n.py` (`en` and `tr`), looked up with `i18n.t()` on
 every draw, so the language toggle in the corner switches everything at once, mid-level included.
 `tests/test_i18n.py` checks that both languages have the same keys and `{placeholders}` and that
-every character has a glyph in the bundled fonts (a missing glyph draws as nothing). The few strings
+every character has a glyph in the bundled fonts (a missing glyph draws as nothing). A string can hold
+icon tokens such as `[[esc]]` or `[[mouse_left]]` (`src/prompt_text.py` draws them inline, at the font's
+line height); each language places them where its grammar wants and the test checks that the tokens match. The few strings
 pygamine itself shows (the F11 label, the browser notice) are in `assets/localization/`.
 
 ## Saves
