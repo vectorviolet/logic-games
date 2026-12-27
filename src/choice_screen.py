@@ -25,6 +25,7 @@ from debug_borders import debug_object
 from pygamine import web, wrap_text
 from background import build_gradient
 from language_toggle import LanguageToggle
+from menu_button import draw_menu_button
 
 #: _CARD_W is a cap, not a fixed size -- _build_cards() shrinks cards below
 #: it once enough options are on one screen that laying them out at full
@@ -33,6 +34,8 @@ _CARD_W, _CARD_H, _CARD_GAP = 380, 230, 40
 _SIDE_MARGIN = 40
 #: the CREDITS button, in the corner opposite the language toggle
 CREDITS_BUTTON = pygame.Rect(28, 24, 170, 40)
+#: the SETTINGS button, in the bottom-left corner (the version label has the bottom-right)
+SETTINGS_BUTTON = pygame.Rect(28, settings.VIRTUAL_H - 64, 170, 40)
 
 
 @dataclass
@@ -52,12 +55,14 @@ class ChoiceScreen:
         on_select: Callable[[str], None],
         on_back: Callable[[], None] | None = None,
         on_credits: Callable[[], None] | None = None,
+        on_settings: Callable[[], None] | None = None,
     ) -> None:
         self.title_key = title_key
         self.subtitle_key = subtitle_key
         self.on_select = on_select
         self.on_back = on_back
         self.on_credits = on_credits
+        self.on_settings = on_settings
 
         self.font_title = pygame.font.Font(settings.FONT_BOLD, 56)
         self.font_sub = pygame.font.Font(settings.FONT_REGULAR, 22)
@@ -102,6 +107,10 @@ class ChoiceScreen:
                 audio.play("click")
                 self.on_credits()
                 return
+            if self.on_settings is not None and SETTINGS_BUTTON.collidepoint(mouse_pos):
+                audio.play("click")
+                self.on_settings()
+                return
             for card in self._cards:
                 if card.rect.collidepoint(mouse_pos):
                     audio.play("click")
@@ -113,6 +122,8 @@ class ChoiceScreen:
         if self._language_toggle.rect.collidepoint(mouse_pos):
             return HAND
         if self.on_credits is not None and CREDITS_BUTTON.collidepoint(mouse_pos):
+            return HAND
+        if self.on_settings is not None and SETTINGS_BUTTON.collidepoint(mouse_pos):
             return HAND
         if any(card.rect.collidepoint(mouse_pos) for card in self._cards):
             return HAND
@@ -126,6 +137,8 @@ class ChoiceScreen:
         objects = [debug_object(f"card {card.key}", card.rect) for card in self._cards]
         if self.on_credits is not None:
             objects.append(debug_object("credits button", CREDITS_BUTTON))
+        if self.on_settings is not None:
+            objects.append(debug_object("settings button", SETTINGS_BUTTON))
         objects.append(self._language_toggle.debug_object())
         return objects
 
@@ -160,20 +173,12 @@ class ChoiceScreen:
             )
 
         self._language_toggle.draw(surface, self.font_small, mouse_pos)
-        if self.on_credits is not None:
-            self._draw_credits_button(surface, mouse_pos)
-
-    def _draw_credits_button(
-        self, surface: pygame.Surface, mouse_pos: tuple[float, float]
-    ) -> None:
-        hovered = CREDITS_BUTTON.collidepoint(mouse_pos)
-        bg = settings.BUTTON_BG_HOVER if hovered else settings.BUTTON_BG
-        pygame.draw.rect(surface, bg, CREDITS_BUTTON, border_radius=10)
-        pygame.draw.rect(
-            surface, settings.BUTTON_BORDER, CREDITS_BUTTON, 2, border_radius=10
-        )
-        label = self.font_small.render(i18n.t("credits_button"), True, settings.TEXT)
-        surface.blit(label, label.get_rect(center=CREDITS_BUTTON.center))
+        for callback, rect, key in (
+            (self.on_credits, CREDITS_BUTTON, "credits_button"),
+            (self.on_settings, SETTINGS_BUTTON, "settings_button"),
+        ):
+            if callback is not None:
+                draw_menu_button(surface, rect, i18n.t(key), self.font_small, mouse_pos)
 
     def _draw_card(
         self, surface: pygame.Surface, card: _Card, mouse_pos: tuple[float, float]

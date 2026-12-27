@@ -4,6 +4,9 @@
 # Player save data (progress.py / pygamine SaveStore)
 /saves/
 
+# Session logs of a source run (pygamine.app.logs)
+/logs/
+
 # OS
 .DS_Store
 Thumbs.db

@@ -13,6 +13,10 @@ languages).
 
 from __future__ import annotations
 
+import logging
+
+logger = logging.getLogger(__name__)
+
 LANGUAGES: tuple[str, ...] = ("en", "tr")
 LANGUAGE_NAMES: dict[str, str] = {"en": "English", "tr": "Türkçe"}
 
@@ -61,7 +65,10 @@ _STRINGS: dict[str, dict[str, str]] = {
         "menu_button": "< Menu",
         "credits_button": "Credits",
         "credits_title": "Credits",
-        "credits_back": "Back",
+        "back_button": "Back",
+        "settings_button": "Settings",
+        "settings_title": "Settings",
+        "logs_button": "Logs",
         "credits_section_game": "Developer",
         "credits_section_sounds": "Sounds",
         "credits_section_art": "Art",
@@ -148,7 +155,10 @@ _STRINGS: dict[str, dict[str, str]] = {
         "menu_button": "< Menü",
         "credits_button": "Emeği Geçenler",
         "credits_title": "Emeği Geçenler",
-        "credits_back": "Geri",
+        "back_button": "Geri",
+        "settings_button": "Ayarlar",
+        "settings_title": "Ayarlar",
+        "logs_button": "Günlükler",
         "credits_section_game": "Geliştirici",
         "credits_section_sounds": "Sesler",
         "credits_section_art": "Görseller",
@@ -211,6 +221,7 @@ def cycle_language() -> str:
     return its code."""
     index = LANGUAGES.index(_current)
     set_language(LANGUAGES[(index + 1) % len(LANGUAGES)])
+    logger.info("Language changed to %s", _current)
     return _current
 
 

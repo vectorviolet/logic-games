@@ -13,6 +13,7 @@ self._current_level (any type) and only ever handed back out through the
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
 from typing import Any, Callable
 
@@ -30,6 +31,8 @@ from language_toggle import LanguageToggle
 from particles import ParticleSystem
 from progress import Progress
 from tutorial import Tutorial, TutorialStep
+
+logger = logging.getLogger(__name__)
 
 #: space kept free on each side of the HUD hint line
 _HINT_MARGIN = 20
@@ -223,9 +226,22 @@ class GameScreen:
         self._win_started_ms = None
         self._particles = ParticleSystem()
         self._setup_level_content()
+        logger.info(
+            "Level %d started: %s/%s",
+            self.level_index + 1,
+            self.MODE_KEY,
+            self.mechanic_key,
+        )
 
     def _record_win(self) -> None:
         total = self._UNBOUNDED_LEVEL_COUNT
+        logger.info(
+            "Level %d solved: %s/%s, %d moves",
+            self.level_index + 1,
+            self.MODE_KEY,
+            self.mechanic_key,
+            self.moves,
+        )
         self._is_new_best = self.progress.record_solve(
             self.MODE_KEY, self.mechanic_key, self.level_index, self.moves, total
         )

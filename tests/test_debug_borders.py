@@ -50,9 +50,6 @@ def run_frame(game):
 def all_screens(game):
     """Every screen of the game, as (label, a function that shows it)."""
 
-    def hub():
-        game._return_to_hub()
-
     def target():
         game._return_to_hub()
         game._choose_game("water_jug")
@@ -61,9 +58,12 @@ def all_screens(game):
         target()
         game._choose_target("classic")
 
-    def credits():
-        game._return_to_hub()
-        game._open_credits()
+    def menu_page(open_page):
+        def show():
+            game._return_to_hub()
+            open_page()
+
+        return show
 
     def water_jug(fill_drain):
         def show():
@@ -84,10 +84,11 @@ def all_screens(game):
         game.puzzle.solved = True
 
     return [
-        ("hub", hub),
+        ("hub", game._return_to_hub),
         ("target", target),
         ("mechanic", mechanic),
-        ("credits", credits),
+        ("credits", menu_page(game._open_credits)),
+        ("settings", menu_page(game._open_settings)),
         ("water jug pour", water_jug(False)),
         ("water jug fill/drain", water_jug(True)),
         ("hanoi", direct("hanoi")),

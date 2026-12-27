@@ -1,9 +1,15 @@
+import logging
 from pathlib import Path
 
 import pygame
 from pygamine import Application, Debug, VersionLabelStyle, resource_path, web
 from pygamine import SplashScreen, standard_splash_media
-from pygamine.app.notice import PRIVATE_WINDOW_KEY
+from pygamine.app import logs
+from pygamine.app.notice import (
+    CRASH_NOTICE_KEY,
+    CRASH_NOTICE_NO_BUTTON_KEY,
+    PRIVATE_WINDOW_KEY,
+)
 from pygamine.util.localization import localization
 
 import i18n
@@ -18,7 +24,10 @@ from debug_borders import draw_borders
 from exact_mode import ExactPuzzle
 from game_screen import GameScreen
 from hanoi_board import HanoiBoard
+from settings_screen import SettingsScreen
 from traffic_jam_board import TrafficJamBoard
+
+logger = logging.getLogger(__name__)
 
 TARGET_MODES = {
     "classic": ClassicPuzzle,
@@ -56,8 +65,11 @@ WINDOW_ICON = resource_path("assets", "images", "icon", "icon_64.png")
 #: (owner's rule, same as highrise); it shows for the notice's default 6 s
 STORAGE_NOTICE_REPEAT_MS = 60_000
 
-#: the strings pygamine itself shows (F11 window-mode label, web private-window notice)
+#: the strings pygamine itself shows (F11 window-mode label, private-window and crash notices)
 ENGINE_TEXT_FOLDER = Path("assets") / "localization"
+
+#: the engine's notices, shown again in the new language if it changes while one is up
+ENGINE_NOTICE_KEYS = (PRIVATE_WINDOW_KEY, CRASH_NOTICE_KEY, CRASH_NOTICE_NO_BUTTON_KEY)
 
 #: The version label's look, chosen against what the menus really draw behind it (the
 #: gradient in background.py, darkest at the bottom): the game's muted text color, fully
@@ -79,6 +91,7 @@ class Game(Application):
     STATE_MECHANIC = "mechanic"
     STATE_PLAY = "play"
     STATE_CREDITS = "credits"
+    STATE_SETTINGS = "settings"
 
     def __init__(self) -> None:
         # The engine tells a player their progress is saved in the browser; with blocked
@@ -98,7 +111,7 @@ class Game(Application):
         self._notice_language = i18n.get_language()
         self._sync_engine_language()
         self.version_label.style = VERSION_LABEL_STYLE
-        self.version_label.enabled = True  # no settings page: always on
+        self.version_label.enabled = True  # no toggle for it: always on
         # The shared publisher + pygame-logo splash every game opens with;
         # Application.run() shows it before the main loop. The web build skips
         # it (its video frames aren't staged, see scripts/build_web.py).
@@ -115,8 +128,11 @@ class Game(Application):
             HUB_OPTIONS,
             self._choose_game,
             on_credits=self._open_credits,
+            # nothing to set where the logs folder can't be opened (the browser)
+            on_settings=self._open_settings if logs.can_open_logs_folder() else None,
         )
         self.credits_screen = CreditsScreen(self._back_to_hub)
+        self.settings_screen = SettingsScreen(self._back_to_hub)
         self.target_screen = ChoiceScreen(
             "water_jug_title",
             "choose_target_subtitle",
@@ -137,7 +153,7 @@ class Game(Application):
 
     def _choose_game(self, key: str) -> None:
         if key in DIRECT_PLAY_GAMES:
-            self.puzzle = DIRECT_PLAY_GAMES[key](on_menu=self._return_to_hub)
+            self.puzzle = DIRECT_PLAY_GAMES[key](on_menu=self._close_puzzle)
             self.state = self.STATE_PLAY
         else:
             self.state = self.STATE_TARGET
@@ -145,6 +161,9 @@ class Game(Application):
     def _open_credits(self) -> None:
         self.credits_screen.open()
         self.state = self.STATE_CREDITS
+
+    def _open_settings(self) -> None:
+        self.state = self.STATE_SETTINGS
 
     def _back_to_hub(self) -> None:
         self.state = self.STATE_HUB
@@ -160,9 +179,17 @@ class Game(Application):
         assert self._target_key is not None
         puzzle_cls = TARGET_MODES[self._target_key]
         self.puzzle = puzzle_cls(
-            allow_fill_drain=(key == "fill_drain"), on_menu=self._return_to_hub
+            allow_fill_drain=(key == "fill_drain"), on_menu=self._close_puzzle
         )
         self.state = self.STATE_PLAY
+
+    def _close_puzzle(self) -> None:
+        """The player leaves the puzzle (its Menu button or Esc) for the hub."""
+        assert self.puzzle is not None
+        logger.info(
+            "Puzzle closed: %s/%s", self.puzzle.MODE_KEY, self.puzzle.mechanic_key
+        )
+        self._return_to_hub()
 
     def _return_to_hub(self) -> None:
         self.state = self.STATE_HUB
@@ -173,10 +200,14 @@ class Game(Application):
 
     def on_exit_request(self) -> None:
         if self.state == self.STATE_PLAY:
-            self._return_to_hub()
+            self._close_puzzle()
         elif self.state == self.STATE_MECHANIC:
             self._back_to_target()
-        elif self.state in (self.STATE_TARGET, self.STATE_CREDITS):
+        elif self.state in (
+            self.STATE_TARGET,
+            self.STATE_CREDITS,
+            self.STATE_SETTINGS,
+        ):
             self._back_to_hub()
         elif not web.is_web():
             # Esc on the hub quits on desktop; a browser tab has nothing to quit,
@@ -192,6 +223,8 @@ class Game(Application):
             self.mechanic_screen.handle_event(event, self.mouse.position)
         elif self.state == self.STATE_CREDITS:
             self.credits_screen.handle_event(event, self.mouse.position)
+        elif self.state == self.STATE_SETTINGS:
+            self.settings_screen.handle_event(event, self.mouse.position)
         else:
             assert self.puzzle is not None
             self.puzzle.handle_event(event, self.mouse.position)
@@ -218,21 +251,22 @@ class Game(Application):
     def _retranslate_notice(self) -> None:
         """A notice is text fixed when shown. After a language change, show again in the
         new language the notice that is still on screen and is one of ours (the blocked-
-        storage warning or the engine's private-window notice); one that has faded, or a
-        different message (the F11 label), stays as it is."""
+        storage warning, or the engine's private-window or crash notice); one that has
+        faded, or a different message (the F11 label), stays as it is."""
         language = i18n.get_language()
         if language == self._notice_language:
             return
-        old_private = localization.table(self._notice_language)[PRIVATE_WINDOW_KEY]
+        old_table = localization.table(self._notice_language)
         self._notice_language = language
         if self.notice.opacity() == 0:
             return
         if self._storage_blocked and self.notice.text == self._storage_notice_text:
             self._show_storage_notice()
-        elif self.notice.text == old_private:
-            self.notice.show(
-                PRIVATE_WINDOW_KEY, localization.table("en")[PRIVATE_WINDOW_KEY]
-            )
+        else:
+            for key in ENGINE_NOTICE_KEYS:
+                if self.notice.text == old_table[key]:
+                    self.notice.show(key, localization.table("en")[key])
+                    break
 
     @staticmethod
     def _sync_engine_language() -> None:
@@ -252,6 +286,8 @@ class Game(Application):
             return self.mechanic_screen.cursor_state(pos)
         if self.state == self.STATE_CREDITS:
             return self.credits_screen.cursor_state(pos)
+        if self.state == self.STATE_SETTINGS:
+            return self.settings_screen.cursor_state(pos)
         assert self.puzzle is not None
         return self.puzzle.cursor_state(pos)
 
@@ -269,7 +305,9 @@ class Game(Application):
 
     # -- debug (F2 borders, F1 lines) ------------------------------------------
 
-    def _screen(self) -> ChoiceScreen | CreditsScreen | GameScreen:
+    def _screen(
+        self,
+    ) -> ChoiceScreen | CreditsScreen | SettingsScreen | GameScreen:
         """The screen showing now."""
         if self.state == self.STATE_HUB:
             return self.hub_screen
@@ -279,6 +317,8 @@ class Game(Application):
             return self.mechanic_screen
         if self.state == self.STATE_CREDITS:
             return self.credits_screen
+        if self.state == self.STATE_SETTINGS:
+            return self.settings_screen
         assert self.puzzle is not None
         return self.puzzle
 
@@ -309,6 +349,8 @@ class Game(Application):
             self.mechanic_screen.draw(self.window, self.mouse.position)
         elif self.state == self.STATE_CREDITS:
             self.credits_screen.draw(self.window, self.mouse.position)
+        elif self.state == self.STATE_SETTINGS:
+            self.settings_screen.draw(self.window, self.mouse.position)
         else:
             assert self.puzzle is not None
             self.puzzle.draw(self.window, self.mouse.position)

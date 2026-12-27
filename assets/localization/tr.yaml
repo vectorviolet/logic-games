@@ -6,3 +6,5 @@ window_mode:
   borderless: Çerçevesiz
 notice:
   private_window: İlerleme bu tarayıcıya kaydedilir. Gizli pencereler bunu saklamaz.
+  last_session_crashed: "Oyun geçen sefer beklenmedik şekilde kapandı. Günlükler: Ayarlar > Günlükler"
+  last_session_crashed_no_button: Oyun geçen sefer beklenmedik şekilde kapandı.

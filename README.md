@@ -76,6 +76,8 @@ Every game in the bundle gets the same chrome for free (`src/game_screen.py`):
 - **Sound** — a click for menus/buttons, a distinct switch sound for the
   language toggle, and a jingle on solving -- see `src/audio.py`
   (sources in `CREDITS.md` and `assets/SOURCES.yaml`).
+- **Settings** — on desktop, the hub's Settings button (bottom-left) opens a
+  page with **Logs**, which opens the folder of the [session logs](#logs).
 - **Credits** — the hub's Credits button opens a page that rolls up the
   game's assets and software with their licenses, generated from
   `assets/SOURCES.yaml` like `CREDITS.md` (`src/credits_screen.py`).
@@ -280,6 +282,21 @@ how the code fits together is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
   that 0.1.0 wrote inside its own game folder are not moved over.
 - **The browser build**: the browser's localStorage (per browser and per site; clearing site
   data clears it).
+
+## Logs
+
+The game writes a log of each session: which puzzles and levels were played, and the traceback if it
+crashed. If something goes wrong, send the newest file with your bug report. **Settings > Logs**
+opens the folder:
+
+| Running | Folder |
+|---|---|
+| Windows build | `%APPDATA%\VectorViolet\logic-games\logs` |
+| macOS build | `~/Library/Application Support/VectorViolet/logic-games/logs` |
+| Linux build | `$XDG_DATA_HOME` (default `~/.local/share`)`/VectorViolet/logic-games/logs` |
+| From source | `logs/` in the repo folder |
+
+The newest 10 sessions are kept, and nothing is uploaded. The browser build writes no log files.
 
 ## Links
 

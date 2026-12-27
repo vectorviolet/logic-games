@@ -15,14 +15,17 @@ every Progress() built with no explicit store -- see tests/conftest.py.
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 from pygamine import web
 from pygamine import SaveStore, packaged_data_dir
 
+import settings
+
+logger = logging.getLogger(__name__)
+
 _DEFAULT_DIRECTORY = "saves"
-#: the game's folder name under the user data folder in a packaged build
-_GAME_FOLDER = "logic-games"
 #: the browser keeps every game of one origin in the same localStorage, so the
 #: web store has a game-specific name (a localhost run would otherwise share
 #: "save" with every other pygamine game)
@@ -46,7 +49,7 @@ def default_store() -> SaveStore:
     and the cwd-relative `saves/` when running from source."""
     if web.is_web():
         return SaveStore(_WEB_STORE_NAME)
-    packaged = packaged_data_dir(_GAME_FOLDER, "saves")
+    packaged = packaged_data_dir(settings.GAME_FOLDER, "saves")
     return SaveStore(
         "save", directory=_DEFAULT_DIRECTORY if packaged is None else packaged
     )
@@ -137,6 +140,7 @@ class Progress:
         if is_new_best:
             best_moves[str(level_index)] = moves
 
+        logger.info("Saving progress: %s level %d solved", key, level_index + 1)
         self._store.save(data)
         return is_new_best
 
@@ -150,4 +154,5 @@ class Progress:
     def mark_tutorial_seen(self, mode_key: str) -> None:
         data = self._load()
         data.setdefault(_TUTORIALS_KEY, {})[mode_key] = True
+        logger.info("Saving progress: %s tutorial seen", mode_key)
         self._store.save(data)
