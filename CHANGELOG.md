@@ -7,8 +7,13 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Session logs: the desktop builds write one log file per session (with the traceback after a crash), show a message box when the game crashes and a notice on the next start. A new Settings button in the hub's bottom-left corner opens a page with Logs, which opens the logs folder; the browser build writes no files and has no such button ([#48](https://github.com/vectorviolet/logic-games/issues/48), [devlog](docs/devlog/2026-12-27-session-logs.md)).
+
 ### Changed
 
+- Updated pygamine to 2.1.0, which adds the session logs.
 - The instructions show the keys and the mouse as icons (Kenney's Input Prompts) instead of key names: the hub footer, the tutorial and each puzzle's help line, in English and Turkish.
 
 ## [0.3.0] – 2026-12-11

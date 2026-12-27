@@ -21,6 +21,14 @@ os.chdir(_ROOT)
 
 async def main() -> None:
     try:
+        from pygamine import game_version
+        from pygamine.app import logs
+
+        import settings
+
+        # No files in the browser: the log goes to the console. Not run_guarded():
+        # it takes a plain function, and the handler below shows the crash.
+        logs.setup(settings.GAME_FOLDER, game_version())
         from game import Game
 
         await Game().run_async()

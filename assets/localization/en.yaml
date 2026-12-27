@@ -1,5 +1,5 @@
 # The strings pygamine itself shows (its F11 window-mode label and its web
-# private-window notice). The game's own text lives in src/i18n.py; only the
+# private-window and crash notices). The game's own text lives in src/i18n.py; only the
 # engine reads this folder. Keys: ModeLabel.TEXT_KEYS and Notice.TEXT_KEYS.
 _meta:
   name: English
@@ -9,3 +9,5 @@ window_mode:
   borderless: Borderless
 notice:
   private_window: Progress is saved in this browser. Private windows don't keep it.
+  last_session_crashed: "The game closed unexpectedly last time. Logs: Settings > Logs"
+  last_session_crashed_no_button: The game closed unexpectedly last time.
