@@ -52,8 +52,8 @@ engine scales to the window and letterboxes. The menus also show pygamine's vers
 
 Both entry points start pygamine's session log (`pygamine.app.logs.setup()`) before the game is
 imported; the desktop one also runs through `logs.run_guarded()` for the crash report. The hub
-offers Settings only where there is a logs folder to open. Opened, solved and closed puzzles, saves
-and language changes are logged at INFO.
+offers Settings only where there is a logs folder to open. Levels started and solved, closed puzzles,
+saves and language changes are logged at INFO.
 
 ## The shared arcade shell
 

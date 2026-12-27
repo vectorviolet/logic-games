@@ -1,7 +1,7 @@
 # Session logs and a Settings page with Logs
-<!-- index | refs: #48 -->
+<!-- index | refs: #48, PR #49 -->
 
-**Date:** 2026-12-27 · **Area:** Tooling, UI · **Issue:** [#48](https://github.com/vectorviolet/logic-games/issues/48)
+**Date:** 2026-12-27 · **Area:** Tooling, UI · **Issue:** [#48](https://github.com/vectorviolet/logic-games/issues/48) · **PR:** [#49](https://github.com/vectorviolet/logic-games/pull/49)
 
 ## Context
 
@@ -25,7 +25,7 @@ and the Settings page has the language toggle like every other screen. Where the
 to open (the browser build), the button doesn't show.
 
 The desktop entry point starts the log and runs through `logs.run_guarded()`; the browser one only
-starts the log. The game logs opened, started, solved and closed puzzles, saves and language
+starts the log. The game logs levels started and solved, closed puzzles, saves and language
 changes (the language itself is not saved).
 
 ## Rejected alternatives
