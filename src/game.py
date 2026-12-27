@@ -5,7 +5,11 @@ import pygame
 from pygamine import Application, Debug, VersionLabelStyle, resource_path, web
 from pygamine import SplashScreen, standard_splash_media
 from pygamine.app import logs
-from pygamine.app.notice import PRIVATE_WINDOW_KEY
+from pygamine.app.notice import (
+    CRASH_NOTICE_KEY,
+    CRASH_NOTICE_NO_BUTTON_KEY,
+    PRIVATE_WINDOW_KEY,
+)
 from pygamine.util.localization import localization
 
 import i18n
@@ -61,8 +65,11 @@ WINDOW_ICON = resource_path("assets", "images", "icon", "icon_64.png")
 #: (owner's rule, same as highrise); it shows for the notice's default 6 s
 STORAGE_NOTICE_REPEAT_MS = 60_000
 
-#: the strings pygamine itself shows (F11 window-mode label, web private-window notice)
+#: the strings pygamine itself shows (F11 window-mode label, private-window and crash notices)
 ENGINE_TEXT_FOLDER = Path("assets") / "localization"
+
+#: the engine's notices, shown again in the new language if it changes while one is up
+ENGINE_NOTICE_KEYS = (PRIVATE_WINDOW_KEY, CRASH_NOTICE_KEY, CRASH_NOTICE_NO_BUTTON_KEY)
 
 #: The version label's look, chosen against what the menus really draw behind it (the
 #: gradient in background.py, darkest at the bottom): the game's muted text color, fully
@@ -244,21 +251,22 @@ class Game(Application):
     def _retranslate_notice(self) -> None:
         """A notice is text fixed when shown. After a language change, show again in the
         new language the notice that is still on screen and is one of ours (the blocked-
-        storage warning or the engine's private-window notice); one that has faded, or a
-        different message (the F11 label), stays as it is."""
+        storage warning, or the engine's private-window or crash notice); one that has
+        faded, or a different message (the F11 label), stays as it is."""
         language = i18n.get_language()
         if language == self._notice_language:
             return
-        old_private = localization.table(self._notice_language)[PRIVATE_WINDOW_KEY]
+        old_table = localization.table(self._notice_language)
         self._notice_language = language
         if self.notice.opacity() == 0:
             return
         if self._storage_blocked and self.notice.text == self._storage_notice_text:
             self._show_storage_notice()
-        elif self.notice.text == old_private:
-            self.notice.show(
-                PRIVATE_WINDOW_KEY, localization.table("en")[PRIVATE_WINDOW_KEY]
-            )
+        else:
+            for key in ENGINE_NOTICE_KEYS:
+                if self.notice.text == old_table[key]:
+                    self.notice.show(key, localization.table("en")[key])
+                    break
 
     @staticmethod
     def _sync_engine_language() -> None:

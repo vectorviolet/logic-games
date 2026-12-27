@@ -155,3 +155,22 @@ def test_packaged_saves_and_logs_share_the_games_folder(monkeypatch):
     )
     progress.default_store()
     assert asked == [settings.GAME_FOLDER]
+
+
+@pytest.mark.parametrize(
+    "has_button, key",
+    [(True, CRASH_NOTICE_KEY), (False, CRASH_NOTICE_NO_BUTTON_KEY)],
+)
+def test_the_crash_notice_follows_the_language_while_it_is_showing(
+    monkeypatch, has_button, key
+):
+    monkeypatch.setattr(logs, "previous_session_crashed", lambda: True)
+    monkeypatch.setattr(logs, "can_open_logs_folder", lambda: has_button)
+    game = Game()
+    game.splash = None
+    game._start()  # what run() does before its loop: it shows the notice
+    assert game.notice.text == localization.table("en")[key]
+    for language in ("tr", "en"):
+        i18n.set_language(language)
+        game.update()
+        assert game.notice.text == localization.table(language)[key]
