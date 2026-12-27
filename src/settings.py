@@ -1,4 +1,6 @@
 TITLE = "Logic Games"  # OS window caption -- not i18n'd, see i18n.py's "app_title" for the in-game hub heading
+#: the game's folder name under the user data folder (saves and logs of a packaged build)
+GAME_FOLDER = "logic-games"
 VIRTUAL_W, VIRTUAL_H = 1280, 720
 FPS = 60
 

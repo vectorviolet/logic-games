@@ -16,6 +16,8 @@ src/*_board.py         One puzzle each: board.py (Water Jug), hanoi_board.py, tr
 src/*_generator.py     Level generators, src/*_solver.py: the searches that check them
 src/choice_screen.py   The card picker used by the hub and the Water Jug wizard
 src/credits_screen.py  The CREDITS page; its text is src/credits_data.py (generated)
+src/settings_screen.py The SETTINGS page (Logs, Back); src/settings.py is the constants
+src/menu_button.py     The look of the menus' buttons
 src/debug_borders.py    F2/F1 debug view: each screen lists its named rects (`debug_objects()`), drawn with pygamine's look
 src/cursors.py         The mouse cursor: the pointer, hand and grab states; each screen picks one (`cursor_state`), Game.update() sets it
 src/i18n.py            Every player-visible string, English and Turkish
@@ -39,14 +41,19 @@ other games that use it.
 
 `__main__.py` creates `Game()` and calls `run()`. `Game` (`src/game.py`) extends
 `pygamine.Application`. It owns a small state machine, `STATE_HUB`, `STATE_TARGET`,
-`STATE_MECHANIC`, `STATE_PLAY` and `STATE_CREDITS`: each state is a screen object that gets the
-events, the update and the draw call. The hub, the Water Jug wizard (target, then mechanic) and
-the credits page are screens of their own; a puzzle is a `GameScreen` subclass created when the
+`STATE_MECHANIC`, `STATE_PLAY`, `STATE_CREDITS` and `STATE_SETTINGS`: each state is a screen object that gets the
+events, the update and the draw call. The hub, the Water Jug wizard (target, then mechanic), the
+credits page and the settings page are screens of their own; a puzzle is a `GameScreen` subclass created when the
 player picks it. Esc steps back one screen; on the hub it quits on desktop and does nothing in the
 browser.
 
 The screens draw onto the application's fixed 1280x720 canvas (`settings.VIRTUAL_W/H`), which the
 engine scales to the window and letterboxes. The menus also show pygamine's version label.
+
+Both entry points start pygamine's session log (`pygamine.app.logs.setup()`) before the game is
+imported; the desktop one also runs through `logs.run_guarded()` for the crash report. The hub
+offers Settings only where there is a logs folder to open. Opened, solved and closed puzzles, saves
+and language changes are logged at INFO.
 
 ## The shared arcade shell
 

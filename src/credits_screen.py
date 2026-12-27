@@ -24,6 +24,7 @@ from background import build_gradient
 from credits_data import SECTIONS
 from debug_borders import debug_object
 from language_toggle import LanguageToggle
+from menu_button import draw_menu_button
 
 PANEL = pygame.Rect(340, 150, 600, 360)
 #: where the text scrolls: the panel without its padding
@@ -163,17 +164,7 @@ class CreditsScreen:
         surface.blit(self._content_surface(), (VIEW.x, VIEW.y - round(self.scroll)))
         surface.set_clip(previous_clip)
 
-        self._draw_back_button(surface, mouse_pos)
-        self._language_toggle.draw(surface, self.font_small, mouse_pos)
-
-    def _draw_back_button(
-        self, surface: pygame.Surface, mouse_pos: tuple[float, float]
-    ) -> None:
-        hovered = BACK_BUTTON.collidepoint(mouse_pos)
-        bg = settings.BUTTON_BG_HOVER if hovered else settings.BUTTON_BG
-        pygame.draw.rect(surface, bg, BACK_BUTTON, border_radius=10)
-        pygame.draw.rect(
-            surface, settings.BUTTON_BORDER, BACK_BUTTON, 2, border_radius=10
+        draw_menu_button(
+            surface, BACK_BUTTON, i18n.t("back_button"), self.font_button, mouse_pos
         )
-        label = self.font_button.render(i18n.t("credits_back"), True, settings.TEXT)
-        surface.blit(label, label.get_rect(center=BACK_BUTTON.center))
+        self._language_toggle.draw(surface, self.font_small, mouse_pos)

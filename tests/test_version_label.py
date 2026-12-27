@@ -9,7 +9,12 @@ import pytest
 import settings
 from game import Game
 
-MENU_STATES = (Game.STATE_HUB, Game.STATE_TARGET, Game.STATE_MECHANIC)
+MENU_STATES = (
+    Game.STATE_HUB,
+    Game.STATE_TARGET,
+    Game.STATE_MECHANIC,
+    Game.STATE_SETTINGS,
+)
 #: WCAG AA for normal-size text
 MIN_CONTRAST = 4.5
 
@@ -99,10 +104,11 @@ def test_the_label_covers_no_button_or_text_of_a_menu(state):
         Game.STATE_HUB: game.hub_screen,
         Game.STATE_TARGET: game.target_screen,
         Game.STATE_MECHANIC: game.mechanic_screen,
+        Game.STATE_SETTINGS: game.settings_screen,
     }[state]
     label = game.version_label.rect(game.window)
     assert game.window.get_rect().contains(label)
-    others = [card.rect for card in screen._cards] + [screen._language_toggle.rect]
+    others = [obj.rect for obj in screen.debug_objects()]  # cards and buttons
     # the Esc hint, bottom center (where choice_screen draws it)
     others.append(
         pygame.Rect(0, 0, 400, 30).move_to(

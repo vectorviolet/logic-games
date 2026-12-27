@@ -33,6 +33,7 @@ sys.path.insert(0, "src")
 sys.path.insert(0, "src/pygamine")
 
 import pygame  # noqa: E402
+from pygamine.app import logs  # noqa: E402
 
 import audio  # noqa: E402
 import i18n  # noqa: E402
@@ -386,7 +387,10 @@ def main(out_dir: Path) -> None:
     pygame.init()
     pygame.display.set_mode((settings.VIRTUAL_W, settings.VIRTUAL_H))
     real_play, real_directory = audio.play, progress._DEFAULT_DIRECTORY
+    real_can_open = logs.can_open_logs_folder
     audio.play = lambda *args, **kwargs: None  # type: ignore[assignment]
+    # The desktop hub has SETTINGS where there is a logs folder; no log is started here.
+    logs.can_open_logs_folder = lambda: True
     try:
         with tempfile.TemporaryDirectory() as tmp:
             progress._DEFAULT_DIRECTORY = tmp
@@ -396,6 +400,7 @@ def main(out_dir: Path) -> None:
                 print(f"  {name}")
     finally:
         audio.play, progress._DEFAULT_DIRECTORY = real_play, real_directory
+        logs.can_open_logs_folder = real_can_open
     print(
         f"Saved {len(SCREENS)} screenshots at {OUTPUT_SIZE[0]}x{OUTPUT_SIZE[1]} to {out_dir}"
     )
